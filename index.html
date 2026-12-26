@@ -42,29 +42,34 @@ border-radius:8px;padding:7px 11px;font-size:12px;cursor:pointer;text-align:left
 #views button{background:rgba(20,30,38,.9);border:1px solid #2a3a45;color:#aebfca;border-radius:8px;
 padding:7px 10px;font-size:11px;letter-spacing:.12em;cursor:pointer;text-align:left}
 #views button.on{color:#5eead4;border-color:#2dd4bf}
-.callout{position:fixed;z-index:4;transform:translate(-50%,-50%);pointer-events:none;
-background:rgba(10,17,23,.88);border:1px solid #33505c;border-left:3px solid #2dd4bf;border-radius:6px;
-padding:5px 9px;max-width:210px;backdrop-filter:blur(4px)}
-.callout b{display:block;font-size:12.5px;letter-spacing:.03em;white-space:nowrap}
-.callout span{display:block;font-size:11px;color:#93a5b1;white-space:nowrap}
-.dot{position:fixed;z-index:6;transform:translate(-50%,-50%);width:27px;height:27px;border-radius:50%;
-background:rgba(13,84,78,.94);border:1.5px solid #2dd4bf;color:#ccfbf1;font-size:12px;font-weight:700;
-display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;touch-action:manipulation}
-.dot.sel{z-index:8;background:#e879f9;border-color:#fff;color:#2a0a2e;box-shadow:0 0 0 4px rgba(232,121,249,.35)}
-.mlabel{position:fixed;z-index:7;pointer-events:none;background:rgba(10,17,23,.9);border:1px solid #33505c;
-border-left:3px solid #2dd4bf;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:600;color:#e8eef2;
-white-space:nowrap;max-width:42vw;overflow:hidden;text-overflow:ellipsis;transform:translate(17px,-50%)}
-.mlabel.left{transform:translate(calc(-100% - 17px),-50%);border-left:1px solid #33505c;border-right:3px solid #2dd4bf}
-.mlabel.sel{border-color:#e879f9;color:#fff}
-#labelCard{position:fixed;z-index:12;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));
-display:none;gap:10px;align-items:flex-start;background:rgba(13,20,27,.96);border:1px solid #2dd4bf;
-border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.dot{position:fixed;z-index:6;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;
+background:rgba(10,60,55,.95);border:2px solid #2dd4bf;color:#fff;font-size:13px;font-weight:800;
+display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;
+touch-action:manipulation;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.55)}
+.dot::after{content:'';position:absolute;inset:-8px;border-radius:50%}
+.dot.sel{z-index:8;background:#e879f9;border-color:#fff;color:#2a0a2e;box-shadow:0 0 0 5px rgba(232,121,249,.35)}
+.dot.occ{opacity:.32}
+.mlabel{position:fixed;z-index:7;width:216px;pointer-events:auto;cursor:pointer;
+background:rgba(8,15,21,.94);border:1px solid #33505c;border-left:3px solid #2dd4bf;border-radius:8px;
+padding:7px 10px;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.mlabel b{display:block;font-size:13.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlabel span{display:block;font-size:11.5px;color:#a9bcc7;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlabel.sel{border-color:#e879f9;border-left-color:#e879f9;background:rgba(42,10,46,.95)}
+.mlabel.occ{opacity:.45}
+#labelCard{position:fixed;z-index:12;left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 20px));
+bottom:calc(68px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-start;
+background:rgba(10,17,24,.97);border:1.5px solid #2dd4bf;border-radius:14px;padding:13px 15px;
+box-shadow:0 10px 34px rgba(0,0,0,.6)}
 #labelCard.open{display:flex}
-#labelCard .n{flex:0 0 26px;height:26px;border-radius:50%;background:#e879f9;color:#2a0a2e;font-weight:800;
-display:flex;align-items:center;justify-content:center;font-size:13px}
-#labelCard b{display:block;font-size:15px;line-height:1.3}
-#labelCard span{display:block;font-size:12.5px;color:#a9bcc7;line-height:1.45;margin-top:2px}
-#labelCard button{margin-left:auto;background:none;border:0;color:#93a5b1;font-size:18px;padding:2px 4px;cursor:pointer}
+#labelCard .n{flex:0 0 32px;height:32px;border-radius:50%;background:#e879f9;color:#2a0a2e;font-weight:800;
+display:flex;align-items:center;justify-content:center;font-size:15px}
+#labelCard b{display:block;font-size:17px;line-height:1.3;color:#fff}
+#labelCard span{display:block;font-size:13px;color:#5eead4;line-height:1.45;margin-top:2px}
+#labelCard p{margin:6px 0 0;font-size:14px;color:#d7e3ea;line-height:1.6}
+#labelCard button{margin-left:auto;background:none;border:0;color:#c9d6de;font-size:22px;
+padding:2px 8px;cursor:pointer;min-width:44px;min-height:44px}
+#panelBody .pi{cursor:pointer;border-radius:8px;padding-left:6px;padding-right:6px}
+#panelBody .pi.sel{background:rgba(20,78,74,.55);outline:1px solid #2dd4bf}
 #err{position:fixed;z-index:99;left:12px;right:12px;top:40%;display:none;background:#3b1220;color:#fecdd3;
 border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:14px;line-height:1.6}
 #panel{position:fixed;z-index:11;right:12px;top:118px;width:300px;max-height:calc(100% - 220px);
@@ -93,7 +98,7 @@ color:#ddd6fe;border-radius:20px;padding:2px 9px;margin:2px 3px 2px 0;font-size:
  #views{bottom:172px;right:10px}
  #hint{display:none}
 }
-@media(min-width:761px){.dot,.mlabel,#labelCard{display:none!important}}
+
 </style></head><body>
 <canvas id="gl"></canvas>
 <svg id="leaders"></svg>
@@ -126,8 +131,8 @@ color:#ddd6fe;border-radius:20px;padding:2px 9px;margin:2px 3px 2px 0;font-size:
  <div id="panelBody"></div>
 </div>
 <div id="views"></div>
-<div id="hint">拖拽旋转 · 双指/滚轮缩放 · 拉爆炸图滑杆拆解子系统</div>
-<div id="labelCard"><div class="n" id="lcN">1</div><div><b id="lcName"></b><span id="lcSpec"></span></div><button id="lcClose" aria-label="关闭标注">×</button></div>
+<div id="hint">拖拽旋转 · 点编号看部件说明 · 拉爆炸图滑杆拆解子系统</div>
+<div id="labelCard"><div class="n" id="lcN">1</div><div><b id="lcName"></b><span id="lcSpec"></span><p id="lcFn"></p></div><button id="lcClose" aria-label="关闭标注">×</button></div>
 <div id="err"></div>
 <div id="mods"></div>
 <script>
@@ -203,9 +208,9 @@ function shellPart(parent,mesh,openDir){
  mesh.userData.shell=true;mesh.userData.basePos=mesh.position.clone();
  mesh.userData.openDir=new THREE.Vector3(...(openDir||[0,0,1])).normalize();
  mesh.material=M.shell.clone();CTX.shells.push(mesh);parent.add(mesh);return mesh;}
-function call(parent,name,spec,x,y,z){
+function call(parent,name,spec,x,y,z,fn){
  const a=new THREE.Object3D();a.position.set(x,y,z);parent.add(a);
- CTX.calls.push({a,name,spec});return a;}
+ CTX.calls.push({a,name,spec,fn:fn||spec,grp:parent});return a;}
 
 function mesh(geo,mat,x,y,z,parent){
  const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
@@ -339,6 +344,50 @@ function shellBox(parent,w,h,d,x,y,z,dirs){
  box(f,.5,.07,.03,M.teal,w*.3,h*.38,t/2+.015,false);
  return{f,b,l,r,tp};}
 
+/* ===== dense detail helpers (shared geometry, no edge lines) ===== */
+const _dg={};
+function dgeo(k,f){return _dg[k]||(_dg[k]=f());}
+function dbox(p,w,h,d,mat,x,y,z,rx,ry,rz){
+ const m=mesh(dgeo('b'+w+','+h+','+d,()=>new THREE.BoxGeometry(w,h,d)),mat,x,y,z,p);
+ m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=false;return m;}
+function dcyl(p,rt,rb,h,mat,x,y,z,rx,ry,rz,seg){
+ const m=mesh(dgeo('c'+rt+','+rb+','+h+','+(seg||14),()=>new THREE.CylinderGeometry(rt,rb,h,seg||14)),mat,x,y,z,p);
+ m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=false;return m;}
+function dtor(p,r,t,mat,x,y,z,rx,ry,rz){
+ const m=mesh(dgeo('t'+r+','+t,()=>new THREE.TorusGeometry(r,t,8,28)),mat,x,y,z,p);
+ m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=false;return m;}
+function dpipe(p,pts,r,mat){
+ const curve=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q)));
+ const m=mesh(new THREE.TubeGeometry(curve,24,r||.035,8),mat||M.steel,0,0,0,p);
+ m.castShadow=false;return m;}
+function dbolts(p,cx,cy,cz,r,n,axis,br){
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=Math.cos(a)*r,s=Math.sin(a)*r;
+  if(axis==='z')dcyl(p,br||.028,br||.028,.06,M.steelD,cx+c,cy+s,cz,Math.PI/2,0,0,6);
+  else if(axis==='x')dcyl(p,br||.028,br||.028,.06,M.steelD,cx,cy+c,cz+s,0,0,Math.PI/2,6);
+  else dcyl(p,br||.028,br||.028,.06,M.steelD,cx+c,cy,cz+s,0,0,0,6);}}
+function dslats(p,x,y,z,w,n,gap,mat,ry){
+ for(let i=0;i<n;i++)dbox(p,w,.028,.02,mat||M.dark,x,y-i*(gap||.07),z,0,ry||0,0);}
+function dvalve(p,x,y,z,s,mat){
+ s=s||1;dcyl(p,.03*s,.03*s,.16*s,M.brass,x,y,z,0,0,0,10);
+ dtor(p,.085*s,.016*s,mat||M.red,x,y+.1*s,z,Math.PI/2,0,0);
+ dbox(p,.16*s,.02*s,.02*s,mat||M.red,x,y+.1*s,z);dbox(p,.02*s,.02*s,.16*s,mat||M.red,x,y+.1*s,z);}
+function dgauge(p,x,y,z,ry){
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;p.add(g);
+ dcyl(g,.075,.075,.035,M.steelD,0,0,0,Math.PI/2,0,0,20);
+ dcyl(g,.06,.06,.04,M.white,0,0,.004,Math.PI/2,0,0,20);
+ dbox(g,.008,.045,.006,M.red,.012,.012,.028,0,0,-.7);return g;}
+function dplate(p,x,y,z,w,ry){
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;p.add(g);
+ dbox(g,w||.34,.2,.015,M.white,0,0,0);
+ for(let i=0;i<3;i++)dbox(g,(w||.34)*.78,.022,.006,M.dark,0,.05-i*.05,.012);
+ dbox(g,(w||.34)*.3,.05,.006,M.amber,-(w||.34)*.28,.055,.012);return g;}
+function dchain(p,x0,y0,z0,x1,y1,z1,n){
+ for(let i=0;i<n;i++){const t=i/(n-1);
+  dbox(p,.11,.07,.16,i%2?M.dark:M.frame,x0+(x1-x0)*t,y0+(y1-y0)*t,z0+(z1-z0)*t,
+   0,Math.atan2(x1-x0,z1-z0),0);}}
+function dhinge(p,x,y,z){dcyl(p,.025,.025,.16,M.steelD,x,y,z,0,0,0,10);
+ dbox(p,.07,.1,.02,M.steel,x+.04,y,z);}
+
 /* ===== 01 LITHO NXE:3800E ===== */
 function buildLitho(){
  baseFrame(CTX.root,11.6,4.4,0,0,.3);
@@ -347,13 +396,13 @@ function buildLitho(){
  box(efem,4.6,.16,1.5,M.frame,-3.1,1.02,2.55);
  loadPorts(efem,4,-4.75,1.1,2.55,1.12);
  box(efem,4.6,1.0,.14,M.shellD,-3.1,1.62,1.86);
- box(efem,4.6,.1,1.5,M.shellD,-3.1,2.16,2.55);
+ box(efem,4.6,.09,.2,M.shellD,-3.1,2.2,1.9);box(efem,4.6,.09,.2,M.shellD,-3.1,2.2,3.2);box(efem,.2,.09,1.5,M.shellD,-5.3,2.2,2.55);box(efem,.2,.09,1.5,M.shellD,-.9,2.2,2.55);
  lightTower(efem,-5.5,2.2,2.2);
- call(efem,'前端模块 EFEM','4 个晶圆盒装载口 · 预对准',-4.6,2.35,2.6);
+ call(efem,'前端模块 EFEM','4 个晶圆盒装载口 · 预对准',-4.6,2.35,2.6,'晶圆盒（FOUP）在此上下料，装载口开门取片，预对准台校正晶圆中心与缺口方向，再送入真空区。');
  const handler=sub([0,.35,1],1.2);
  robot(handler,-3.0,.35,1.15,1.15,.5);
  box(handler,2.6,.9,1.1,M.frame,-3.0,.75,.1);
- call(handler,'晶圆搬运机器人','双臂机器人 · 真空进出腔',-3.0,1.95,1.1);
+ call(handler,'晶圆搬运机器人','双臂机器人 · 真空进出腔',-3.0,1.95,1.1,'双臂机器人经真空进出腔（loadlock）把晶圆送入曝光区，腔体抽真空后内门开启，避免大气污染真空环境。');
  /* source right */
  const src=sub([1,.45,0],1.7);
  const vessel=cyl(src,.78,.88,2.3,M.alu,4.35,2.15,-.4,44);vessel.rotation.z=.5;
@@ -363,14 +412,14 @@ function buildLitho(){
  pipe(src,[[5.4,.7,-.4],[5.9,.35,.3],[5.9,.1,1.4]],.11,M.steelD);
  pipe(src,[[3.6,3.5,-.4],[3.2,4.15,-.2],[2.2,4.3,0]],.07,M.copper);
  for(let i=0;i<7;i++)tor(src,.16,.022,M.copper,4.9-i*.17,1.55+i*.2,-.4).rotation.y=Math.PI/2;
- call(src,'激光等离子体 EUV 光源','锡液滴 + CO₂ 激光 · 13.5nm',4.35,3.6,-.4);
+ call(src,'激光等离子体 EUV 光源','锡液滴 + CO₂ 激光 · 13.5nm',4.35,3.6,-.4,'CO₂ 激光轰击锡液滴产生等离子体，辐射 13.5nm 极紫外光，集光镜收集后送入照明系统；氢气吹扫保护镜面。');
  /* illuminator */
  const ill=sub([.3,1,0],1.5);
  const illBody=box(ill,1.7,1.15,1.5,M.alu,1.85,3.55,-.1);illBody.rotation.z=-.18;
  cyl(ill,.42,.55,.7,M.steel,1.35,3.15,0,32).rotation.z=.7;
  cyl(ill,.3,.42,.6,M.steelD,2.35,3.95,-.2,28).rotation.z=-.5;
  for(let i=0;i<4;i++)box(ill,.08,.9,1.2,M.frame,1.25+i*.4,3.55,-.1,false).rotation.z=-.18;
- call(ill,'照明系统','自由曲面照明 · 场镜/光瞳镜',1.85,4.35,-.1);
+ call(ill,'照明系统','自由曲面照明 · 场镜/光瞳镜',1.85,4.35,-.1,'场镜与光瞳镜阵列把 EUV 光整形成均匀的弧形照明场，决定曝光的入射角分布与成像质量。');
  /* reticle stage + REMA */
  const ret=sub([0,1,.25],1.9);
  box(ret,2.3,.22,1.7,M.frame,.15,3.28,0);
@@ -380,13 +429,13 @@ function buildLitho(){
   cyl(ret,.09,.11,.34,M.teal,.15+c[0],3.2,c[1],16));
  box(ret,1.5,.3,.5,M.steelD,.15,2.95,.75);
  for(let i=0;i<4;i++){const bl=box(ret,.55,.03,.16,M.steel,-.35+i*.33,3.32,.42,false);bl.rotation.y=.4-i*.25;}
- call(ret,'光罩台 + 动态狭缝 REMA','6 英寸 Mo/Si 光罩 · 四刀片狭缝',.15,3.85,.3);
+ call(ret,'光罩台 + 动态狭缝 REMA','6 英寸 Mo/Si 光罩 · 四刀片狭缝',.15,3.85,.3,'光罩台以磁浮驱动高速扫描 6 英寸反射式光罩，四刀片动态狭缝同步遮挡非曝光区，防止杂散光。');
  const irl=sub([-1,.6,0],1.4);
  box(irl,1.5,1.5,1.3,M.shellD,-1.85,3.1,-.5);
  for(let i=0;i<6;i++)box(irl,1.1,.05,1.0,M.wafer,-1.85,2.55+i*.2,-.5,false);
  box(irl,2.2,.12,.3,M.frame,-.9,3.95,-.5);
  robot(irl,-1.85,1.9,.55,.8,-.6);
- call(irl,'光罩库','8 槽光罩库 · 直线轨道搬运',-1.85,4.05,-.5);
+ call(irl,'光罩库','8 槽光罩库 · 直线轨道搬运',-1.85,4.05,-.5,'机内光罩库存放 8 片光罩，直线轨道搬运机构自动换罩，缩短产品切换时间。');
  /* projection column */
  const pob=sub([0,.8,-.5],1.6);
  const col=cyl(pob,.78,1.0,2.3,M.steel,.25,1.95,-.55,44);col.rotation.z=.22;
@@ -395,7 +444,7 @@ function buildLitho(){
  for(let i=0;i<5;i++){const mr=cyl(pob,.34-i*.03,.4-i*.03,.16,M.alu,-.15+i*.22,2.6-i*.42,-.55,28);
   mr.rotation.z=.5-i*.22;}
  pipe(pob,[[.9,2.9,-1.1],[1.5,2.2,-1.5],[1.5,1.0,-1.5]],.06,M.steel);
- call(pob,'投影光学系统','0.33 NA · M1–M6 反射镜组',.25,2.5,-1.35);
+ call(pob,'投影光学系统','0.33 NA · M1–M6 反射镜组',.25,2.5,-1.35,'六面反射镜（M1–M6）把光罩图案以 4:1 缩小投影到晶圆，计量框架隔离振动，保证纳米级套刻精度。');
  /* dual stages */
  const stg=sub([0,-.15,1],1.1);
  box(stg,4.9,.55,2.5,M.frame,-.2,.62,.55);
@@ -410,7 +459,7 @@ function buildLitho(){
  box(stg,.24,1.5,.24,M.frame,-1.45,1.75,-.55);
  box(stg,2.9,.2,.5,M.alu,-.2,2.45,-.55);
  cyl(stg,.16,.2,.5,M.dark,1.05,2.1,-.55,20);
- call(stg,'双晶圆台','曝光台 + 量测台同步交换',-.2,1.75,1.5);
+ call(stg,'双晶圆台','曝光台 + 量测台同步交换',-.2,1.75,1.5,'一片晶圆曝光时另一片在量测台做对准与调平，两台同步交换，产能够达到每小时两百片以上。');
  /* vacuum chamber frame + cabinets */
  const vac=sub([0,0,-1],1.3);
  box(vac,7.6,.22,.3,M.frame,.6,4.62,-1.85);box(vac,7.6,.22,.3,M.frame,.6,4.62,1.25);box(vac,.3,.22,3.4,M.frame,-3.05,4.62,-.3);box(vac,.3,.22,3.4,M.frame,4.25,4.62,-.3);box(vac,.24,.18,3.4,M.frame,.6,4.62,-.3);
@@ -419,7 +468,7 @@ function buildLitho(){
  box(vac,7.6,1.1,.18,M.shellD,.6,1.0,-1.95);
  for(let i=0;i<5;i++)cabinet(vac,1.25,1.5,.7,-2.2+i*1.4,.3,-2.5);
  pipe(vac,[[-2.6,4.5,-1.6],[.6,4.75,-1.6],[3.8,4.5,-1.6]],.06,M.copper);
- call(vac,'真空腔体框架','H₂ 吹扫 · 计量框架隔离',.6,4.95,-.6);
+ call(vac,'真空腔体框架','H₂ 吹扫 · 计量框架隔离',.6,4.95,-.6,'整机真空腔体与计量框架隔离地面振动，后排电子柜驱动各子系统；氢气吹扫防止镜面碳污染。');
 
  /* dense internal detail */
  const det=sub([0,.5,-.7],1.0);
@@ -432,6 +481,179 @@ function buildLitho(){
  for(let i=0;i<8;i++)cyl(det,.05,.05,1.6,M.steelD,-3.0+i*.95,1.15,-1.95,10);
  box(det,2.6,.8,1.4,M.frame,3.3,.72,1.15);vents(det,1.8,3.3,.95,1.87,4);
  cyl(det,.42,.5,1.0,M.steelD,4.75,1.0,1.3,24);tor(det,.44,.04,M.teal,4.75,1.35,1.3).rotation.x=Math.PI/2;
+ /* ===== dense parts: EFEM ===== */
+ for(let i=0;i<4;i++){const x=-4.75+i*1.12;
+  dbox(efem,.86,.05,.9,M.alu,x,1.13,2.55);                       /* kinematic plate */
+  [[-.32,-.32],[.32,-.32],[0,.34]].forEach(c=>dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.19,2.55+c[1],0,0,0,12));
+  dbox(efem,.7,.34,.07,M.frame,x,1.32,2.12);                     /* door opener */
+  dcyl(efem,.05,.05,.5,M.steel,x-.28,1.32,2.16,0,0,Math.PI/2,12);
+  dbox(efem,.1,.16,.06,M.teal,x+.3,1.3,2.14);                    /* latch */
+  for(let k=0;k<3;k++)dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],x-.18+k*.14,1.52,2.1,Math.PI/2,0,0,10);
+  dbox(efem,.8,.06,.05,M.dark,x,2.28,2.98);                      /* FFU housing */
+  dslats(efem,x,2.24,3.01,.68,4,.035,M.steelD);
+  dbox(efem,.62,.8,.03,M.glass,x,1.72,3.0);                      /* mini-env window */
+  dbox(efem,.05,.92,.05,M.frame,x-.44,1.68,2.98);dbox(efem,.05,.92,.05,M.frame,x+.44,1.68,2.98);
+  for(let k=0;k<6;k++)dbox(efem,.6,.012,.62,M.wafer,x,1.34+k*.13,2.58); /* wafer slots */
+  dbox(efem,.04,.78,.66,M.shellD,x-.35,1.66,2.58);dbox(efem,.04,.78,.66,M.shellD,x+.35,1.66,2.58);
+  dplate(efem,x+.18,1.98,3.02,.3,0);}
+ dchain(efem,-5.2,1.06,1.95,-1.0,1.06,1.95,26);                  /* cable carrier */
+ dbox(efem,.5,.62,.5,M.frame,-.95,1.35,2.5);                      /* pre-aligner */
+ dcyl(efem,.3,.34,.12,M.steelD,-.95,1.72,2.5,0,0,0,28);
+ waferDisc(efem,.27,-.95,1.8,2.5);
+ dbox(efem,.07,.3,.07,M.frame,-.6,1.85,2.25);dbox(efem,.3,.05,.09,M.teal,-.72,2.0,2.32,0,.5,0);
+ dcyl(efem,.035,.035,.1,M.red,-.82,1.94,2.4,0,0,0,10);
+ /* ===== dense parts: handler / loadlocks ===== */
+ [[-3.85,.15],[-2.15,.15]].forEach((c,i)=>{
+  dbox(handler,.78,.72,.95,M.alu,c[0],1.55,c[1]);                /* loadlock chamber */
+  dbox(handler,.6,.5,.05,M.steelD,c[0],1.55,c[1]+.5);
+  dbolts(handler,c[0],1.55,c[1]+.54,.3,10,'z',.024);
+  dbox(handler,.44,.07,.04,M.dark,c[0],1.42,c[1]+.53);           /* slit valve */
+  dcyl(handler,.16,.2,.34,M.steelD,c[0],1.02,c[1],0,0,0,18);     /* pump port */
+  for(let k=0;k<4;k++)dtor(handler,.17,.02,M.steel,c[0],1.14-k*.07,c[1],Math.PI/2,0,0);
+  dgauge(handler,c[0]+.26,1.78,c[1]+.53,0);
+  dpipe(handler,[[c[0],.9,c[1]],[c[0]+.3,.55,c[1]-.3],[c[0]+.3,.3,c[1]-.7]],.05,M.steelD);});
+ dcyl(handler,.17,.2,.3,M.frame,-3.0,1.62,1.15,0,0,0,20);         /* robot shoulder */
+ dbox(handler,.95,.09,.16,M.alu,-2.62,1.78,1.42,0,-.5,0);         /* upper arm */
+ dcyl(handler,.13,.13,.2,M.teal,-2.25,1.78,1.62,0,0,0,18);        /* elbow */
+ dbox(handler,.8,.07,.13,M.alu,-2.5,1.9,1.95,0,.45,0);            /* forearm */
+ dbox(handler,.55,.02,.09,M.steel,-2.72,1.96,2.22,0,.45,0);       /* end effector fork L */
+ dbox(handler,.55,.02,.09,M.steel,-2.58,1.96,2.34,0,.45,0);
+ dpipe(handler,[[-3.1,.5,.95],[-2.9,1.2,.9],[-2.6,1.72,1.3],[-2.3,1.85,1.6]],.028,M.black);
+ dpipe(handler,[[-3.2,.5,1.3],[-3.05,1.25,1.35],[-2.7,1.8,1.55]],.022,M.teal);
+ dbox(handler,1.7,.5,.8,M.shellD,-3.0,.42,-.75);                  /* controller box */
+ dslats(handler,-3.45,.55,-.34,.6,5,.07);dplate(handler,-2.6,.48,-.34,.36,0);
+ /* ===== dense parts: EUV source ===== */
+ dtor(src,.86,.09,M.steelD,3.95,2.62,-.4,0,.5,0);
+ for(let i=0;i<6;i++)dtor(src,.84-i*.015,.028,M.steelD,4.02+i*.14,2.5-i*.17,-.4,0,.5,0);                  /* vessel flange */
+ dtor(src,.8,.08,M.steelD,4.78,1.72,-.4,0,.5,0);
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2;
+  dcyl(src,.03,.03,.09,M.steelD,3.95+Math.cos(a)*.86*Math.cos(.5),2.62+Math.sin(a)*.86,-.4-Math.cos(a)*.86*Math.sin(.5),0,0,.5,6);}
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2;                    /* collector segments */
+  dbox(src,.3,.16,.03,i%2?M.steel:M.alu,3.62+Math.cos(a)*.42,3.02+Math.sin(a)*.42,-.4,0,0,a+.5);}
+ dcyl(src,.13,.2,.5,M.copper,3.55,3.05,-.4,0,0,.9,18);             /* tin droplet generator */
+ dcyl(src,.09,.09,.34,M.brass,3.3,3.38,-.4,0,0,.4,14);
+ dbox(src,.34,.44,.34,M.frame,3.05,3.62,-.4);dgauge(src,3.05,3.7,-.21,0);
+ dcyl(src,.11,.11,1.9,M.steelD,5.15,3.3,-.95,0,0,Math.PI/2,16);   /* CO2 laser tube */
+ dcyl(src,.16,.16,.3,M.frame,4.35,3.3,-.95,0,0,Math.PI/2,16);
+ dcyl(src,.16,.16,.3,M.frame,5.95,3.3,-.95,0,0,Math.PI/2,16);
+ for(let i=0;i<8;i++)dtor(src,.13,.02,M.copper,4.6+i*.16,3.3,-.95,0,Math.PI/2,0);
+ dpipe(src,[[4.35,3.3,-.95],[3.9,3.25,-.7],[3.6,3.1,-.45]],.045,M.steel);
+ dbox(src,1.15,.85,.5,M.shellD,5.35,.85,.55);                      /* gas manifold */
+ for(let i=0;i<4;i++){const gx=4.98+i*.26;
+  dcyl(src,.045,.045,.42,M.steel,gx,1.05,.82,0,0,0,10);
+  dvalve(src,gx,1.3,.82,.8,i%2?M.teal:M.red);dgauge(src,gx,.72,.82,0);}
+ dpipe(src,[[4.9,1.28,.7],[4.6,1.7,.1],[4.5,1.95,-.3]],.035,M.copper);
+ dpipe(src,[[5.6,1.28,.7],[5.5,1.9,.2],[5.15,2.0,-.3]],.035,M.teal);
+ pump(src,5.55,.32,-1.25,.85);pump(src,4.35,.32,-1.45,.7);         /* vacuum pumps */
+ dbox(src,.9,1.5,.08,M.frame,5.95,2.1,-.4);                        /* shielding panel */
+ dslats(src,5.95,2.6,-.35,.7,8,.09);dplate(src,5.95,1.75,-.35,.4,0);
+ dbox(src,.75,.6,.6,M.teal,3.35,.68,.75);                           /* H2 scrubber */
+ dslats(src,3.35,.85,1.06,.55,4,.08,M.dark);
+ dpipe(src,[[3.6,1.0,.6],[3.9,1.5,0],[4.1,1.8,-.35]],.06,M.steelD);
+ dpipe(src,[[5.9,2.9,-.9],[6.05,1.8,-.2],[5.9,.7,.6]],.04,M.black); /* cooling hose */
+ dpipe(src,[[5.75,2.9,-1.05],[5.9,1.8,-.35],[5.75,.7,.45]],.04,M.teal);
+ /* ===== dense parts: illuminator ===== */
+ for(let r=0;r<5;r++)for(let c=0;c<8;c++)                          /* facet mirror array */
+  dbox(ill,.15,.11,.02,(r+c)%2?M.steel:M.alu,1.32+c*.155,3.28+r*.14,.32,(r-2)*.16,(c-3.5)*.1,-.18);
+ for(let r=0;r<4;r++)for(let c=0;c<6;c++)
+  dbox(ill,.14,.1,.02,M.alu,1.45+c*.16,3.35+r*.15,-.52,(r-1.5)*.2,(c-2.5)*.12,-.18);
+ dtor(ill,.62,.05,M.steelD,1.35,3.15,.18,0,.7,0);                  /* housing rings */
+ dtor(ill,.5,.045,M.steelD,2.35,3.95,0,0,-.5,0);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;                       /* actuators */
+  dcyl(ill,.05,.06,.34,M.frame,1.85+Math.cos(a)*.95,3.55+Math.sin(a)*.62,-.1,0,0,a,12);
+  dcyl(ill,.025,.025,.2,M.steel,1.85+Math.cos(a)*.8,3.55+Math.sin(a)*.52,-.1,0,0,a,8);}
+ for(let i=0;i<5;i++)dbox(ill,.06,1.24,1.56,M.frame,1.08+i*.39,3.55,-.1,0,0,-.18);
+ dbox(ill,.5,.36,.4,M.dark,2.6,3.1,.45);dslats(ill,2.6,3.2,.66,.36,3,.07);
+ dpipe(ill,[[2.5,3.3,.4],[2.2,2.9,.7],[1.7,2.75,.6]],.03,M.black);
+ dplate(ill,1.85,4.18,.68,.42,0);
+ /* ===== dense parts: reticle stage + REMA + IRL ===== */
+ dbox(ret,2.5,.09,.18,M.steelD,.15,3.14,.62);dbox(ret,2.5,.09,.18,M.steelD,.15,3.14,-.62);
+ for(let i=0;i<16;i++){dbox(ret,.09,.07,.14,M.copper,-1.0+i*.155,3.2,.62);   /* maglev coils */
+  dbox(ret,.09,.07,.14,M.copper,-1.0+i*.155,3.2,-.62);}
+ for(let i=0;i<7;i++)dbox(ret,.92,.006,.02,M.dark,.15,3.52,-.36+i*.12);      /* reticle pattern */
+ for(let i=0;i<7;i++)dbox(ret,.02,.006,.92,M.dark,-.21+i*.12,3.52,0);
+ dbox(ret,.5,.008,.5,M.teal,.15,3.525,0);
+ for(let i=0;i<4;i++){const bx=-.55+i*.47;                         /* REMA motors+blades */
+  dcyl(ret,.09,.1,.22,M.frame,bx,3.18,.78,0,0,0,14);
+  dcyl(ret,.03,.03,.18,M.steel,bx,3.34,.72,Math.PI/3,0,0,8);
+  dbox(ret,.62,.025,.2,M.steelD,bx+.08,3.42,.48,0,.35-i*.2,0);}
+ dbox(ret,1.3,.06,.1,M.steel,.15,3.6,-.72);                        /* encoder scale */
+ for(let i=0;i<20;i++)dbox(ret,.015,.07,.11,M.dark,-.45+i*.063,3.6,-.72);
+ dchain(ret,-1.15,3.05,.85,1.45,3.05,.85,20);
+ dpipe(ret,[[-.9,3.1,-.8],[-.4,2.8,-1.0],[.4,2.75,-.9]],.03,M.black);
+ for(let i=0;i<8;i++){const y=2.48+i*.17;                          /* IRL slots + pods */
+  dbox(irl,1.24,.03,1.1,M.frame,-1.85,y,-.5);
+  dbox(irl,.98,.09,.98,i%3?M.shellD:M.gold,-1.85,y+.07,-.5);
+  dbox(irl,.3,.04,.05,M.dark,-1.85,y+.07,.02);}
+ dbox(irl,.08,1.5,.08,M.steelD,-2.52,3.1,-.02);dbox(irl,.08,1.5,.08,M.steelD,-1.18,3.1,-.02);
+ dbox(irl,.5,.18,.34,M.teal,-.9,3.95,-.5);                         /* handler carriage */
+ dcyl(irl,.07,.07,.3,M.frame,-.9,3.72,-.5,0,0,0,12);
+ dbox(irl,.62,.03,.1,M.steel,-.62,3.55,-.42,0,.3,0);dbox(irl,.62,.03,.1,M.steel,-.62,3.55,-.58,0,.3,0);
+ dcyl(irl,.11,.11,.5,M.dark,-2.45,3.95,-.5,0,0,Math.PI/2,14);     /* rail motor */
+ dplate(irl,-1.85,3.95,.17,.4,0);
+ /* ===== dense parts: projection column ===== */
+ [[-.32,2.78,.3],[.02,2.42,.34],[.3,2.08,.3],[.48,1.76,.26],[.58,1.48,.22],[.62,1.24,.18]].forEach((m,i)=>{
+  dcyl(pob,m[2]+.09,m[2]+.11,.14,M.frame,m[0],m[1],-.55,0,0,.45-i*.14,24);   /* M1-M6 housing */
+  dcyl(pob,m[2],m[2],.05,M.steel,m[0]+.03,m[1]+.05,-.55,0,0,.45-i*.14,24);   /* mirror */
+  for(let k=0;k<3;k++){const a=k/3*Math.PI*2+i;
+   dcyl(pob,.035,.045,.2,M.teal,m[0]+Math.cos(a)*(m[2]+.14),m[1]+Math.sin(a)*(m[2]+.14),-.55,0,0,a,10);}});
+ dtor(pob,.9,.07,M.steelD,-.05,2.92,-.55,Math.PI/2,0,0);           /* vessel flanges */
+ dtor(pob,.98,.07,M.steelD,.28,2.0,-.55,Math.PI/2,0,0);
+ dtor(pob,1.04,.07,M.steelD,.5,1.08,-.55,Math.PI/2,0,0);
+ dbolts(pob,-.05,2.98,-.55,.9,20,'y',.03);dbolts(pob,.5,1.14,-.55,1.04,22,'y',.03);
+ [[-1.15,-1.25],[1.35,-1.25],[-1.15,.15],[1.35,.15]].forEach(c=>   /* metrology frame */
+  dbox(pob,.14,3.1,.14,M.frame,c[0],2.2,c[1]));
+ dbox(pob,2.65,.14,.14,M.frame,.1,3.72,-1.25);dbox(pob,2.65,.14,.14,M.frame,.1,3.72,.15);
+ dbox(pob,.14,.14,1.55,M.frame,-1.15,3.72,-.55);dbox(pob,.14,.14,1.55,M.frame,1.35,3.72,-.55);
+ dbox(pob,2.9,.1,.1,M.steelD,.1,1.55,-1.25,0,0,.32);dbox(pob,2.9,.1,.1,M.steelD,.1,1.55,-1.25,0,0,-.32);
+ for(let i=0;i<6;i++)                                              /* cable/hose bundle */
+  dpipe(pob,[[.95,3.1,-1.15+i*.09],[1.55,2.3,-1.35+i*.09],[1.5,1.1,-1.3+i*.09],[1.15,.55,-1.0+i*.09]],
+   .026,[M.black,M.teal,M.copper,M.steelD,M.black,M.amber][i]);
+ for(let i=0;i<8;i++)dbox(pob,.09,.14,.07,M.dark,.72+i*.13,.62,-1.28); /* connectors */
+ pump(pob,1.75,.35,-.9,.75);
+ dgauge(pob,1.02,2.6,-1.32,0);dvalve(pob,1.25,1.35,-1.3,.9,M.teal);
+ /* ===== dense parts: dual wafer stages ===== */
+ dbox(stg,5.3,.34,2.9,M.dark,-.2,.3,.55);                          /* granite base */
+ for(let i=0;i<10;i++)dbox(stg,.03,.02,2.7,M.frame,-2.5+i*.52,.48,.55);
+ [[-2.3,-.55],[1.9,-.55],[-2.3,1.65],[1.9,1.65]].forEach(c=>{      /* isolation mounts */
+  dcyl(stg,.2,.26,.3,M.black,c[0],.02,c[1],0,0,0,18);
+  dtor(stg,.21,.035,M.steelD,c[0],.1,c[1],Math.PI/2,0,0);});
+ [[-1.45],[1.05]].forEach((s,si)=>{const cx=s[0];
+  for(let r=0;r<7;r++)for(let c=0;c<7;c++){const dx=(c-3)*.13,dz=(r-3)*.13;
+   if(dx*dx+dz*dz<.19)dcyl(stg,.016,.016,.07,M.steel,cx+dx,1.47,.55+dz,0,0,0,8);} /* chuck pins */
+  dbox(stg,1.62,.07,.16,M.copper,cx,1.06,1.32);                    /* motor coils */
+  for(let i=0;i<12;i++)dbox(stg,.08,.09,.17,M.dark,cx-.72+i*.13,1.06,1.32);
+  dbox(stg,1.62,.05,.1,M.steel,cx,1.12,-.22);                      /* encoder */
+  for(let i=0;i<24;i++)dbox(stg,.014,.06,.11,M.dark,cx-.75+i*.065,1.12,-.22);
+  dchain(stg,cx-.75,.82,1.62,cx+.75,.82,1.62,14);                  /* cable carrier */
+  for(let k=0;k<3;k++){dcyl(stg,.045,.055,.22,M.teal,cx-.5+k*.5,1.62,-.05,0,0,0,12);
+   dcyl(stg,.02,.02,.12,M.red,cx-.5+k*.5,1.5,-.05,0,0,0,8);}      /* leveling sensors */
+  dbox(stg,.34,.5,.1,M.alu,cx+.82,1.3,.55);dslats(stg,cx+.82,1.42,.61,.24,3,.07);});
+ dbox(stg,.18,1.1,.18,M.frame,1.05,1.95,-.55);                     /* metrology bridge post */
+ for(let i=0;i<5;i++)dcyl(stg,.05,.06,.26,M.dark,-1.1+i*.55,2.22,-.55,0,0,0,12);
+ dpipe(stg,[[-2.4,.9,1.5],[-.2,.75,1.78],[2.0,.9,1.5]],.035,M.black);
+ /* ===== dense parts: frame / cabinets / piping ===== */
+ for(let i=0;i<6;i++){const x=-2.6+i*1.18;                         /* cabinet doors */
+  dbox(det,1.0,1.78,.04,M.shell,x,1.27,-1.72);
+  dbox(det,.04,1.78,.05,M.dark,x+.5,1.27,-1.72);
+  dhinge(det,x-.48,1.75,-1.68);dhinge(det,x-.48,.8,-1.68);
+  dbox(det,.05,.34,.05,M.dark,x+.38,1.3,-1.67);
+  dslats(det,x-.12,1.95,-1.69,.55,6,.075);
+  dplate(det,x+.18,.72,-1.69,.34,0);
+  for(let k=0;k<3;k++)dcyl(det,.02,.02,.025,[M.green,M.tealL,M.amber][k],x+.3+k*.09,2.02,-1.69,Math.PI/2,0,0,8);}
+ dbox(det,7.6,.07,.62,M.frame,.3,4.12,-1.55);                      /* cable tray */
+ for(let i=0;i<28;i++)dbox(det,.05,.09,.6,M.steelD,-3.3+i*.27,4.14,-1.55);
+ for(let i=0;i<4;i++){const x=-2.4+i*1.9;                          /* piping valves/gauges */
+  dpipe(det,[[x,4.35,-1.35],[x,3.5,-1.35],[x+.35,3.15,-1.5]],.04,i%2?M.copper:M.steel);
+  dvalve(det,x,3.72,-1.28,1,i%2?M.teal:M.red);dgauge(det,x+.22,3.95,-1.3,0);}
+ [[-3.35,4.62],[4.55,4.62]].forEach(c=>{                           /* corner posts detail */
+  for(let i=0;i<6;i++)dbox(vac,.3,.06,.3,M.steelD,c[0],.75+i*.72,-1.7);});
+ for(let i=0;i<12;i++)dcyl(vac,.03,.03,.07,M.steelD,-3.0+i*.66,4.78,-1.85,0,0,0,6);
+ dbox(vac,2.2,.5,.4,M.frame,-2.2,4.3,1.05);dslats(vac,-2.2,4.42,1.26,1.7,3,.08);
+ dplate(vac,-1.35,4.3,1.26,.4,0);
+ lightTower(vac,4.35,4.75,1.1);
+ dpipe(det,[[-3.6,2.6,1.2],[-3.6,1.2,1.6],[-3.1,.5,1.9]],.045,M.steelD);
+ dvalve(det,-3.6,1.9,1.38,1.1,M.red);dgauge(det,-3.42,2.25,1.3,.6);
  beam(CTX.root,[[3.55,3.05,-.4],[1.85,3.6,-.1],[.15,3.5,0],[.0,2.7,-.5],[.35,1.5,-.2],[1.05,1.46,.55]],.04);
  shellBox(CTX.root,11.4,4.9,4.1,0,2.75,0);
  return{target:[0,2.0,0],dist:14.2};}
@@ -1122,9 +1344,9 @@ const MODULES=[
 /* ===== state + UI ===== */
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-let cur=0,mode='xray',explodeT=0,explodeTarget=0,labelsOn=true,tab='parts',selCall=0,cardOpen=true;
+let cur=0,mode='xray',explodeT=0,explodeTarget=0,labelsOn=true,tab='parts',selCall=-1,cardOpen=false;
 let cam={az:.7,pol:1.02,dist:15,target:new THREE.Vector3(0,2,0)};
-let camGoal=null;
+let camGoal=null,camTargetGoal=null,baseTarget=new THREE.Vector3(0,2,0);
 function setCam(az,pol,dist){camGoal={az,pol,dist};}
 function applyCam(){
  const sp=Math.sin(cam.pol),x=cam.target.x+cam.dist*sp*Math.sin(cam.az),
@@ -1138,19 +1360,19 @@ function buildViews(){
  $('views').innerHTML=VIEWS.map((v,i)=>'<button data-v="'+i+'"'+(i===0?' class="on"':'')+'>'+v[0]+'</button>').join('');
  document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#views button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  const v=VIEWS[+b.dataset.v];setCam(v[1],v[2],fitDist(v[3]));});}
+  const v=VIEWS[+b.dataset.v];setCam(v[1],v[2],fitDist(v[3]));camTargetGoal=baseTarget.clone();});}
 function loadModule(i){
  cur=i;const m=MODULES[i];
  if(CTX)scene.remove(CTX.root);
  CTX=newCtx();scene.add(CTX.root);
  const r=m.build();
  baseDist=r.dist;cam.target.set(...r.target);
- cam.az=.7;cam.pol=1.02;cam.dist=fitDist(1);camGoal=null;selCall=0;cardOpen=true;
+ cam.az=.7;cam.pol=1.02;cam.dist=fitDist(1);camGoal=null;camTargetGoal=null;baseTarget=new THREE.Vector3(...r.target);selCall=-1;cardOpen=false;
  $('modNo').textContent=m.no+' / '+m.mod;
  $('eqName').textContent=m.name;$('eqBadge').textContent=m.badge;$('eqSub').textContent=m.sub;
  document.querySelectorAll('#mods button').forEach((b,k)=>b.classList.toggle('on',k===i));
  document.querySelectorAll('#views button').forEach((b,k)=>b.classList.toggle('on',k===0));
- applyMode();applyExplode(true);renderPanel();buildCalloutEls();selectCall(0);}
+ applyMode();applyExplode(true);renderPanel();buildCalloutEls();cacheOccluders();$('labelCard').classList.remove('open');}
 function applyMode(){
  CTX.shells.forEach(s=>{
   if(mode==='shell'){s.visible=true;s.material.transparent=false;s.material.opacity=1;
@@ -1168,8 +1390,8 @@ function applyExplode(snap){
 function renderPanel(){
  const m=MODULES[cur];let h='';
  if(tab==='parts'){
-  h='<h4>子系统部件（'+CTX.calls.length+'）</h4>'+CTX.calls.map((c,i)=>
-   '<div class="pi"><i>'+(i+1)+'</i><div><b>'+c.name+'</b><span>'+c.spec+'</span></div></div>').join('')
+  h='<h4>子系统部件（'+CTX.calls.length+'）· 点选高亮</h4>'+CTX.calls.map((c,i)=>
+   '<div class="pi'+(i===selCall?' sel':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><div><b>'+c.name+'</b><span>'+c.spec+'</span></div></div>').join('')
    +'<p style="color:#667885;font-size:12px">程序化示意建模，结构关系真实，非原厂尺寸精度。拉「爆炸图」滑杆可拆解各子系统。</p>';
  }else{
   const e=m.erc;
@@ -1179,94 +1401,107 @@ function renderPanel(){
    +'<h4>应急重点（ERC）</h4><p>'+e.note+'</p>'
    +'<p style="color:#667885;font-size:12px">危害归纳自设备信息册；处置以厂内标准作业程序（SOP）为准。</p>';}
  $('panelBody').innerHTML=h;
+ document.querySelectorAll('#panelBody .pi').forEach(p=>p.onclick=()=>selectCall(+p.dataset.i,true));
  document.querySelectorAll('#panel .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));}
-/* callouts */
-let callEls=[];
+/* callouts: numbered dots on parts; desktop margin labels; tap = highlight + detail card */
+let callEls=[],occluders=[],frameNo=0;
+const raycaster=new THREE.Raycaster();
+const hlCache=new Map(),dimCache=new Map();
+function hlMat(m){if(!hlCache.has(m)){const c=m.clone();
+ if(c.emissive){c.emissive=new THREE.Color(0x8a1d6b);c.emissiveIntensity=.9;}
+ hlCache.set(m,c);}return hlCache.get(m);}
+function dimMat(m){if(!dimCache.has(m)){const c=m.clone();
+ c.transparent=true;c.opacity=.38;c.depthWrite=false;dimCache.set(m,c);}return dimCache.get(m);}
+function clearHighlight(){if(!CTX)return;
+ CTX.root.traverse(o=>{if(o.isMesh&&o.userData.origMat){o.material=o.userData.origMat;delete o.userData.origMat;}});}
+function applyHighlight(i){clearHighlight();if(i<0||!CTX.calls[i])return;
+ const grp=CTX.calls[i].grp;
+ CTX.subs.forEach(s=>{const sel=s.g===grp;
+  s.g.traverse(o=>{if(o.isMesh&&!o.userData.shell){
+   o.userData.origMat=o.material;o.material=sel?hlMat(o.material):dimMat(o.material);}});});}
+function cacheOccluders(){occluders=[];
+ CTX.subs.forEach(s=>s.g.traverse(o=>{
+  if(o.isMesh&&!o.userData.shell&&o.material!==M.glass){o.userData.grp=s.g;occluders.push(o);}}));}
 function buildCalloutEls(){
  callEls.forEach(e=>{e.el.remove();if(e.lab)e.lab.remove();});callEls=[];
  if(!CTX)return;
  CTX.calls.forEach((c,i)=>{
-  const el=document.createElement('div');let lab=null;
-  if(isMobile()){
-   el.className='dot';el.textContent=i+1;el.title=c.name;
-   el.addEventListener('pointerdown',ev=>ev.stopPropagation());
-   el.addEventListener('click',ev=>{ev.stopPropagation();cardOpen=true;selectCall(i);});
-   lab=document.createElement('div');lab.className='mlabel';lab.textContent=c.name;
-   document.body.appendChild(lab);
-  }else{
-   el.className='callout';
-   el.innerHTML='<b>'+(i+1)+' · '+c.name+'</b><span>'+c.spec+'</span>';
-  }
-  document.body.appendChild(el);callEls.push({el,lab,c});});}
-function selectCall(i){
- if(!CTX||!CTX.calls[i])return;selCall=i;const c=CTX.calls[i];
+  const el=document.createElement('button');el.className='dot';el.textContent=i+1;
+  el.title=c.name;el.setAttribute('aria-label',c.name);
+  el.addEventListener('pointerdown',ev=>ev.stopPropagation());
+  el.addEventListener('click',ev=>{ev.stopPropagation();selectCall(i);});
+  document.body.appendChild(el);
+  let lab=null;
+  if(!isMobile()){
+   lab=document.createElement('div');lab.className='mlabel';
+   lab.innerHTML='<b>'+(i+1)+' · '+c.name+'</b><span>'+c.spec+'</span>';
+   lab.addEventListener('click',ev=>{ev.stopPropagation();selectCall(i);});
+   document.body.appendChild(lab);}
+  callEls.push({el,lab,c,occ:false});});
+ if(selCall>=0)selectCall(selCall);}
+function selectCall(i,focus){
+ if(!CTX||i<0||!CTX.calls[i]){selCall=-1;cardOpen=false;clearHighlight();
+  $('labelCard').classList.remove('open');
+  callEls.forEach(e=>{e.el.classList.remove('sel');if(e.lab)e.lab.classList.remove('sel');});
+  document.querySelectorAll('#panelBody .pi').forEach(p=>p.classList.remove('sel'));return;}
+ selCall=i;cardOpen=true;const c=CTX.calls[i];
  callEls.forEach((e,k)=>{e.el.classList.toggle('sel',k===i);
   if(e.lab)e.lab.classList.toggle('sel',k===i);});
- $('lcN').textContent=i+1;$('lcName').textContent=c.name;$('lcSpec').textContent=c.spec;
- $('labelCard').classList.toggle('open',isMobile()&&labelsOn&&cardOpen);}
-$('lcClose').onclick=()=>{cardOpen=false;$('labelCard').classList.remove('open');};
-const _v=new THREE.Vector3();
+ document.querySelectorAll('#panelBody .pi').forEach((p,k)=>p.classList.toggle('sel',k===i));
+ $('lcN').textContent=i+1;$('lcName').textContent=c.name;
+ $('lcSpec').textContent=c.spec;$('lcFn').textContent=c.fn||'';
+ $('labelCard').classList.toggle('open',labelsOn);
+ applyHighlight(i);
+ if(focus){const v=new THREE.Vector3();c.a.getWorldPosition(v);
+  v.y=Math.max(.8,Math.min(4.2,v.y));camTargetGoal=v;}}
+$('lcClose').onclick=()=>selectCall(-1);
+const _v=new THREE.Vector3(),_dir=new THREE.Vector3();
 function updateCallouts(){
  const svg=$('leaders');const W=innerWidth,H=innerHeight,mobile=W<=760;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
  if(!labelsOn){svg.innerHTML='';callEls.forEach(e=>{e.el.style.display='none';
    if(e.lab)e.lab.style.display='none';});$('labelCard').classList.remove('open');return;}
- if(isMobile()&&cardOpen)$('labelCard').classList.add('open');
+ frameNo++;
  const items=[];
  callEls.forEach((e,i)=>{
   e.c.a.getWorldPosition(_v);const dist=camera.position.distanceTo(_v);
+  if(frameNo%8===0&&occluders.length){
+   _dir.copy(_v).sub(camera.position).normalize();
+   raycaster.set(camera.position,_dir);raycaster.far=dist-.9;
+   const hits=raycaster.intersectObjects(occluders,false);
+   e.occ=hits.some(h=>h.object.userData.grp!==e.c.grp);}
   _v.project(camera);
   const behind=_v.z>1||_v.z<-1;
   const x=(_v.x*.5+.5)*W,y=(-_v.y*.5+.5)*H;
   items.push({e,i,x,y,behind,dist});});
- /* desktop: label offset outward + vertical de-overlap */
  let lines='';
+ const vis=items.filter(it=>!it.behind&&it.x>-20&&it.x<W+20&&it.y>110&&it.y<H-70);
+ items.forEach(it=>{if(!vis.includes(it)){it.e.el.style.display='none';
+   if(it.e.lab)it.e.lab.style.display='none';}});
+ vis.forEach(it=>{
+  it.e.el.style.display='flex';
+  it.e.el.style.left=it.x+'px';it.e.el.style.top=it.y+'px';
+  it.e.el.classList.toggle('occ',it.e.occ&&it.i!==selCall);});
  if(!mobile){
-  const placed=[];
-  items.forEach(it=>{
-   if(it.behind){it.e.el.style.display='none';return;}
-   const side=it.x<W/2?-1:1;
-   it.lx=Math.max(105,Math.min(W-105,it.x+side*150));
-   it.ly=Math.max(120,Math.min(H-110,it.y-26));
-   placed.push(it);});
-  placed.sort((a,b)=>a.ly-b.ly);
-  for(let k=1;k<placed.length;k++){
-   if(Math.abs(placed[k].lx-placed[k-1].lx)<215&&placed[k].ly-placed[k-1].ly<52)
-    placed[k].ly=placed[k-1].ly+52;}
-  placed.forEach(it=>{
-   it.ly=Math.min(H-105,it.ly);
-   it.e.el.style.display='block';
-   it.e.el.style.left=it.lx+'px';it.e.el.style.top=it.ly+'px';
-   lines+='<line x1="'+it.x+'" y1="'+it.y+'" x2="'+it.lx+'" y2="'+it.ly+'" stroke="#2dd4bf" stroke-opacity=".45" stroke-width="1"/>'
-    +'<circle cx="'+it.x+'" cy="'+it.y+'" r="3.5" fill="#2dd4bf"/>';});
+  const sides={l:[],r:[]};
+  vis.forEach(it=>{it.side=it.x<W/2?'l':'r';sides[it.side].push(it);});
+  ['l','r'].forEach(side=>{
+   const arr=sides[side].sort((a,b)=>a.y-b.y);
+   const top=150,bottom=H-130,gap=60;
+   arr.forEach((it,k)=>{it.ly=Math.max(top,Math.min(bottom,it.y));
+    if(k>0)it.ly=Math.max(it.ly,arr[k-1].ly+gap);});
+   for(let k=arr.length-1;k>=0;k--){arr[k].ly=Math.min(arr[k].ly,bottom-(arr.length-1-k)*gap);
+    if(k>0)arr[k-1].ly=Math.min(arr[k-1].ly,arr[k].ly-gap);}
+   arr.forEach(it=>{
+    const lx=side==='l'?12:W-228,edge=side==='l'?lx+216:lx,mx=side==='l'?edge+20:edge-20;
+    if(it.e.lab){it.e.lab.style.display='block';
+     it.e.lab.style.left=lx+'px';it.e.lab.style.top=(it.ly-25)+'px';
+     it.e.lab.classList.toggle('occ',it.e.occ&&it.i!==selCall);}
+    const op=it.e.occ&&it.i!==selCall?.18:.5;
+    lines+='<polyline points="'+it.x+','+it.y+' '+mx+','+it.y+' '+edge+','+it.ly
+     +'" fill="none" stroke="#2dd4bf" stroke-opacity="'+op+'" stroke-width="1"/>';});});
  }else{
-  /* mobile: numbered dot + Chinese name chip, globally de-overlapped */
-  const vis=[];
-  items.forEach(it=>{
-   const off=it.behind||it.x<-6||it.x>W+6||it.y<132||it.y>H-176;
-   if(off){it.e.el.style.display='none';if(it.e.lab)it.e.lab.style.display='none';return;}
-   it.e.el.style.display='flex';
-   it.e.el.style.left=it.x+'px';it.e.el.style.top=it.y+'px';
-   if(it.e.lab){it.e.lab.style.display='block';it.w=it.e.lab.offsetWidth||80;}
-   it.side=it.x<W/2?1:-1;
-   if(it.side>0&&it.x+17+it.w>W-6)it.side=-1;
-   if(it.side<0&&it.x-17-it.w<6)it.side=1;
-   it.lx=it.side>0?it.x+17:it.x-17-it.w;
-   it.ly=Math.max(150,Math.min(H-204,it.y));
-   vis.push(it);});
-  vis.sort((a,b)=>a.ly-b.ly);
-  for(let k=0;k<vis.length;k++)for(let j=0;j<k;j++){
-   const a=vis[j],b=vis[k];
-   if(b.lx<a.lx+a.w+4&&a.lx<b.lx+b.w+4&&b.ly-a.ly<27)b.ly=a.ly+27;}
-  for(let k=vis.length-1;k>=0;k--){
-   vis[k].ly=Math.min(H-204,vis[k].ly);
-   for(let j=k+1;j<vis.length;j++){const a=vis[k],b=vis[j];
-    if(b.lx<a.lx+a.w+4&&a.lx<b.lx+b.w+4&&b.ly-a.ly<27)a.ly=b.ly-27;}}
-  vis.forEach(it=>{
-   if(it.e.lab){it.e.lab.classList.toggle('left',it.side<0);
-    it.e.lab.style.left=it.x+'px';it.e.lab.style.top=it.ly+'px';}
-   lines+='<line x1="'+it.x+'" y1="'+it.y+'" x2="'+(it.x+it.side*16)+'" y2="'+it.ly
-    +'" stroke="#2dd4bf" stroke-opacity=".5" stroke-width="1"/>';});}
+  vis.forEach(it=>{if(it.e.lab)it.e.lab.style.display='none';});}
  svg.innerHTML=lines;}
 /* controls */
 let drag=null,pinchD=0;
@@ -1289,7 +1524,7 @@ document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
  applyMode();});
 $('explode').addEventListener('input',e=>{explodeTarget=e.target.value/100;});
-$('btnLabels').onclick=()=>{labelsOn=!labelsOn;$('btnLabels').classList.toggle('on',labelsOn);if(labelsOn)selectCall(selCall);};
+$('btnLabels').onclick=()=>{labelsOn=!labelsOn;$('btnLabels').classList.toggle('on',labelsOn);if(!labelsOn){clearHighlight();$('labelCard').classList.remove('open');}else if(selCall>=0)selectCall(selCall);};
 $('btnPanel').onclick=()=>$('panel').classList.toggle('open');
 document.querySelectorAll('#panel .tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();});
 $('mods').innerHTML=MODULES.slice(0,1).map((m,i)=>'<button data-i="'+i+'"><b>'+m.no+'</b>'+m.mod+'（先看这台）</button>').join('');
@@ -1299,7 +1534,7 @@ let wasMobile=isMobile();
 function resize(){renderer.setSize(innerWidth,innerHeight);
  const asp=innerWidth/innerHeight;camera.aspect=asp;
  camera.fov=asp<.75?57:(asp<1?48:42);camera.updateProjectionMatrix();
- if(isMobile()!==wasMobile){wasMobile=isMobile();buildCalloutEls();selectCall(selCall);}}
+ if(isMobile()!==wasMobile){wasMobile=isMobile();buildCalloutEls();}}
 addEventListener('resize',resize);
 addEventListener('orientationchange',()=>setTimeout(resize,120));
 /* init from query */
@@ -1312,7 +1547,7 @@ if(q.get('explode')){explodeT=explodeTarget=Math.min(1,+q.get('explode')/100);
 if(q.get('tab')){tab=q.get('tab');$('panel').classList.add('open');}
 if(q.get('labels')==='0'){labelsOn=false;$('btnLabels').classList.remove('on');}
 resize();loadModule(qi>=0?qi:0);
-if(q.get('sel')){cardOpen=true;selectCall(Math.max(0,+q.get('sel')-1));}
+if(q.get('sel')){selectCall(Math.max(0,+q.get('sel')-1),true);}
 if(q.get('view')){const v=VIEWS[['hero','top','close','section'].indexOf(q.get('view'))];
  if(v){cam.az=v[1];cam.pol=v[2];cam.dist=fitDist(v[3]);}}
 if(explodeT>0)cam.dist=fitDist(1);
@@ -1323,6 +1558,7 @@ function loop(){
  if(camGoal){cam.az+=(camGoal.az-cam.az)*.08;cam.pol+=(camGoal.pol-cam.pol)*.08;
   cam.dist+=(camGoal.dist-cam.dist)*.08;
   if(Math.abs(camGoal.az-cam.az)<.002)camGoal=null;}
+ if(camTargetGoal){cam.target.lerp(camTargetGoal,.09);if(cam.target.distanceTo(camTargetGoal)<.02)camTargetGoal=null;}
  applyCam();renderer.render(scene,camera);updateCallouts();}
 loop();
 
