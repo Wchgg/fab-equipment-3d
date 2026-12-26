@@ -158,7 +158,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 /* ===== engine ===== */
 const canvas=document.getElementById('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:1.8));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
@@ -877,661 +877,2769 @@ function buildLitho(){
  shellCabinet(CTX.root,11.4,5.0,4.6,0,2.8,.1,'NXE:3800E');
  return{target:[0,2.42,0],dist:16.1};}
 /* ===== 02 TRACK ===== */
+/* ===== 02 TRACK 涂胶显影轨道机 =====
+   Architecture (TEL CLEAN TRACK / LITHIUS style, cf. plan-view reference):
+   EFEM front-left with FOUP load ports -> coat block (spin cups, left)
+   -> bake / cool plate towers (centre, stacked hot/cool plates)
+   -> scanner interface (right end, inline to exposure tool)
+   -> develop block (right-centre) after PEB; central linear transfer
+   rail runs the full length in front of the process blocks, chemical
+   supply (resist / TMAH / HMDS / solvent) along the rear, FFU + exhaust
+   on top. Wafer path beam: FOUP -> coat -> bake -> interface -> PEB
+   tower -> develop -> back to FOUP. */
 function buildTrack(){
- baseFrame(CTX.root,9.6,3.6,0,0,.3);
- const efem=sub([0,0,1],1.5);
- box(efem,3.4,.16,1.4,M.frame,-2.9,1.0,2.15);
- loadPorts(efem,3,-3.95,1.08,2.15,1.08);
- lightTower(efem,-4.65,1.15,1.8);
- call(efem,'前端模块 + 晶圆盒','3 个装载口上下料',-3.4,2.5,2.2);
- const coat=sub([-1,.5,0],1.5);
- [[-3.3,1.15],[-1.75,1.15],[-3.3,2.5],[-1.75,2.5]].forEach((p,i)=>{
-  const g=new THREE.Group();g.position.set(p[0],p[1],-.5);coat.add(g);
-  cyl(g,.62,.68,.5,M.shellD,0,.25,0,40);
-  cyl(g,.56,.56,.1,M.dark,0,.53,0,40);
-  waferDisc(g,.46,0,.6,0);
-  box(g,.16,.5,.16,M.frame,.55,.75,0);
-  const arm=box(g,.85,.07,.14,M.alu,.15,1.02,0);arm.rotation.y=i*.5;
-  cyl(g,.05,.07,.22,M.teal,-.18,.9,.1,12);});
- box(coat,3.3,.14,1.7,M.frame,-2.5,1.05,-.5);
- box(coat,3.3,.14,1.7,M.frame,-2.5,2.4,-.5);
- call(coat,'涂胶单元','旋涂 + 边缘去胶',-2.5,3.75,-.5);
- const bake=sub([0,1,0],1.6);
- for(let col=0;col<2;col++)for(let i=0;i<5;i++){
-  const y=.75+i*.52;
-  box(bake,1.35,.42,1.25,M.alu,-.15+col*1.5,y,-.9);
-  box(bake,1.1,.3,.04,M.dark,-.15+col*1.5,y,-.26,false);
-  cyl(bake,.04,.04,.04,i%2?M.green:M.amber,-.55+col*1.5,y+.1,-.23,10).rotation.x=Math.PI/2;}
- call(bake,'烘烤/冷却塔','涂胶后/曝光后烘烤热板 · 冷却板',.6,3.85,-.9);
- const dev=sub([1,.5,0],1.5);
- [[2.6,1.15],[4.0,1.15],[2.6,2.5],[4.0,2.5]].forEach((p,i)=>{
-  const g=new THREE.Group();g.position.set(p[0],p[1],-.5);dev.add(g);
-  cyl(g,.62,.68,.5,M.shellD,0,.25,0,40);
-  cyl(g,.56,.56,.1,M.dark,0,.53,0,40);
-  waferDisc(g,.46,0,.6,0);
-  box(g,.14,.55,.14,M.frame,-.55,.78,0);
-  const nz=box(g,1.0,.06,.12,M.steel,-.05,1.06,0);nz.rotation.y=-i*.4;
-  for(let k=0;k<5;k++)cyl(g,.02,.02,.1,M.teal,-.4+k*.2,.98,.08,8);});
- box(dev,3.1,.14,1.7,M.frame,3.3,1.05,-.5);box(dev,3.1,.14,1.7,M.frame,3.3,2.4,-.5);
- call(dev,'显影单元','TMAH 显影 · 去离子水冲洗',3.3,3.75,-.5);
- const rail=sub([0,.3,1],1.2);
- box(rail,8.6,.14,.3,M.frame,0,2.05,1.05);
- box(rail,8.6,.06,.1,M.teal,0,2.16,1.05,false);
- const car=new THREE.Group();car.position.set(.4,2.12,1.05);rail.add(car);
- box(car,.7,.5,.55,M.steelD,0,.3,0);
- const arm=box(car,.9,.07,.3,M.alu,0,.05,-.5);
- waferDisc(car,.4,0,.12,-.85);
- call(rail,'中央搬运轨道','线性轨道机器人',.4,3.0,1.05);
- const chem=sub([.4,-.4,-1],1.3);
- for(let i=0;i<4;i++){
-  const g=new THREE.Group();g.position.set(-3.4+i*1.5,.32,-2.15);chem.add(g);
-  cyl(g,.42,.46,1.15,i%2?M.gold:M.shellD,0,.58,0,28);
-  cyl(g,.16,.16,.22,M.dark,0,1.26,0,16);
-  box(g,.55,.3,.4,M.frame,.62,.18,0);
-  pipe(g,[[0,1.35,0],[.3,1.7,.3],[.3,1.9,.9]],.04,M.steel);}
- call(chem,'化学品供应','光刻胶 / TMAH 显影液 / HMDS 增粘剂',-1.2,2.15,-2.15);
- const iface=sub([1.2,0,.6],1.2);
- box(iface,1.1,2.6,2.2,M.shellD,4.95,1.6,.4);
- box(iface,.7,.9,.05,M.dark,4.95,2.3,1.53,false);
- box(iface,.6,.7,.02,M.cyanGlow,4.95,2.3,1.56,false).castShadow=false;
- call(iface,'曝光机接口','与曝光机联机传送',4.95,3.25,.6);
- shellBox(CTX.root,9.4,3.9,3.3,0,2.25,-.2);
- return{target:[0,1.8,0],dist:14};}
-/* ===== 03 ETCH ===== */
-function clusterBase(){
- baseFrame(CTX.root,10.4,5.6,0,-.4,.3);}
-function buildEtch(){
- clusterBase();
- const efem=sub([0,0,1],1.7);
- box(efem,4.6,.16,1.5,M.frame,0,1.02,3.15);
- loadPorts(efem,4,-1.68,1.1,3.15,1.12);
- box(efem,4.6,1.05,.14,M.shellD,0,1.65,2.45);
- lightTower(efem,2.6,1.15,2.9);
- call(efem,'前端模块 EFEM','4 个晶圆盒 · 大气搬运机器人',0,2.75,3.2);
- const ll=sub([0,.5,1],1.1);
- [[-1.35],[1.35]].forEach(c=>{
-  box(ll,1.25,.95,1.15,M.steel,c[0],1.55,1.55);
-  cyl(ll,.42,.42,.1,M.steelD,c[0],2.08,1.55,32);
-  box(ll,.8,.55,.06,M.dark,c[0],1.55,2.14,false);});
- robot(ll,0,.35,2.0,.95,0);
- call(ll,'真空进出腔','双腔真空进出 · 抽气/充气',1.35,2.5,1.6);
- const tm=sub([0,1,0],1.3);
- cyl(tm,1.55,1.65,.95,M.steel,0,1.75,-.5,8);
- cyl(tm,1.35,1.45,.18,M.steelD,0,2.32,-.5,8);
- bolts(tm,1.35,2.44,16,.04);
- const frog=new THREE.Group();frog.position.set(0,1.95,-.5);tm.add(frog);
- cyl(frog,.34,.4,.4,M.frame,0,0,0,24);
- [0,2.2,4.2].forEach(a=>{
-  const arm=box(frog,1.15,.07,.24,M.alu,Math.cos(a)*.62,.12,Math.sin(a)*.62);
-  arm.rotation.y=-a;});
- waferDisc(frog,.42,.95,.2,.35);
- call(tm,'真空传送腔','蛙腿机器人 · 八角腔体',0,3.05,-.5);
- const chambers=[];
- [[-3.35,-2.15,-.7],[3.35,-2.15,.7],[-3.7,.45,-1.35],[3.7,.45,1.35]].forEach((p,i)=>{
-  const ch=sub([p[0]>0?1:-1,.55,p[1]>0?.4:-.5],1.6);
-  chamberUnit(ch,p[0],.95,p[1],.92,1.55,p[2]);
-  box(ch,1.7,.65,1.7,M.frame,p[0],.62,p[1]);
-  pump(ch,p[0]+(p[0]>0?.9:-.9),.05,p[1]-.9,.85);
-  chambers.push(ch);});
- call(chambers[0],'蚀刻腔 PM1','CCP 等离子体 · 静电吸盘',-3.35,3.6,-2.15);
- call(chambers[1],'蚀刻腔 PM2','射频偏压 · 气体喷淋头',3.35,3.6,-2.15);
- call(chambers[2],'蚀刻腔 PM3','独立腔体 · 可单腔维护',-3.7,3.6,.45);
- call(chambers[3],'蚀刻腔 PM4','涡轮分子泵抽气',3.7,3.6,.45);
- const gas=sub([0,.7,-1],1.4);
- gasBox(gas,-1.6,.32,-3.35,2.2);gasBox(gas,1.6,.32,-3.35,2.2);
- pipe(gas,[[-1.6,2.2,-3.3],[-2.8,2.9,-2.8],[-3.35,2.85,-2.15]],.05,M.copper);
- pipe(gas,[[1.6,2.2,-3.3],[2.8,2.9,-2.8],[3.35,2.85,-2.15]],.05,M.copper);
- call(gas,'特气柜','Cl₂/HBr/CF₄ · 质量流量计控制',0,2.6,-3.35);
- const rf=sub([0,1,-.6],1.2);
- [[-3.35,-2.15],[3.35,-2.15]].forEach(p=>{
-  box(rf,1.1,.8,.7,M.dark,p[0],3.55,p[1]-.4);
-  vents(rf,.7,p[0],3.8,p[1]-.04,4);
-  pipe(rf,[[p[0],3.2,p[1]-.3],[p[0],2.95,p[1]]],.07,M.copper);});
- call(rf,'射频电源/匹配器','源射频 + 偏压射频',3.35,4.35,-2.5);
- shellBox(CTX.root,10.2,4.1,5.2,0,2.35,-.7);
- return{target:[0,1.8,-.3],dist:15};}
-/* ===== 04 DIFFUSION ===== */
-function buildDiffusion(){
- baseFrame(CTX.root,8.6,4.6,0,-.3,.3);
+ baseFrame(CTX.root,10.8,4.9,0,0,.3);
+ box(CTX.root,10.6,.26,4.7,M.dark,0,.16,0);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(10.6,.05,0,.31,2.36);strip(.05,4.7,-5.28,.31,0);strip(.05,4.7,5.28,.31,0);
+ /* ===== EFEM front-left: FOUP load ports on front face, handler inside ===== */
  const efem=sub([0,0,1],1.6);
- box(efem,3.4,.16,1.4,M.frame,-2.2,1.0,2.5);
- loadPorts(efem,3,-3.25,1.08,2.5,1.08);
- lightTower(efem,-4.1,1.15,2.2);
- call(efem,'前端模块 + 晶圆盒','3 个装载口',-2.7,2.55,2.55);
- const boat=sub([-.6,.4,1],1.2);
- const bg=new THREE.Group();bg.position.set(-.4,.95,1.15);boat.add(bg);
- cyl(bg,.55,.62,.25,M.frame,0,.12,0,32);
- for(let i=0;i<12;i++)waferDisc(bg,.46,0,.35+i*.11,0);
- [[-.5,0],[.5,0],[0,-.5]].forEach(c=>cyl(bg,.035,.035,1.55,M.ceramic,c[0],.95,c[1],10));
- box(bg,1.3,.16,1.1,M.steelD,0,-.05,0);
- call(boat,'石英舟','立式装载 100+ 片',-.4,3.15,1.15);
- const furnace=sub([0,1,0],1.7);
- const fg=new THREE.Group();fg.position.set(1.7,.55,-.7);furnace.add(fg);
- cyl(fg,1.15,1.25,.5,M.frame,0,.25,0,40);
- cyl(fg,.98,1.05,3.3,M.steel,0,2.15,0,44);
- for(let i=0;i<6;i++)tor(fg,1.02,.045,i%2?M.teal:M.steelD,0,.85+i*.52,0).rotation.x=Math.PI/2;
- cyl(fg,.72,.85,.5,M.alu,0,4.05,0,36);
- cyl(fg,.3,.42,.7,M.steelD,0,4.6,0,24);
- pipe(fg,[[.3,4.8,0],[1.1,5.15,0],[1.7,4.6,-.5]],.09,M.steel);
- bolts(fg,1.1,.55,16,.045);
- box(fg,.7,1.1,.18,M.dark,0,1.9,1.06);
- cyl(fg,.14,.14,.05,M.glass,0,2.15,1.17,24).rotation.x=Math.PI/2;
- call(furnace,'立式炉管','多区加热 · 石英管',1.7,5.6,-.7);
- const heater=sub([1,.6,0],1.3);
- for(let i=0;i<5;i++){
-  const coil=tor(heater,.8,.05,M.copper,3.9,1.3+i*.55,-.7);
-  coil.rotation.x=Math.PI/2;}
- box(heater,.5,3.4,.5,M.frame,4.85,2.2,-.7);
- vents(heater,.34,4.85,3.4,-.43,6);
- call(heater,'加热线圈/电源','五区独立温控 ±0.5℃',4.1,4.6,-.7);
- const gas=sub([-1,.5,-1],1.4);
- gasBox(gas,-2.9,.32,-2.2,2.0);
- for(let i=0;i<3;i++){cyl(gas,.17,.19,1.25,[M.teal,M.amber,M.steelD][i],-4.35,.95,-1.4+i*.55,20);
-  cyl(gas,.07,.07,.2,M.brass,-4.35,1.68,-1.4+i*.55,12);}
- pipe(gas,[[-2.9,2.2,-2.1],[-.5,3.4,-1.8],[1.0,4.6,-1.0]],.05,M.copper);
- call(gas,'工艺气柜','O₂/H₂/NH₃ · POCl₃ 源',-3.2,2.75,-2.1);
- const exhaust=sub([.5,.8,-1],1.3);
- pump(exhaust,3.4,.05,-2.5,1.05);
- box(exhaust,1.1,1.9,.95,M.shellD,4.6,1.27,-2.5);
- cyl(exhaust,.3,.36,.8,M.steel,4.6,2.6,-2.5,24);
- pipe(exhaust,[[3.4,1.55,-2.5],[4.1,2.0,-2.5],[4.6,2.3,-2.5]],.1,M.steelD);
- call(exhaust,'排气/尾气处理','干泵 + 燃烧式尾气处理',4.0,3.45,-2.5);
- const loader=sub([0,.25,1],1.1);
- box(loader,.24,3.4,.24,M.frame,.55,2.0,.55);
- box(loader,1.5,.18,.9,M.alu,-.1,.85,.75);
- cyl(loader,.3,.36,.5,M.teal,.55,3.85,.55,20);
- robot(loader,-2.0,.35,1.15,.9,.3);
- call(loader,'舟升降机构','伺服升降 · 缓慢入炉',.55,4.35,.55);
- shellBox(CTX.root,9.8,5.6,4.4,.2,3.1,-.5);
- return{target:[0,2.2,-.2],dist:15.5};}
-
-/* ===== shared cluster (CVD/PVD/ALD variants) ===== */
-function clusterTool(opt){
- clusterBase();
- const efem=sub([0,0,1],1.7);
- box(efem,4.6,.16,1.5,M.frame,0,1.02,3.15);
- loadPorts(efem,4,-1.68,1.1,3.15,1.12);
- box(efem,4.6,1.05,.14,M.shellD,0,1.65,2.45);
- lightTower(efem,2.6,1.15,2.9);
- call(efem,'前端模块 EFEM','4 个晶圆盒装载口',0,2.75,3.2);
- const ll=sub([0,.5,1],1.1);
- [[-1.35],[1.35]].forEach(c=>{
-  box(ll,1.25,.95,1.15,M.steel,c[0],1.55,1.55);
-  cyl(ll,.42,.42,.1,M.steelD,c[0],2.08,1.55,32);});
- robot(ll,0,.35,2.0,.95,0);
- call(ll,'真空进出腔','抽气/充气进出',1.35,2.5,1.6);
- const tm=sub([0,1,0],1.3);
- cyl(tm,1.55,1.65,.95,M.steel,0,1.75,-.5,8);
- cyl(tm,1.35,1.45,.18,M.steelD,0,2.32,-.5,8);
- bolts(tm,1.35,2.44,16,.04);
- const frog=new THREE.Group();frog.position.set(0,1.95,-.5);tm.add(frog);
- cyl(frog,.34,.4,.4,M.frame,0,0,0,24);
- [0,2.2,4.2].forEach(a=>{const arm=box(frog,1.15,.07,.24,M.alu,Math.cos(a)*.62,.12,Math.sin(a)*.62);arm.rotation.y=-a;});
- waferDisc(frog,.42,.95,.2,.35);
- call(tm,'真空传送腔','蛙腿机器人',0,3.05,-.5);
- const pos=[[-3.35,-2.15],[3.35,-2.15],[-3.7,.45],[3.7,.45]];
- pos.forEach((p,i)=>{
-  const ch=sub([p[0]>0?1:-1,.55,p[1]>0?.4:-.5],1.6);
-  opt.chamber(ch,p[0],p[1],i);
-  box(ch,1.8,.65,1.8,M.frame,p[0],.62,p[1]);
-  pump(ch,p[0]+(p[0]>0?.95:-.95),.05,p[1]-.95,.85);
-  call(ch,opt.names[i][0],opt.names[i][1],p[0],opt.callY||3.7,p[1]);});
- const gas=sub([0,.7,-1],1.4);
- gasBox(gas,-1.6,.32,-3.35,2.2);gasBox(gas,1.6,.32,-3.35,2.2);
- pipe(gas,[[-1.6,2.2,-3.3],[-2.8,2.95,-2.8],[-3.35,2.9,-2.15]],.05,M.copper);
- pipe(gas,[[1.6,2.2,-3.3],[2.8,2.95,-2.8],[3.35,2.9,-2.15]],.05,M.copper);
- call(gas,opt.gas[0],opt.gas[1],0,2.6,-3.35);
- if(opt.extra)opt.extra();
- shellBox(CTX.root,10.2,4.3,5.2,0,2.45,-.7);
- return{target:[0,1.8,-.3],dist:15};}
-/* ===== 05 CVD Producer ===== */
-function buildCVD(){
- return clusterTool({
-  names:[['等离子沉积腔 PM1','双片台 · 喷淋头电极'],['等离子沉积腔 PM2','射频等离子体沉积'],
-         ['等离子沉积腔 PM3','加热基座 400℃'],['等离子沉积腔 PM4','NF₃ 远程等离子清洗']],
-  gas:['特气柜','SiH₄/NH₃/N₂O · 质量流量计'],
-  chamber(ch,x,z,i){
-   const g=new THREE.Group();g.position.set(x,.95,z);ch.add(g);
-   cyl(g,1.0,1.06,1.25,M.steel,0,.62,0,44);
-   cyl(g,1.1,1.1,.16,M.steelD,0,1.32,0,44);
-   box(g,1.5,.5,1.3,M.frame,0,1.65,0);vents(g,.9,0,1.78,.67,3);
-   cyl(g,.72,.72,.12,M.alu,0,1.18,0,36);
-   for(let k=0;k<18;k++){const a=k/18*Math.PI*2;
-    cyl(g,.028,.028,.1,M.dark,Math.cos(a)*.5,1.1,Math.sin(a)*.5,8);}
-   cyl(g,.58,.66,.34,M.dark,0,.42,0,36);
-   waferDisc(g,.46,0,.62,0);
-   tor(g,1.02,.03,M.amber,0,.95,0).rotation.x=Math.PI/2;
-   bolts(g,.98,1.44,14,.04);
-   pipe(g,[[.6,1.8,-.4],[1.1,2.2,-.9]],.055,M.copper);
-   pipe(g,[[0,0,0],[0,-.45,0],[.5,-.7,.3]],.1,M.steelD);},
-  extra(){
-   const rps=sub([0,1,-.7],1.2);
-   [[-3.35,-2.15],[3.35,-2.15]].forEach(p=>{
-    cyl(rps,.3,.36,.95,M.teal,p[0]+.95,2.6,p[1]-.5,24);
-    tor(rps,.32,.04,M.copper,p[0]+.95,2.95,p[1]-.5).rotation.x=Math.PI/2;
-    pipe(rps,[[p[0]+.95,2.15,p[1]-.5],[p[0]+.5,2.5,p[1]]],.06,M.steel);});
-   call(rps,'远程等离子源','NF₃ 解离 · 腔体自清洗',4.3,3.9,-2.6);}});}
-/* ===== 06 PVD Endura ===== */
-function buildPVD(){
- return clusterTool({
-  names:[['溅射腔 PM1','钛/氮化钛溅射靶'],['溅射腔 PM2','铝/铜溅射 · 磁控管'],
-         ['预清洗腔','氩气溅射去除氧化层'],['除气退火腔','加热除气']],
-  gas:['工艺气柜','氩气/氮气 · 靶材冷却水'],
-  chamber(ch,x,z,i){
-   const g=new THREE.Group();g.position.set(x,.95,z);ch.add(g);
-   cyl(g,.95,1.02,1.5,M.steel,0,.75,0,44);
-   cyl(g,1.06,1.06,.18,M.steelD,0,1.58,0,44);
-   const lid=cyl(g,.8,.92,.42,M.alu,0,1.88,0,40);
-   cyl(g,.62,.62,.1,[M.copper,M.steelD,M.gold,M.steel][i],0,1.62,0,40);
-   tor(g,.45,.05,M.dark,0,1.56,0).rotation.x=Math.PI/2;
-   box(g,.85,.4,.7,M.frame,0,2.28,0);vents(g,.55,0,2.38,.37,3);
-   cyl(g,.55,.64,.5,M.dark,0,.45,0,36);
-   waferDisc(g,.46,0,.73,0);
-   tor(g,.97,.03,M.teal,0,1.05,0).rotation.x=Math.PI/2;
-   bolts(g,.95,1.7,14,.04);
-   pipe(g,[[.5,2.3,-.3],[1.0,2.5,-.8]],.05,M.copper);
-   pipe(g,[[0,0,0],[0,-.45,0],[.5,-.7,.3]],.11,M.steelD);},
-  extra(){
-   const cryo=sub([0,.6,-1],1.2);
-   [[-3.7,.45],[3.7,.45]].forEach(p=>{
-    cyl(cryo,.34,.4,1.0,M.steelD,p[0]+(p[0]>0?1.0:-1.0),.85,p[1]+.6,24);
-    pipe(cryo,[[p[0]+(p[0]>0?1.0:-1.0),1.4,p[1]+.6],[p[0],1.7,p[1]]],.07,M.steel);});
-   call(cryo,'冷凝泵','高真空 10⁻⁸ 托',4.7,2.2,1.1);}});}
-/* ===== 07 ALD Pulsar ===== */
-function buildALD(){
- baseFrame(CTX.root,9.2,5.0,0,-.3,.3);
- const efem=sub([0,0,1],1.6);
- box(efem,3.4,.16,1.4,M.frame,-2.2,1.0,2.6);
- loadPorts(efem,3,-3.25,1.08,2.6,1.08);
- lightTower(efem,-4.1,1.15,2.3);
- call(efem,'前端模块 + 晶圆盒','3 个装载口',-2.7,2.55,2.65);
- const tm=sub([-.5,1,0],1.2);
- cyl(tm,1.25,1.35,.85,M.steel,-.6,1.7,.4,8);
- cyl(tm,1.05,1.15,.16,M.steelD,-.6,2.2,.4,8);
- robot(tm,-.6,.4,.4,.8,.8);
- call(tm,'真空传送腔','真空机器人',-.6,2.85,.4);
- const rx=sub([.7,.8,0],1.7);
- const g=new THREE.Group();g.position.set(2.2,.8,-.6);rx.add(g);
- cyl(g,1.25,1.35,1.7,M.steel,0,.85,0,48);
- cyl(g,1.38,1.38,.2,M.steelD,0,1.8,0,48);
- cyl(g,.95,1.1,.55,M.alu,0,2.15,0,40);
- box(g,1.3,.45,1.1,M.frame,0,2.62,0);vents(g,.8,0,2.72,.57,3);
- cyl(g,.85,.85,.14,M.ceramic,0,1.55,0,40);
- for(let k=0;k<24;k++){const a=k/24*Math.PI*2;
-  cyl(g,.03,.03,.12,M.dark,Math.cos(a)*.62,1.45,Math.sin(a)*.62,8);}
- cyl(g,.62,.72,.4,M.dark,0,.62,0,36);
- waferDisc(g,.46,0,.85,0);
- tor(g,1.28,.035,M.amber,0,1.15,0).rotation.x=Math.PI/2;
- bolts(g,1.22,1.94,16,.045);
+ const ex=-3.55; /* EFEM centre x, spans -5.15..-1.95, front z~2.3 */
+ box(efem,3.2,.16,1.5,M.frame,ex,.98,1.55);                 /* load-port shelf */
+ box(efem,3.2,2.35,.12,M.shellD,ex,2.18,.86);               /* EFEM rear wall */
+ box(efem,.12,2.35,1.5,M.shellD,-5.14,2.18,1.55);
+ box(efem,.12,2.35,1.5,M.shellD,-1.96,2.18,1.55);
+ box(efem,3.2,.16,1.5,M.shellD,ex,3.42,1.55);               /* FFU top */
+ for(let i=0;i<7;i++)dbox(efem,.36,.05,1.28,M.dark,-4.85+i*.44,3.32,1.55);
+ for(let i=0;i<3;i++){const x=-4.55+i*1.05;                  /* FFU fan units */
+  dtor(efem,.23,.024,M.steelD,x,3.53,1.55,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.33,.018,.05,M.alu,x,3.54,1.55,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.05,M.frame,x,3.55,1.55,0,0,0,16);}
+ const eglass=box(efem,3.0,1.0,.04,M.glass,ex,2.82,2.29,false);eglass.castShadow=false;
+ box(efem,3.2,.52,1.45,M.frame,ex,.56,1.55);                 /* EFEM base cabinet */
+ dslats(efem,ex-.85,.68,2.29,1.15,4,.08);dplate(efem,ex+.85,.58,2.29,.4,0);
+ ledRow(efem,ex+.55,.82,2.3,5,.09,0);
+ for(let i=0;i<3;i++){const x=-4.55+i*1.05;                  /* 3 FOUP load ports */
+  dbox(efem,.88,.06,.98,M.alu,x,1.09,1.95);
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.15,1.95+c[1],0,0,0,12));
+  dbox(efem,.7,.42,.07,M.frame,x,1.44,1.5);                  /* door opener */
+  dbox(efem,.56,.3,.03,M.dark,x,1.44,1.55,false);
+  for(let k=0;k<3;k++)
+   dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],x-.16+k*.14,1.7,1.56,Math.PI/2,0,0,10);
+  foup(efem,x,1.12,1.98,0,i===1);
+  dbox(efem,.07,.5,.035,M.steelD,x-.34,1.74,2.4);
+  dbox(efem,.07,.5,.035,M.steelD,x+.34,1.74,2.4);
+  dbox(efem,.3,.055,.045,M.dark,x,2.0,2.41);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.3,2.41,.42,0);
+  screwCorners(efem,x,1.74,2.42,.72,.7,0);}
+ lightTower(efem,-5.05,3.55,2.05);
+ /* atmospheric handler robot + pre-aligner inside EFEM */
+ robot(efem,-3.35,.82,1.15,.85,2.4);
+ dbox(efem,.5,.46,.5,M.frame,-2.3,1.24,1.35);                /* pre-aligner */
+ dcyl(efem,.3,.34,.12,M.steelD,-2.3,1.54,1.35,0,0,0,28);
+ waferDisc(efem,.27,-2.3,1.62,1.35);
+ dbox(efem,.07,.32,.07,M.frame,-2.02,1.68,1.12);
+ dbox(efem,.3,.05,.09,M.teal,-2.15,1.84,1.2,0,.5,0);
+ dcyl(efem,.02,.02,.1,M.red,-2.02,1.5,1.12,0,0,0,8);
+ cableBundle(efem,[[-5.0,3.15,.95],[-5.08,2.1,.95],[-4.95,1.05,1.0]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 装载口',ex,3.18,2.32,.78,0);
+ finStack(efem,-5.22,2.2,1.55,.72,1.1,9,Math.PI/2);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口 · 预对准',-4.7,3.8,2.1,
+  '晶圆盒（FOUP）对接在前端模块正面的装载口上，开门取片；大气搬运机器人经预对准台校正中心与缺口后，把晶圆交给中央轨道机器人。');
+ /* ===== coat block (left): 4 spin cups, 2 low + 2 high, resist dispense ===== */
+ const coat=sub([-1,.45,-.2],1.6);
+ box(coat,2.5,.14,2.0,M.frame,-3.55,.72,-.75);               /* lower deck */
+ box(coat,2.5,.14,2.0,M.frame,-3.55,2.02,-.75);              /* upper deck */
+ [[-4.72,-1.68],[-2.38,-1.68],[-4.72,.18],[-2.38,.18]].forEach(c=>
+  dbox(coat,.11,2.75,.11,M.frame,c[0],1.95,c[1]));
+ const spinCup=(parent,x,y,z,armAng,label)=>{
+  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  cyl(g,.6,.66,.42,M.shellD,0,.21,0,40);                     /* spin cup bowl */
+  cyl(g,.54,.5,.12,M.dark,0,.46,0,40);                       /* cup inner / drain */
+  dtor(g,.57,.028,M.steelD,0,.5,0,Math.PI/2,0,0);
+  dcyl(g,.13,.17,.2,M.steelD,0,.52,0,0,0,0,24);              /* chuck spindle */
+  waferDisc(g,.45,0,.64,0);
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;                /* cup rinse nozzles */
+   dcyl(g,.016,.016,.09,M.teal,Math.cos(a)*.5,.56,Math.sin(a)*.5,0,0,0,8);}
+  dbox(g,.15,.62,.15,M.frame,.58,.72,-.3);                   /* dispense arm post */
+  dcyl(g,.09,.1,.16,M.teal,.58,.45,-.3,0,0,0,16);
+  const arm=box(g,.95,.06,.13,M.alu,.12,1.05,-.12);arm.rotation.y=armAng;
+  dcyl(g,.035,.05,.24,M.steel,-.28,.92,-.02,0,0,0,12);       /* resist nozzle */
+  dcyl(g,.018,.028,.1,M.copper,-.28,.76,-.02,0,0,0,10);
+  dbox(g,.2,.26,.16,M.dark,.58,1.02,-.3);                    /* nozzle standby pot */
+  dpipe(g,[[.58,.95,-.38],[.72,.6,-.55],[.66,.2,-.62]],.026,M.copper);
+  dpipe(g,[[0,.1,.3],[.25,-.18,.55],[.6,-.3,.7]],.045,M.steelD); /* drain */
+  ledRow(g,-.3,.3,.63,4,.09,0);
+  microPlate(g,label,'旋涂杯 · 边缘去胶',0,.78,.62,.46,0);
+  return g;};
+ spinCup(coat,-4.15,.79,-.75,.35,'COT 涂胶 1');
+ spinCup(coat,-2.95,.79,-.75,-.3,'COT 涂胶 2');
+ spinCup(coat,-4.15,2.09,-.75,-.45,'COT 涂胶 3');
+ spinCup(coat,-2.95,2.09,-.75,.5,'COT 涂胶 4');
+ /* resist pump / filter box under coat deck + lines up to each cup */
+ box(coat,2.1,.5,1.5,M.shellD,-3.55,.42,-.85);
+ dslats(coat,-4.05,.55,-.08,.8,4,.08);dplate(coat,-3.0,.42,-.08,.38,0);
+ for(let i=0;i<4;i++){const x=-4.3+i*.5;
+  dcyl(coat,.07,.07,.3,M.steel,x,.82,-1.45,0,0,0,14);        /* resist filters */
+  dvalve(coat,x,1.02,-1.45,.75,i%2?M.teal:M.red);
+  dpipe(coat,[[x,.95,-1.45],[x,1.5,-1.2],[x+.15,1.85,-.95]],.024,M.copper);}
+ cableBundle(coat,[[-2.35,2.9,-1.6],[-2.3,1.8,-1.68],[-2.4,.7,-1.6]],5,.045);
+ call(coat,'涂胶单元 COT','4 个旋涂杯 · 光刻胶滴注',-4.15,3.85,-.4,
+  '涂胶单元在左侧分上下两层共四个旋涂杯：光刻胶滴注到晶圆中心后高速旋涂成膜，边缘去胶（EBR）清除边缘胶圈，废胶经杯体排液管回收。');
+ /* ===== bake / cool plate towers (centre): stacked hot & cool plates ===== */
+ const bake=sub([-.25,1,-.3],1.7);
+ const plateTower=(x,z,label,hot)=>{
+  const g=new THREE.Group();g.position.set(x,0,z);bake.add(g);
+  dbox(g,1.18,.18,1.3,M.frame,0,.4,0);
+  [[-.52,-.58],[.52,-.58],[-.52,.58],[.52,.58]].forEach(c=>
+   dbox(g,.09,3.05,.09,M.frame,c[0],1.95,c[1]));
+  for(let i=0;i<6;i++){const y=.78+i*.47,isHot=hot?i%2===0:i%2===1;
+   box(g,1.08,.36,1.2,isHot?M.alu:M.shellD,0,y,0);           /* plate module */
+   dbox(g,.86,.24,.04,M.dark,0,y,.61,false);                 /* shutter door */
+   dbox(g,.7,.05,.03,isHot?M.amber:M.tealL,0,y+.1,.63,false);
+   dcyl(g,.032,.032,.04,isHot?M.red:M.green,-.42,y-.08,.63,Math.PI/2,0,0,10);
+   ledRow(g,.18,y-.08,.63,3,.08,0);
+   dhinge(g,-.5,y+.1,.62);dhinge(g,-.5,y-.1,.62);
+   dbox(g,.05,.2,.05,M.dark,.47,y,.63);
+   finStack(g,.58,y,0,.9,.28,7,Math.PI/2);                   /* side cooling fins */
+   dpipe(g,[[.45,y-.12,-.62],[.62,y-.2,-.85],[.5,.45,-.95]],.022,
+    isHot?M.copper:M.teal);}                                  /* heater / coolant line */
+  dbox(g,1.14,.12,1.26,M.shellD,0,3.52,0);                   /* tower cap */
+  for(let i=0;i<5;i++)dbox(g,.16,.04,1.05,M.dark,-.44+i*.22,3.6,0);
+  microPlate(g,label,hot?'热板 / 冷板交替':'冷板 / 热板交替',0,3.28,.66,.62,0);
+  cableBundle(g,[[-.58,3.3,-.4],[-.66,2.0,-.5],[-.58,.6,-.45]],4,.04);
+  return g;};
+ plateTower(-1.55,-.85,'烘烤塔 A',true);
+ plateTower(-.25,-.85,'烘烤塔 B',false);
+ /* proximity-pin / lift detail on one open plate slot */
+ dbox(bake,.95,.05,1.0,M.steel,-.9,1.32,-.1);
+ waferDisc(bake,.44,-.9,1.42,-.1);
  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;
-  pipe(g,[[Math.cos(a)*.8,2.4,Math.sin(a)*.8],[Math.cos(a)*1.5,2.7,Math.sin(a)*1.5]],.04,M.copper);}
- pipe(g,[[0,0,0],[0,-.4,0],[.6,-.65,.4]],.11,M.steelD);
- call(rx,'原子层沉积反应腔','自限制表面反应 · 逐原子层',2.2,4.15,-.6);
- const prec=sub([1.2,.4,-.6],1.4);
- for(let i=0;i<3;i++){
-  const pg=new THREE.Group();pg.position.set(4.35,.32,-2.0+i*1.05);prec.add(pg);
-  cyl(pg,.36,.4,1.05,[M.gold,M.shellD,M.teal][i],0,.53,0,26);
-  cyl(pg,.13,.13,.24,M.brass,0,1.18,0,14);
-  box(pg,.62,.5,.55,M.frame,0,.25,.62);
-  pipe(pg,[[0,1.3,0],[-.5,1.75,-.2],[-1.2,2.2,-.4]],.04,M.copper);}
- call(prec,'前驱体源瓶','TMA/HfCl₄ · 加热输送线',4.35,2.2,-1.0);
- const oz=sub([0,.8,-1],1.3);
- box(oz,1.7,1.9,.9,M.shellD,.2,1.27,-2.55);
- cyl(oz,.32,.38,1.2,M.teal,.2,2.8,-2.55,24);
- pipe(oz,[[.2,3.4,-2.55],[1.2,3.6,-1.8],[2.2,3.5,-.9]],.055,M.steel);
- vents(oz,1.0,.2,1.9,-2.09,5);
- call(oz,'臭氧发生器','O₃ 氧化剂供应',.2,3.85,-2.55);
- const pumpG=sub([.6,-.3,-1],1.2);
- pump(pumpG,3.9,.05,-2.7,1.0);
- box(pumpG,1.0,1.6,.85,M.shellD,2.7,1.12,-2.75);
- call(pumpG,'干泵 + 尾气','未反应前驱体处理',3.3,2.35,-2.7);
- shellBox(CTX.root,9.6,4.4,4.8,0,2.5,-.4);
- return{target:[0,1.9,-.2],dist:14.5};}
-/* ===== 08 IMPLANT VIISta ===== */
-function buildImplant(){
- baseFrame(CTX.root,12.6,4.2,0,0,.3);
- const src=sub([-1,.6,0],1.7);
- const sg=new THREE.Group();sg.position.set(-5.1,1.55,0);src.add(sg);
- box(sg,1.5,1.9,1.7,M.frame,0,0,0);
- cyl(sg,.42,.5,1.1,M.steel,.35,.25,0,28).rotation.z=Math.PI/2;
- cyl(sg,.2,.26,.6,M.copper,.95,.25,0,20).rotation.z=Math.PI/2;
- for(let i=0;i<3;i++){cyl(sg,.14,.16,.95,[M.teal,M.amber,M.steelD][i],-.45,.15,-.5+i*.5,18);
-  cyl(sg,.06,.06,.18,M.brass,-.45,.72,-.5+i*.5,10);}
- box(sg,1.1,.6,1.3,M.dark,0,1.25,0);vents(sg,.7,0,1.4,.67,3);
- pipe(sg,[[-.45,.8,.5],[-.1,1.15,.4],[.3,.7,.2]],.04,M.copper);
- call(src,'离子源','AsH₃/PH₃/BF₃ 气瓶柜',-5.1,3.55,0);
- const mag=sub([-.5,1,0],1.6);
- const mg=new THREE.Group();mg.position.set(-3.15,1.8,0);mag.add(mg);
- tor(mg,.95,.3,M.teal,0,0,0,Math.PI*1.25).rotation.z=-.4;
- for(let i=0;i<9;i++){const a=-.4+i*(Math.PI*1.25)/8;
-  const coil=tor(mg,.32,.09,M.copper,Math.cos(a)*.95,Math.sin(a)*.95,0);
-  coil.rotation.y=Math.PI/2;coil.rotation.z=a;}
- box(mg,1.5,.5,1.2,M.frame,0,-1.35,0);
- cyl(mg,.16,.16,2.2,M.steel,0,0,0,20).rotation.z=Math.PI/2;
- call(mag,'分析磁铁','质量选择 · 90° 偏转',-3.15,3.85,0);
- const beamline=sub([0,1,0],1.4);
- const bg=new THREE.Group();bg.position.set(-.4,1.8,0);beamline.add(bg);
- cyl(bg,.34,.34,3.4,M.steel,0,0,0,28).rotation.z=Math.PI/2;
- [-1.35,-.45,.45,1.35].forEach((x,i)=>{
-  const q=new THREE.Group();q.position.set(x,0,0);bg.add(q);
-  tor(q,.5,.11,i%2?M.copper:M.teal,0,0,0).rotation.y=Math.PI/2;
-  [[0,.52],[0,-.52],[.52,0],[-.52,0]].forEach(c=>{
-   const pole=box(q,.34,.3,.3,M.frame,0,c[0]===0?0:c[1]*0,0);
-   pole.position.set(0,c[1]||0,c[0]||0);});});
- box(bg,3.6,.18,1.3,M.frame,0,-1.05,0);
- [[-1.5],[1.5]].forEach(c=>box(bg,.24,.95,.24,M.frame,c[0],-.55,0));
- pump(bg,-.9,-1.85,.75,.8);pump(bg,1.1,-1.85,-.75,.8);
- call(beamline,'束线','四极透镜聚焦 · 加速管',-.4,3.15,0);
- const scan=sub([.6,.9,0],1.5);
- const sc=new THREE.Group();sc.position.set(2.15,1.8,0);scan.add(sc);
- box(sc,1.15,1.7,1.5,M.alu,0,0,0);
- for(let i=0;i<6;i++)box(sc,.08,1.3,.12,M.copper,-.4+i*.16,0,.78,false);
- cyl(sc,.2,.2,1.5,M.steel,.75,0,0,20).rotation.z=Math.PI/2;
- call(scan,'扫描系统','静电扫描 · 束流均匀化',2.15,3.35,0);
- const end=sub([1,.5,0],1.7);
- const eg=new THREE.Group();eg.position.set(4.35,1.5,0);end.add(eg);
- box(eg,2.1,2.3,2.3,M.steel,0,0,0);
- cyl(eg,.75,.75,.18,M.steelD,-1.1,.3,0,36).rotation.z=Math.PI/2;
- const platen=cyl(eg,.62,.68,.22,M.dark,.25,.3,0,36);platen.rotation.z=Math.PI/2-.28;
- const wf=cyl(eg,.47,.47,.03,M.wafer,.12,.3,0,40);wf.rotation.z=Math.PI/2-.28;
- box(eg,.5,1.4,.5,M.frame,.95,-.2,0);
- cyl(eg,.3,.36,.7,M.teal,.25,-1.35,.6,22);
- pipe(eg,[[.25,-1.0,.6],[.25,-1.7,.9],[.9,-1.9,.9]],.09,M.steelD);
- call(end,'终端站','晶圆台倾斜/旋转扫描',4.35,3.35,0);
- const efem=sub([1.2,0,1],1.5);
- box(efem,2.3,.16,1.4,M.frame,4.35,1.0,2.45);
- loadPorts(efem,2,3.8,1.08,2.45,1.12);
- robot(efem,4.35,.35,1.55,.85,-.5);
- lightTower(efem,5.75,1.15,2.2);
- call(efem,'前端模块 + 晶圆盒','上下料机器人',4.35,2.6,2.5);
- beam(CTX.root,[[-4.15,1.8,0],[-3.15,1.8,0],[-.4,1.8,0],[2.15,1.8,0],[4.2,1.8,0]],.045);
- shellBox(CTX.root,12.4,4.0,3.6,0,2.3,0);
- return{target:[0,1.8,0],dist:16};}
+  dcyl(bake,.014,.014,.12,M.steel,-.9+Math.cos(a)*.3,1.36,-.1+Math.sin(a)*.3,0,0,0,8);}
+ call(bake,'烘烤 / 冷却塔','热板 · 冷板多层堆叠',-.9,3.95,-.5,
+  '中央两座塔多层堆叠热板与冷板：涂胶后烘烤（PAB）去溶剂、曝光后烘烤（PEB）驱动化学放大反应，随后在冷板上快速降温定型。');
+ /* ===== develop block (right-centre): 4 develop cups, TMAH + rinse ===== */
+ const dev=sub([.55,.45,-.2],1.6);
+ box(dev,2.5,.14,2.0,M.frame,2.35,.72,-.75);
+ box(dev,2.5,.14,2.0,M.frame,2.35,2.02,-.75);
+ [[1.18,-1.68],[3.52,-1.68],[1.18,.18],[3.52,.18]].forEach(c=>
+  dbox(dev,.11,2.75,.11,M.frame,c[0],1.95,c[1]));
+ const devCup=(x,y,z,armAng,label)=>{
+  const g=new THREE.Group();g.position.set(x,y,z);dev.add(g);
+  cyl(g,.6,.66,.42,M.shellD,0,.21,0,40);
+  cyl(g,.54,.5,.12,M.dark,0,.46,0,40);
+  dtor(g,.57,.028,M.teal,0,.5,0,Math.PI/2,0,0);
+  dcyl(g,.13,.17,.2,M.steelD,0,.52,0,0,0,0,24);
+  waferDisc(g,.45,0,.64,0);
+  dbox(g,.15,.62,.15,M.frame,-.58,.72,-.3);
+  const bar=box(g,1.05,.06,.12,M.steel,0,1.02,-.05);bar.rotation.y=armAng;
+  for(let k=0;k<7;k++)                                       /* slit / spray nozzles */
+   dcyl(g,.014,.02,.12,M.teal,-.42+k*.14,.92,-.05+Math.tan(armAng)*(.42-k*.14),0,0,0,8);
+  dcyl(g,.03,.045,.2,M.copper,.3,.9,.18,0,0,0,10);           /* DI rinse nozzle */
+  dbox(g,.2,.26,.16,M.dark,-.58,1.0,-.3);
+  dpipe(g,[[-.58,.92,-.38],[-.72,.55,-.55],[-.6,.15,-.65]],.026,M.teal);
+  dpipe(g,[[0,.1,.3],[-.25,-.18,.55],[-.6,-.3,.7]],.045,M.steelD);
+  ledRow(g,-.3,.3,.63,4,.09,0);
+  microPlate(g,label,'TMAH 显影 · 冲洗',0,.78,.62,.46,0);
+  return g;};
+ devCup(1.75,.79,-.75,.18,'DEV 显影 1');
+ devCup(2.95,.79,-.75,-.15,'DEV 显影 2');
+ devCup(1.75,2.09,-.75,-.22,'DEV 显影 3');
+ devCup(2.95,2.09,-.75,.25,'DEV 显影 4');
+ box(dev,2.1,.5,1.5,M.shellD,2.35,.42,-.85);                 /* developer pump box */
+ dslats(dev,1.85,.55,-.08,.8,4,.08);dplate(dev,2.9,.42,-.08,.38,0);
+ for(let i=0;i<4;i++){const x=1.6+i*.5;
+  dcyl(dev,.07,.07,.3,M.steel,x,.82,-1.45,0,0,0,14);
+  dvalve(dev,x,1.02,-1.45,.75,i%2?M.red:M.teal);
+  dgauge(dev,x+.14,.62,-.06,0);}
+ cableBundle(dev,[[3.55,2.9,-1.6],[3.6,1.8,-1.68],[3.5,.7,-1.6]],5,.045);
+ call(dev,'显影单元 DEV','4 个显影杯 · TMAH + 去离子水',2.35,3.85,-.4,
+  '显影单元在右侧分上下两层共四个显影杯：TMAH 显影液经喷嘴均匀覆盖晶圆溶解曝光区，随后去离子水冲洗并旋干，得到光刻图形。');
+ /* ===== central linear transfer rail: full-length, two carriages ===== */
+ const rail=sub([0,.35,1],1.25);
+ box(rail,9.3,.16,.34,M.frame,-.15,1.62,.62);                /* rail beam */
+ box(rail,9.3,.05,.12,M.teal,-.15,1.73,.62,false);
+ dbox(rail,9.3,.07,.07,M.steel,-.15,1.52,.48);
+ dbox(rail,9.3,.07,.07,M.steel,-.15,1.52,.76);
+ for(let i=0;i<24;i++)dbox(rail,.05,.1,.3,M.dark,-4.6+i*.4,1.62,.62);
+ [[-4.55],[4.25]].forEach(c=>{                               /* rail end stops / drives */
+  dbox(rail,.34,.62,.5,M.frame,c[0],1.45,.62);
+  dcyl(rail,.13,.13,.3,M.teal,c[0],1.82,.62,0,0,Math.PI/2,18);
+  ledRow(rail,c[0]-.1,1.28,.89,3,.09,0);});
+ dchain(rail,-4.4,1.86,.42,4.1,1.86,.42,34);                 /* cable drag chain */
+ const carriage=(x,armDir,label)=>{
+  const g=new THREE.Group();g.position.set(x,1.62,.62);rail.add(g);
+  box(g,.62,.52,.56,M.steelD,0,.34,0);                       /* carriage body */
+  dbox(g,.66,.09,.6,M.frame,0,.05,0);
+  dcyl(g,.17,.2,.34,M.teal,0,.72,0,0,0,0,24);                /* lift / rotate axis */
+  dtor(g,.19,.026,M.copper,0,.9,0,Math.PI/2,0,0);
+  const arm=box(g,.14,.06,1.05,M.alu,0,.98,armDir*.5);       /* fork arm to blocks */
+  dbox(g,.05,.025,.62,M.steel,-.14,1.02,armDir*.95);
+  dbox(g,.05,.025,.62,M.steel,.14,1.02,armDir*.95);
+  waferDisc(g,.42,0,1.06,armDir*.95);
+  finStack(g,.34,.38,0,.4,.36,6,Math.PI/2);
+  ledRow(g,-.2,.5,.3,5,.09,0);
+  microPlate(g,label,'线性轨道搬运',0,.18,.3,.48,0);
+  cableBundle(g,[[.2,.55,.2],[.45,.3,.1],[.7,.12,-.15]],3,.035);
+  return g;};
+ carriage(-2.2,-1,'轨道车 A');
+ carriage(1.15,-1,'轨道车 B');
+ /* vertical lift columns tying rail to upper decks */
+ [-3.55,-.9,2.35].forEach(x=>{
+  dbox(rail,.16,1.9,.16,M.frame,x,1.15,.62);
+  dbox(rail,.3,.12,.34,M.dark,x,.25,.62);
+  for(let i=0;i<7;i++)dbox(rail,.2,.035,.2,M.steelD,x,.55+i*.24,.62);});
+ microPlate(rail,'中央搬运轨道','双车 · 全长线性轨道',-.15,2.05,.82,.72,0);
+ call(rail,'中央搬运轨道','双轨道车 · 上下层取放',-.15,2.55,.85,
+  '中央线性轨道贯穿整机，两台轨道车沿轨道在涂胶、烘烤、显影与曝光接口之间搬运晶圆，升降轴负责上下层单元的取放。');
+ /* ===== chemical supply (rear): resist / TMAH / HMDS / solvent day tanks ===== */
+ const chem=sub([-.2,-.3,-1],1.45);
+ box(chem,8.6,.14,1.05,M.frame,-.7,.36,-2.05);               /* rear chem skid */
+ const chemNames=[['光刻胶','RESIST'],['TMAH 显影液','DEVELOPER'],
+  ['HMDS 增粘剂','ADHESION'],['溶剂 / EBR','SOLVENT'],['去离子水','DI WATER']];
+ for(let i=0;i<5;i++){const x=-4.15+i*1.72;
+  const g=new THREE.Group();g.position.set(x,.43,-2.05);chem.add(g);
+  cyl(g,.44,.48,1.3,i%2?M.gold:M.shellD,0,.65,0,30);         /* day tank */
+  dtor(g,.45,.03,M.steelD,0,1.28,0,Math.PI/2,0,0);
+  dtor(g,.47,.025,M.teal,0,.35,0,Math.PI/2,0,0);
+  dcyl(g,.15,.15,.2,M.dark,0,1.42,0,0,0,0,18);
+  dvalve(g,.2,1.5,.15,.85,i%2?M.red:M.teal);
+  dgauge(g,-.22,1.05,.42,0);
+  dbox(g,.1,.85,.05,M.glass,.3,.7,.36,false);                /* level sight glass */
+  for(let k=0;k<5;k++)dbox(g,.12,.02,.02,M.tealL,.3,.38+k*.16,.4,false);
+  box(g,.6,.42,.5,M.frame,.68,.22,.1);                       /* metering pump */
+  dcyl(g,.11,.13,.3,M.teal,.68,.55,.1,0,0,0,16);
+  dslats(g,.68,.3,.36,.42,3,.07);
+  dpipe(g,[[0,1.5,0],[.35,1.78,.35],[.55,1.9,1.0]],.04,M.steel);
+  dpipe(g,[[.68,.6,.3],[.8,.35,.75],[.7,.15,1.15]],.032,M.copper);
+  microPlate(g,chemNames[i][0],chemNames[i][1],0,.95,.5,.56,0);
+  screwCorners(g,0,.95,.49,.62,.34,0);}
+ dpipe(chem,[[-4.6,2.42,-1.65],[0,2.55,-1.6],[3.6,2.42,-1.65]],.05,M.steel);
+ for(let i=0;i<9;i++)dvalve(chem,-4.2+i*.95,2.5,-1.58,.7,i%2?M.teal:M.red);
+ dbox(chem,8.6,.22,.08,M.amber,-.7,.2,-1.5,false);           /* leak bund strip */
+ call(chem,'化学品供应','光刻胶 / TMAH / HMDS / 溶剂',-.7,2.95,-2.0,
+  '后排化学品供应区放置光刻胶、TMAH 显影液、HMDS 增粘剂与溶剂日用罐，计量泵经管路送往各涂胶与显影杯，罐区带泄漏围堰与液位监测。');
+ /* ===== scanner interface (right end): inline hand-off to exposure tool ===== */
+ const iface=sub([1.15,.1,.35],1.35);
+ box(iface,1.25,2.9,2.5,M.shellD,4.55,1.85,-.35);            /* interface tower */
+ box(iface,1.05,.16,2.3,M.frame,4.55,3.38,-.35);
+ dbox(iface,.05,1.7,1.7,M.dark,5.19,2.0,-.35,false);         /* scanner-side opening */
+ dbox(iface,.03,1.45,1.45,M.cyanGlow,5.22,2.0,-.35,false);
+ for(let i=0;i<6;i++)dbox(iface,.04,.08,1.5,M.steelD,5.2,1.35+i*.26,-.35);
+ dbox(iface,.8,.95,.06,M.dark,4.55,2.45,.92,false);          /* operator screen */
+ dbox(iface,.66,.78,.03,M.screen,4.55,2.45,.96,false);
+ for(let i=0;i<4;i++)dbox(iface,.5,.035,.012,i%2?M.tealL:M.cyanGlow,4.55,2.68-i*.15,.98,false);
+ ledRow(iface,4.25,1.85,.94,5,.09,0);
+ dhinge(iface,3.98,2.6,.9);dhinge(iface,3.98,1.5,.9);
+ dbox(iface,.05,.34,.05,M.dark,5.05,2.0,.92);
+ dslats(iface,4.55,1.05,.92,.85,5,.08);
+ microPlate(iface,'曝光机接口','INLINE 联机传送',4.55,3.05,.92,.66,0);
+ /* interface buffer slots + hand-off arm toward scanner */
+ for(let i=0;i<4;i++){const y=1.25+i*.34;
+  dbox(iface,.85,.04,1.0,M.frame,4.5,y,-.85);
+  if(i%2===0)waferDisc(iface,.42,4.5,y+.06,-.85);}
+ const iarm=box(iface,1.15,.06,.3,M.alu,4.95,2.02,-.35);
+ dbox(iface,.55,.025,.05,M.steel,5.55,2.06,-.5);
+ dbox(iface,.55,.025,.05,M.steel,5.55,2.06,-.2);
+ waferDisc(iface,.42,5.5,2.1,-.35);
+ cableBundle(iface,[[4.1,3.25,-1.45],[4.05,2.0,-1.55],[4.2,.7,-1.45]],5,.045);
+ lightTower(iface,4.55,3.5,.55);
+ call(iface,'曝光机接口','与曝光机联机 · 缓冲槽',4.55,3.95,-.2,
+  '右端接口塔与曝光机联机：涂胶烘烤后的晶圆经缓冲槽送入曝光机，曝光后返回本机做曝光后烘烤与显影，全程不经晶圆盒。');
+ /* ===== FFU / exhaust / control cabinets (top + rear corners) ===== */
+ const ffu=sub([0,1,-.55],1.5);
+ box(ffu,9.6,.3,2.6,M.shellD,-.35,3.78,-.75);                /* top FFU plenum */
+ for(let i=0;i<10;i++){const x=-4.55+i*.94;
+  dtor(ffu,.3,.028,M.steelD,x,3.96,-.75,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(ffu,.44,.02,.06,M.alu,x,3.97,-.75,0,k*Math.PI/3,0);
+  dcyl(ffu,.09,.09,.06,M.frame,x,3.98,-.75,0,0,0,16);
+  dbox(ffu,.8,.05,2.3,M.dark,x,3.6,-.75,false);}
+ for(let i=0;i<3;i++){const x=-3.4+i*3.1;                    /* exhaust ducts */
+  cyl(ffu,.24,.28,.85,M.steelD,x,4.35,-1.55,24);
+  dtor(ffu,.26,.035,M.teal,x,4.72,-1.55,Math.PI/2,0,0);
+  dbolts(ffu,x,4.72,-1.55,.26,10,'y',.024);
+  dpipe(ffu,[[x,3.95,-1.3],[x,4.15,-1.55]],.16,M.steelD);}
+ microPlate(ffu,'FFU 层流 / 排气','HEPA 过滤 · 溶剂排气',-.35,3.78,.58,.8,0);
+ ledRow(ffu,-1.05,3.52,.58,8,.1,0);
+ /* control cabinets rear-right / rear-left */
+ [[-4.85],[3.95]].forEach((c,ci)=>{
+  cabinet(ffu,.95,2.5,.7,c[0],.32,-2.0);
+  dbox(ffu,.6,.45,.03,M.screen,c[0],2.15,-1.63,false);
+  for(let k=0;k<3;k++)dbox(ffu,.46,.03,.012,M.tealL,c[0],2.28-k*.13,-1.61,false);
+  ledRow(ffu,c[0]-.3,1.75,-1.63,6,.09,0);
+  dhinge(ffu,c[0]-.44,2.3,-1.62);dhinge(ffu,c[0]-.44,1.0,-1.62);
+  microPlate(ffu,ci?'控制柜 B':'控制柜 A','配方 / 温控 / 搬运',c[0],1.35,-1.62,.56,0);});
+ cableBundle(ffu,[[-4.4,3.55,-1.9],[-1,3.68,-1.95],[3.6,3.55,-1.9]],5,.05);
+ call(ffu,'层流与排气 / 控制','FFU · 溶剂排气 · 控制柜',-.35,4.55,-1.2,
+  '顶部风机过滤单元（FFU）向工艺区送层流洁净空气，溶剂蒸气经后部排气管抽走；两端控制柜负责配方、温控与搬运调度。');
+ /* wafer process path: FOUP -> coat -> bake -> interface -> PEB -> develop */
+ beam(CTX.root,[[-4.55,1.95,1.95],[-3.4,2.5,1.0],[-3.55,3.35,-.75],
+  [-1.55,2.9,-.2],[1.2,2.75,.62],[4.55,2.35,-.35],[2.35,3.35,-.75],
+  [.4,2.75,.62],[-2.6,2.6,1.1],[-4.55,2.05,1.95]],.055);
+ glassBox(CTX.root,10.5,4.15,4.35,0,2.32,-.1);
+ shellBox(CTX.root,10.7,4.35,4.55,0,2.42,-.1);
+ return{target:[0,2.05,0],dist:15.2};}
+/* ===== 03 ETCH 干法蚀刻集群机 =====
+   Architecture (Lam / TEL / AMEC cluster style):
+   EFEM front (4 FOUP ports + atmospheric robot) -> dual loadlocks
+   -> octagonal vacuum transfer chamber centre with frog-leg robot
+   -> 4 process chambers around it (slit valves facing transfer chamber)
+   Gas box rear with MFC sticks, RF match boxes on each chamber lid,
+   turbo + dry pumps below/behind each chamber, exhaust to scrubber.
+   Chamber section cf. reference: showerhead / ICP coil on top, ESC
+   pedestal with wafer below, gas in at top, pump port at bottom. */
+function buildEtch(){
+ baseFrame(CTX.root,10.8,6.4,0,-.2,.3);
+ box(CTX.root,10.6,.26,6.2,M.dark,0,.16,-.2);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(10.6,.05,0,.31,2.91);strip(.05,6.2,-5.28,.31,-.2);strip(.05,6.2,5.28,.31,-.2);
+ /* ===== EFEM front: 4 FOUP ports, FFU top, atmospheric robot behind ===== */
+ const efem=sub([0,0,1],1.7);
+ box(efem,4.9,.16,1.55,M.frame,0,1.0,2.55);                  /* load-port shelf */
+ box(efem,4.9,2.3,.12,M.shellD,0,2.15,1.82);                 /* EFEM rear wall */
+ box(efem,.12,2.3,1.55,M.shellD,-2.44,2.15,2.55);
+ box(efem,.12,2.3,1.55,M.shellD,2.44,2.15,2.55);
+ box(efem,4.9,.16,1.55,M.shellD,0,3.38,2.55);                /* FFU top */
+ for(let i=0;i<11;i++)dbox(efem,.36,.05,1.3,M.dark,-2.15+i*.43,3.28,2.55);
+ for(let i=0;i<4;i++){const x=-1.68+i*1.12;                  /* FFU fans */
+  dtor(efem,.23,.024,M.steelD,x,3.49,2.55,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.33,.018,.05,M.alu,x,3.5,2.55,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.05,M.frame,x,3.51,2.55,0,0,0,16);}
+ const eglass=box(efem,4.65,1.0,.04,M.glass,0,2.78,3.31,false);eglass.castShadow=false;
+ box(efem,4.9,.55,1.5,M.frame,0,.56,2.55);                   /* base cabinet */
+ dslats(efem,-1.5,.68,3.31,1.5,4,.08);dplate(efem,1.35,.58,3.31,.42,0);
+ ledRow(efem,.75,.82,3.32,6,.09,0);
+ for(let i=0;i<4;i++){const x=-1.68+i*1.12;                  /* 4 FOUP load ports */
+  dbox(efem,.92,.06,1.0,M.alu,x,1.11,2.92);
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.17,2.92+c[1],0,0,0,12));
+  dbox(efem,.72,.44,.07,M.frame,x,1.46,2.42);                /* door opener */
+  dbox(efem,.58,.32,.03,M.dark,x,1.46,2.47,false);
+  for(let k=0;k<3;k++)
+   dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],x-.16+k*.14,1.72,2.48,Math.PI/2,0,0,10);
+  foup(efem,x,1.14,2.95,0,i===1);
+  dbox(efem,.07,.5,.035,M.steelD,x-.34,1.76,3.37);
+  dbox(efem,.07,.5,.035,M.steelD,x+.34,1.76,3.37);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.32,3.38,.42,0);
+  screwCorners(efem,x,1.76,3.39,.72,.7,0);}
+ lightTower(efem,2.62,1.15,3.05);
+ robot(efem,0,.82,2.15,.95,0);                               /* atmospheric robot */
+ dbox(efem,.5,.46,.5,M.frame,1.95,1.24,2.2);                 /* pre-aligner */
+ dcyl(efem,.3,.34,.12,M.steelD,1.95,1.54,2.2,0,0,0,28);
+ waferDisc(efem,.27,1.95,1.62,2.2);
+ dbox(efem,.07,.32,.07,M.frame,2.22,1.68,1.98);
+ dbox(efem,.3,.05,.09,M.teal,2.1,1.84,2.06,0,-.5,0);
+ cableBundle(efem,[[-2.3,3.1,1.95],[-2.36,2.0,1.95],[-2.25,.95,2.05]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 大气机器人 · 预对准',0,3.14,3.34,.86,0);
+ call(efem,'前端模块 EFEM','4 个晶圆盒装载口 · 大气搬运',-1.9,3.85,2.9,
+  '前端模块正面四个晶圆盒装载口，大气搬运机器人在层流环境中取片，经预对准后送入真空进出腔；蚀刻后的晶圆也由此返回晶圆盒。');
+ /* ===== dual loadlocks between EFEM and transfer chamber ===== */
+ const ll=sub([0,.45,1],1.2);
+ box(ll,4.3,.8,1.5,M.frame,0,.68,1.05);                      /* loadlock pedestal */
+ dslats(ll,-1.2,.82,1.82,1.3,4,.08);dplate(ll,1.2,.6,1.82,.4,0);
+ ledRow(ll,.55,.92,1.83,6,.09,0);
+ [-1.35,1.35].forEach((x,li)=>{
+  box(ll,1.3,.98,1.2,M.steel,x,1.58,1.05);                   /* loadlock body */
+  cyl(ll,.44,.48,.14,M.steelD,x,2.14,1.05,36);               /* top lid */
+  dbolts(ll,x,2.23,1.05,.4,14,'y',.026);
+  dtor(ll,.45,.028,M.teal,x,2.06,1.05,Math.PI/2,0,0);
+  dbox(ll,.84,.6,.06,M.steelD,x,1.58,1.67);                  /* front door */
+  dbox(ll,.66,.42,.03,M.dark,x,1.58,1.71,false);
+  dbolts(ll,x,1.58,1.73,.34,12,'z',.022);
+  dhinge(ll,x-.46,1.82,1.68);dhinge(ll,x-.46,1.34,1.68);
+  dbox(ll,.05,.3,.05,M.dark,x+.36,1.58,1.72);
+  dbox(ll,.9,.08,.9,M.frame,x,1.12,1.05);                    /* wafer shelf inside */
+  if(li===0)waferDisc(ll,.44,x,1.2,1.05);
+  dcyl(ll,.16,.2,.42,M.steelD,x,.92,1.05,0,0,0,20);          /* roughing port */
+  for(let k=0;k<4;k++)dtor(ll,.17,.02,M.steel,x,1.04-k*.08,1.05,Math.PI/2,0,0);
+  dgauge(ll,x+.42,1.92,1.68,0);
+  dvalve(ll,x-.42,1.95,1.62,.8,li?M.teal:M.red);
+  dpipe(ll,[[x,.78,1.05],[x+.3,.45,.72],[x+.3,.3,.25]],.055,M.steelD);
+  cableBundle(ll,[[x+.6,1.95,.6],[x+.72,1.3,.5],[x+.6,.65,.6]],4,.04);
+  microPlate(ll,'LOADLOCK '+(li+1),'抽气 / 充气进出',x,2.02,1.72,.52,0);
+  ledRow(ll,x-.2,1.22,1.73,5,.09,0);});
+ /* slit-valve wall between loadlocks and transfer chamber */
+ box(ll,4.3,1.7,.14,M.shellD,0,1.75,.32);
+ [-1.35,1.35].forEach(x=>{
+  dbox(ll,.95,.34,.06,M.dark,x,1.72,.41,false);
+  dbox(ll,1.05,.08,.08,M.steelD,x,1.95,.41);
+  dbox(ll,1.05,.08,.08,M.steelD,x,1.49,.41);});
+ call(ll,'双真空进出腔','Loadlock · 抽气/充气',1.35,2.75,1.25,
+  '两个真空进出腔轮换工作：一腔抽真空把晶圆送入传送腔，另一腔充气把蚀刻完的晶圆送回大气侧，传送腔始终保持真空。');
+ /* ===== octagonal vacuum transfer chamber, frog-leg robot centre ===== */
+ const tm=sub([0,1,0],1.35);
+ cyl(tm,1.62,1.72,.32,M.frame,0,1.02,-.55,8);                /* octagon base */
+ cyl(tm,1.55,1.62,.95,M.steel,0,1.66,-.55,8);                /* octagon body */
+ cyl(tm,1.38,1.48,.2,M.steelD,0,2.24,-.55,8);                /* lid */
+ cyl(tm,.72,.85,.24,M.alu,0,2.46,-.55,32);                   /* lid centre cap */
+ dbolts(tm,0,2.36,-.55,1.34,24,'y',.03);
+ dtor(tm,.78,.035,M.teal,0,2.56,-.55,Math.PI/2,0,0);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/8;       /* facet ribs + ports */
+  const px=Math.cos(a)*1.58,pz=-.55+Math.sin(a)*1.58;
+  dbox(tm,.09,.9,.09,M.steelD,px,1.66,pz,0,-a,0);
+  if(i%2===0){dcyl(tm,.11,.11,.1,M.frame,px*.99,2.02,pz,Math.PI/2,0,0,18);
+   dgauge(tm,px*1.02,2.02,pz+.06,0);}}
+ /* slit valves on the 4 chamber-facing facets + loadlock facet */
+ [[-3.45,-2.2],[3.45,-2.2],[-3.8,.55],[3.8,.55],[0,1.05]].forEach(p=>{
+  const dx=p[0],dz=p[1]+.55,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
+  const vx=ux*1.52,vz=-.55+uz*1.52,ry=Math.atan2(ux,uz);
+  dbox(tm,.92,.36,.16,M.frame,vx,1.72,vz,0,ry,0);            /* slit valve body */
+  dbox(tm,.78,.2,.05,M.dark,vx+ux*.09,1.72,vz+uz*.09,0,ry,0);
+  dbox(tm,.3,.16,.22,M.teal,vx,2.02,vz,0,ry,0);              /* valve actuator */
+  dcyl(tm,.035,.035,.2,M.steel,vx,2.18,vz,0,0,0,10);});
+ /* frog-leg vacuum robot on lid centre, arms reaching to chambers */
+ const frog=new THREE.Group();frog.position.set(0,2.58,-.55);tm.add(frog);
+ cyl(frog,.3,.38,.34,M.frame,0,.1,0,28);
+ dtor(frog,.32,.03,M.copper,0,.3,0,Math.PI/2,0,0);
+ dbolts(frog,0,.28,0,.27,10,'y',.022);
+ [.65,2.45,4.25].forEach((a,ai)=>{
+  const g=new THREE.Group();g.rotation.y=-a;frog.add(g);
+  dcyl(g,.13,.13,.2,M.teal,.3,.32,0,0,0,0,20);
+  const a1=box(g,.95,.06,.2,M.alu,.72,.4,0);
+  dcyl(g,.1,.1,.16,M.frame,1.18,.4,0,0,0,0,18);
+  const a2=box(g,.8,.05,.16,M.alu,1.5,.48,.14);a2.rotation.y=-.3;
+  dbox(g,.55,.022,.05,M.steel,1.92,.52,.02,0,-.3,0);
+  dbox(g,.55,.022,.05,M.steel,1.92,.52,.3,0,-.3,0);
+  if(ai===0)waferDisc(g,.42,1.95,.56,.16);});
+ ledRow(tm,-.35,2.62,.32,6,.1,0);
+ microPlate(tm,'真空传送腔','八角腔 · 蛙腿机器人',0,2.28,1.02,.68,0);
+ dpipe(tm,[[.9,1.15,-1.75],[1.5,.7,-2.3],[1.7,.4,-2.9]],.09,M.steelD);
+ cableBundle(tm,[[-.8,2.45,-1.75],[-1.3,1.7,-2.15],[-1.5,.8,-2.5]],4,.045);
+ call(tm,'真空传送腔','八角腔体 · 蛙腿真空机器人',0,3.35,-.4,
+  '中央八角真空传送腔连接四个蚀刻腔与双进出腔，蛙腿机器人伸缩取放晶圆；各腔之间以闸阀（slit valve）隔离，可单腔停机维护。');
+ /* ===== 4 process chambers around transfer chamber ===== */
+ const pmPos=[[-3.45,-2.2],[3.45,-2.2],[-3.8,.55],[3.8,.55]];
+ const pmNames=[['蚀刻腔 PM1','CCP 介质蚀刻 · 静电吸盘'],
+  ['蚀刻腔 PM2','ICP 导体蚀刻 · 偏压射频'],
+  ['蚀刻腔 PM3','硅蚀刻 · 气体喷淋头'],
+  ['蚀刻腔 PM4','灰化 / 清洗 · 终点检测']];
+ const pmSubs=[];
+ pmPos.forEach((p,i)=>{
+  const sx=p[0]>0?1:-1,sz=p[1]>0?.45:-.55;
+  const ch=sub([sx,.5,sz],1.65);pmSubs.push(ch);
+  const g=new THREE.Group();g.position.set(p[0],0,p[1]);ch.add(g);
+  const face=Math.atan2(-p[0],-.55-p[1]);                     /* slit side faces TM */
+  box(g,1.95,.62,1.95,M.frame,0,.63,0);                      /* chamber pedestal */
+  dslats(g,-.45,.75,.99,.8,4,.08);dplate(g,.45,.55,.99,.36,0);
+  ledRow(g,.2,.88,.99,5,.09,0);
+  cyl(g,.95,1.02,1.3,M.steel,0,1.59,0,44);                   /* chamber body */
+  dtor(g,.99,.04,M.steelD,0,1.02,0,Math.PI/2,0,0);
+  dtor(g,.97,.032,M.teal,0,1.95,0,Math.PI/2,0,0);
+  cyl(g,1.03,1.03,.16,M.steelD,0,2.32,0,44);                 /* lid flange */
+  dbolts(g,0,2.42,0,.96,20,'y',.03);
+  cyl(g,.8,.92,.34,M.alu,0,2.57,0,40);                       /* upper electrode housing */
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;              /* ICP coil turns */
+   dtor(g,.84,.022,M.copper,0,2.46+k*.028,0,Math.PI/2,0,0);}
+  cyl(g,.34,.44,.3,M.steelD,0,2.88,0,28);                    /* gas inlet / RF feed */
+  dcyl(g,.09,.09,.26,M.brass,0,3.12,0,0,0,0,14);
+  /* slit-valve door on transfer-chamber side */
+  const dx=Math.sin(face),dz=Math.cos(face);
+  dbox(g,.95,.4,.18,M.frame,dx*.98,1.72,dz*.98,0,face,0);
+  dbox(g,.8,.22,.06,M.dark,dx*1.08,1.72,dz*1.08,0,face,0);
+  dbox(g,.32,.18,.24,M.teal,dx*.95,2.05,dz*.95,0,face,0);
+  /* viewport with plasma glow + OES endpoint window */
+  const vx=-dx*.72,vz=-dz*.72+ .68;
+  dtor(g,.16,.03,M.steelD,vx,1.85,.92,0,0,0);
+  dcyl(g,.13,.13,.04,M.magenta,vx,1.85,.93,Math.PI/2,0,0,24);
+  dbox(g,.24,.3,.14,M.dark,vx+.42,1.85,.88);                 /* OES spectrometer */
+  dcyl(g,.035,.035,.2,M.steel,vx+.3,1.85,.9,0,0,Math.PI/2,10);
+  ledRow(g,vx+.32,2.04,.96,3,.07,0);
+  /* ESC pedestal hinted through lower service door + He / coolant lines */
+  dbox(g,.62,.72,.08,M.dark,0,1.35,.99,false);
+  dbolts(g,0,1.35,1.04,.3,10,'z',.022);
+  dhinge(g,-.36,1.58,1.0);dhinge(g,-.36,1.12,1.0);
+  dbox(g,.05,.28,.05,M.dark,.26,1.35,1.04);
+  dpipe(g,[[.55,1.15,.75],[.85,.75,.95],[.8,.35,1.2]],.035,M.teal);
+  dpipe(g,[[.42,1.05,.82],[.68,.65,1.05],[.55,.3,1.3]],.028,M.copper);
+  dvalve(g,.82,.95,.98,.8,M.teal);dgauge(g,.62,1.28,1.0,0);
+  /* gas showerhead feed from rear + foreline to pump below */
+  dpipe(g,[[0,3.15,-.1],[sx*.5,3.3,-.75],[sx*.75,3.05,-1.35]],.05,M.copper);
+  dcyl(g,.2,.26,.5,M.steelD,0,.72,-.55,0,0,0,24);            /* pump port */
+  for(let k=0;k<4;k++)dtor(g,.23,.024,M.steel,0,.88-k*.11,-.55,Math.PI/2,0,0);
+  cableBundle(g,[[.75,2.6,-.6],[1.0,1.8,-.85],[.9,.8,-1.0]],4,.04);
+  finStack(g,sx*1.0,1.6,-.25,.85,.9,8,Math.PI/2);
+  microPlate(g,'PM'+(i+1)+' 蚀刻腔',pmNames[i][1].split(' · ')[0],0,2.62,.94,.58,0);
+  call(ch,pmNames[i][0],pmNames[i][1],p[0],3.55,p[1]+.55,
+   '蚀刻腔'+(i+1)+'：特气经顶部喷淋头进入，射频等离子体活化气体，离子轰击加化学反应各向异性去除材料；晶圆吸附在静电吸盘上，氦气背吹控温，光谱终点检测判断蚀刻完成。');});
+ /* ===== RF match boxes on each chamber + generators rear ===== */
+ const rf=sub([0,1,-.45],1.45);
+ pmPos.forEach((p,i)=>{
+  const sx=p[0]>0?1:-1;
+  box(rf,1.05,.52,.78,M.dark,p[0]+sx*.35,3.32,p[1]-.55);     /* match box on lid */
+  dslats(rf,p[0]+sx*.35,3.45,p[1]-.14,.7,4,.07);
+  finStack(rf,p[0]+sx*.35,3.62,p[1]-.55,.8,.16,9,0);
+  ledRow(rf,p[0]+sx*.12,3.18,p[1]-.14,5,.09,0);
+  microPlate(rf,'RF 匹配器','源 / 偏压双射频',p[0]+sx*.35,3.32,p[1]-.12,.5,0);
+  dpipe(rf,[[p[0]+sx*.2,3.1,p[1]-.4],[p[0]+sx*.08,3.05,p[1]-.12],[p[0],3.18,p[1]]],
+   .055,M.copper);                                            /* RF strap to electrode */
+  cableBundle(rf,[[p[0]+sx*.7,3.3,p[1]-.85],[p[0]+sx*1.0,2.4,p[1]-1.15],
+   [p[0]+sx*.8,1.2,p[1]-1.3]],3,.04);});
+ [[-2.1],[2.1]].forEach((c,ci)=>{                             /* RF generators rear */
+  cabinet(rf,1.5,2.3,.75,c[0],.32,-3.15,M.shellD);
+  dbox(rf,.85,.55,.03,M.screen,c[0],2.05,-2.76,false);
+  for(let k=0;k<3;k++)dbox(rf,.68,.035,.012,k%2?M.amber:M.tealL,c[0],2.2-k*.15,-2.74,false);
+  ledRow(rf,c[0]-.45,1.62,-2.75,7,.1,0);
+  dslats(rf,c[0],1.25,-2.75,.95,5,.08);
+  dhinge(rf,c[0]-.7,2.2,-2.74);dhinge(rf,c[0]-.7,.9,-2.74);
+  microPlate(rf,'RF 发生器 '+(ci+1),'13.56 / 2 MHz',c[0],.72,-2.74,.6,0);});
+ call(rf,'射频电源 / 匹配器','每腔独立匹配 · 源+偏压',3.8,4.15,-2.6,
+  '每座蚀刻腔顶部有独立射频匹配器，把源射频与偏压射频高效耦合进腔体：源功率决定等离子体密度，偏压功率决定离子轰击能量。');
+ /* ===== gas box rear: MFC sticks, valves, lines to each chamber ===== */
+ const gas=sub([0,.65,-1],1.5);
+ gasBox(gas,-3.55,.32,-3.3,2.3);gasBox(gas,3.55,.32,-3.3,2.3);
+ gasBox(gas,0,.32,-3.45,2.0);
+ [[-3.55],[0],[3.55]].forEach((c,ci)=>{
+  for(let i=0;i<5;i++){const x=c[0]-.8+i*.4;
+   dgauge(gas,x,1.72,-2.98,0);
+   dvalve(gas,x,1.28,-2.96,.72,i%2?M.red:M.teal);
+   ledRow(gas,x-.07,2.02,-2.97,2,.08,0);}
+  microPlate(gas,ci===1?'特气柜 B':'特气柜 '+(ci?'C':'A'),
+   'Cl₂/HBr/CF₄ · MFC',c[0],2.32,-2.96,.66,0);
+  dhinge(gas,c[0]-1.05,1.7,-2.98);dhinge(gas,c[0]-1.05,.7,-2.98);});
+ pmPos.forEach((p,i)=>{                                       /* gas lines to chambers */
+  const sx=p[0]>0?1:-1;
+  dpipe(gas,[[sx*3.55,2.25,-3.15],[sx*3.9,2.95,p[1]-1.15],[p[0]+sx*.75,3.05,p[1]-1.35]],
+   .045,M.copper);
+  dpipe(gas,[[sx*1.2,2.2,-3.3],[sx*2.2,2.8,-3.0],[sx*3.2,2.6,-2.9]],.035,M.steel);});
+ dpipe(gas,[[-4.6,2.5,-3.35],[0,2.65,-3.4],[4.6,2.5,-3.35]],.055,M.steel);
+ for(let i=0;i<10;i++)dvalve(gas,-4.2+i*.93,2.58,-3.28,.7,i%2?M.teal:M.red);
+ call(gas,'特气柜','Cl₂/HBr/CF₄/C₄F₈ · 质量流量计',0,3.05,-3.3,
+  '后排特气柜内每路气体经质量流量计（MFC）精确配比后送往各蚀刻腔；氯气、溴化氢、氟碳气体均为有毒/腐蚀特气，柜体带气体侦测与自动关断阀。');
+ /* ===== pumps below/behind chambers + exhaust to scrubber ===== */
+ const pumps=sub([0,-.35,-1],1.5);
+ pmPos.forEach((p,i)=>{
+  const sx=p[0]>0?1:-1;
+  pump(pumps,p[0]+sx*.55,.05,p[1]-1.15,.92);                 /* turbo + dry pump */
+  dpipe(pumps,[[p[0],.55,p[1]-.55],[p[0]+sx*.35,.42,p[1]-.95],
+   [p[0]+sx*.55,1.35,p[1]-1.15]],.085,M.steelD);             /* foreline */
+  dvalve(pumps,p[0]+sx*.42,.85,p[1]-.9,.9,M.teal);
+  dgauge(pumps,p[0]+sx*.95,1.05,p[1]-.72,0);
+  microPlate(pumps,'涡轮泵 PM'+(i+1),'干泵前级',p[0]+sx*.55,1.62,p[1]-.62,.5,0);});
+ pump(pumps,1.85,.05,-2.55,.8);                               /* transfer chamber pump */
+ dpipe(pumps,[[1.7,.4,-2.9],[1.55,.75,-2.15],[1.35,1.05,-1.8]],.08,M.steelD);
+ /* exhaust manifold + scrubber tower rear-centre */
+ dpipe(pumps,[[-4.4,1.15,-3.55],[0,1.35,-3.7],[4.4,1.15,-3.55]],.11,M.steelD);
+ box(pumps,1.15,2.15,1.0,M.shellD,0,.32,-3.85);               /* scrubber body (rear) */
+ cyl(pumps,.3,.38,.9,M.steel,0,2.85,-3.85,26);
+ dtor(pumps,.33,.04,M.amber,0,3.28,-3.85,Math.PI/2,0,0);
+ dslats(pumps,0,2.0,-3.33,.75,6,.09);
+ ledRow(pumps,-.35,1.35,-3.33,6,.1,0);
+ dgauge(pumps,.35,2.35,-3.33,0);dvalve(pumps,-.38,2.4,-3.3,.85,M.red);
+ microPlate(pumps,'尾气处理 Scrubber','燃烧 / 水洗式',0,1.72,-3.32,.68,0);
+ cableBundle(pumps,[[-.55,2.3,-3.5],[-1.4,1.5,-3.6],[-2.2,.7,-3.5]],4,.045);
+ call(pumps,'真空泵组 / 尾气处理','涡轮泵 + 干泵 · Scrubber',0,3.7,-3.7,
+  '每座蚀刻腔下方配涡轮分子泵与干式前级泵维持工艺真空；含卤素的蚀刻尾气经排气总管送燃烧/水洗式尾气处理装置后排放。');
+ /* wafer + gas path beam: FOUP -> loadlock -> TM -> PM2, gas rear -> PM1 */
+ beam(CTX.root,[[-1.68,2.15,2.95],[-.6,2.45,2.1],[-1.35,2.15,1.05],
+  [0,2.85,-.55],[1.9,2.6,-1.45],[3.45,2.5,-2.2]],.055);
+ beam(CTX.root,[[-3.55,2.5,-3.2],[-3.95,3.25,-2.9],[-3.45,3.3,-2.2],
+  [-3.45,2.45,-2.2]],.045);
+ glassBox(CTX.root,10.5,4.35,6.0,0,2.42,-.35);
+ shellBox(CTX.root,10.7,4.55,6.2,0,2.52,-.35);
+ return{target:[0,2.0,-.35],dist:16.2};}
+/* ===== 04 DIFFUSION 立式扩散 / 氧化炉 =====
+   Architecture (TEL Alpha / Kokusai QUIXACE vertical furnace style):
+   EFEM front-left -> boat loading station (wafers transferred FOUP ->
+   quartz boat, batch 100+ pcs) -> boat elevator below the furnace
+   mouth raises the boat slowly into the vertical quartz tube.
+   Multi-zone heater wraps the tube (5 zones, cf. reference section:
+   heater wall outside, quartz tube + wafer boat inside, gas in at
+   bottom manifold, exhaust out the top). Gas cabinet rear-left,
+   exhaust / burn scrubber right, control + cooling cabinets rear. */
+function buildDiffusion(){
+ baseFrame(CTX.root,10.4,5.6,0,-.15,.3);
+ box(CTX.root,10.2,.26,5.4,M.dark,0,.16,-.15);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(10.2,.05,0,.31,2.56);strip(.05,5.4,-5.08,.31,-.15);strip(.05,5.4,5.08,.31,-.15);
+ /* ===== EFEM front-left: 3 FOUP ports + atmospheric robot ===== */
+ const efem=sub([0,0,1],1.6);
+ box(efem,3.3,.16,1.5,M.frame,-3.35,1.0,1.95);               /* load-port shelf */
+ box(efem,3.3,2.3,.12,M.shellD,-3.35,2.15,1.28);             /* EFEM rear wall */
+ box(efem,.12,2.3,1.5,M.shellD,-4.99,2.15,1.95);
+ box(efem,.12,2.3,1.5,M.shellD,-1.71,2.15,1.95);
+ box(efem,3.3,.16,1.5,M.shellD,-3.35,3.38,1.95);             /* FFU top */
+ for(let i=0;i<7;i++)dbox(efem,.36,.05,1.28,M.dark,-4.65+i*.44,3.28,1.95);
+ for(let i=0;i<3;i++){const x=-4.4+i*1.05;                   /* FFU fans */
+  dtor(efem,.23,.024,M.steelD,x,3.49,1.95,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.33,.018,.05,M.alu,x,3.5,1.95,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.05,M.frame,x,3.51,1.95,0,0,0,16);}
+ const eglass=box(efem,3.1,1.0,.04,M.glass,-3.35,2.78,2.69,false);eglass.castShadow=false;
+ box(efem,3.3,.55,1.45,M.frame,-3.35,.56,1.95);              /* base cabinet */
+ dslats(efem,-4.1,.68,2.69,1.1,4,.08);dplate(efem,-2.55,.58,2.69,.4,0);
+ ledRow(efem,-3.0,.82,2.7,5,.09,0);
+ for(let i=0;i<3;i++){const x=-4.4+i*1.05;                   /* 3 FOUP load ports */
+  dbox(efem,.88,.06,.98,M.alu,x,1.11,2.35);
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.17,2.35+c[1],0,0,0,12));
+  dbox(efem,.7,.42,.07,M.frame,x,1.44,1.88);                 /* door opener */
+  dbox(efem,.56,.3,.03,M.dark,x,1.44,1.93,false);
+  for(let k=0;k<3;k++)
+   dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],x-.16+k*.14,1.7,1.94,Math.PI/2,0,0,10);
+  foup(efem,x,1.14,2.38,0,i===1);
+  dbox(efem,.07,.5,.035,M.steelD,x-.34,1.76,2.8);
+  dbox(efem,.07,.5,.035,M.steelD,x+.34,1.76,2.8);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.32,2.81,.42,0);
+  screwCorners(efem,x,1.76,2.82,.72,.7,0);}
+ lightTower(efem,-4.95,3.55,2.45);
+ robot(efem,-3.15,.82,1.55,.85,2.2);                         /* transfer robot */
+ dbox(efem,.5,.46,.5,M.frame,-2.05,1.24,1.6);                /* pre-aligner */
+ dcyl(efem,.3,.34,.12,M.steelD,-2.05,1.54,1.6,0,0,0,28);
+ waferDisc(efem,.27,-2.05,1.62,1.6);
+ dbox(efem,.07,.32,.07,M.frame,-1.78,1.68,1.38);
+ dbox(efem,.3,.05,.09,M.teal,-1.9,1.84,1.46,0,.5,0);
+ cableBundle(efem,[[-4.85,3.1,1.4],[-4.92,2.0,1.4],[-4.8,.95,1.5]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 装载口',-3.35,3.14,2.72,.78,0);
+ finStack(efem,-5.06,2.2,1.95,.72,1.1,9,Math.PI/2);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口',-4.4,3.85,2.5,
+  '前端模块正面三个晶圆盒装载口，搬运机器人逐片取片、预对准后转送到舟装载站；整批工艺完成后晶圆再逐片返回晶圆盒。');
+ /* ===== boat loading station: FOUP wafers -> quartz boat, batch build-up ===== */
+ const load=sub([-.55,.35,1],1.35);
+ box(load,1.9,.85,1.7,M.frame,-.95,.72,1.15);                /* loading bench */
+ box(load,2.0,.1,1.8,M.steelD,-.95,1.19,1.15);
+ dslats(load,-1.45,.88,2.02,.85,4,.08);dplate(load,-.45,.68,2.02,.38,0);
+ ledRow(load,-.75,1.02,2.03,6,.09,0);
+ dhinge(load,-1.82,.95,2.0);dhinge(load,-1.82,.5,2.0);
+ /* quartz boat being loaded on the bench: rods + wafer stack */
+ const boatAt=(parent,x,y,z,n,waferR)=>{
+  const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
+  cyl(g,.58,.64,.16,M.steelD,0,.08,0,36);                    /* boat base / cap */
+  dtor(g,.6,.028,M.teal,0,.17,0,Math.PI/2,0,0);
+  [[-.5,-.18],[.5,-.18],[0,.52],[-.5,.3],[.5,.3]].forEach(c=>
+   cyl(g,.028,.028,2.15,M.ceramic,c[0],1.22,c[1],10));       /* quartz rods */
+  for(let i=0;i<n;i++)waferDisc(g,waferR||.46,0,.32+i*.105,0);
+  dtor(g,.52,.03,M.ceramic,0,2.32,0,Math.PI/2,0,0);          /* top ring */
+  dbox(g,.34,.07,.12,M.ceramic,0,2.42,0);
+  return g;};
+ boatAt(load,-.95,1.24,1.15,14);
+ microPlate(load,'石英舟装载','批次 100+ 片',-.95,1.62,2.04,.6,0);
+ /* wafer transfer arm from EFEM side + slot sensor tower */
+ dbox(load,.16,1.5,.16,M.frame,-1.78,1.85,.55);
+ dcyl(load,.11,.13,.3,M.teal,-1.78,2.68,.55,0,0,0,18);
+ const larm=box(load,1.05,.06,.24,M.alu,-1.3,2.62,.8);larm.rotation.y=.45;
+ dbox(load,.5,.022,.05,M.steel,-.92,2.66,.98,0,.45,0);
+ dbox(load,.5,.022,.05,M.steel,-.92,2.66,1.24,0,.45,0);
+ waferDisc(load,.42,-.95,2.7,1.12);
+ for(let i=0;i<8;i++){                                       /* slot / presence sensors */
+  dcyl(load,.016,.016,.07,i%3?M.tealL:M.amber,-.32,1.5+i*.24,.62,0,0,Math.PI/2,8);
+  dbox(load,.05,.05,.34,M.dark,-.32,1.5+i*.24,.82);}
+ dbox(load,.12,2.0,.12,M.frame,-.32,2.2,.55);
+ cableBundle(load,[[-1.78,2.5,.42],[-1.9,1.6,.4],[-1.75,.7,.5]],4,.04);
+ /* spare boat rack behind bench */
+ box(load,1.7,.1,.85,M.frame,-1.05,2.95,-.15);
+ [[-1.82,-.5],[-.28,-.5],[-1.82,.2],[-.28,.2]].forEach(c=>
+  dbox(load,.08,2.6,.08,M.frame,c[0],1.65,c[1]));
+ [-1.45,-.65].forEach(x=>{
+  cyl(load,.4,.44,.12,M.steelD,x,3.06,-.15,28);
+  [[-.34,0],[.34,0],[0,.34]].forEach(c=>
+   cyl(load,.022,.022,.85,M.ceramic,x+c[0],3.52,-.15+c[1],8));
+  for(let i=0;i<5;i++)waferDisc(load,.34,x,3.22+i*.11,-.15);
+  dtor(load,.37,.024,M.ceramic,x,3.98,-.15,Math.PI/2,0,0);});
+ microPlate(load,'备用石英舟架','双舟轮换',-1.05,3.35,.32,.58,0);
+ call(load,'舟装载站','FOUP 逐片转入石英舟',-.95,4.15,1.3,
+  '舟装载站把多个晶圆盒的晶圆逐片转入石英舟，组成一百片以上的批次；槽位传感器逐槽确认有无片，备用舟架支持双舟轮换缩短等待。');
+ /* ===== boat elevator: servo columns + platform under furnace mouth ===== */
+ const elev=sub([0,-.25,1.05],1.25);
+ [[.62,-.15],[3.18,-.15],[.62,-1.55],[3.18,-1.55]].forEach(c=>{
+  dbox(elev,.18,3.1,.18,M.frame,c[0],1.85,c[1]);             /* elevator columns */
+  dbox(elev,.34,.16,.34,M.dark,c[0],.38,c[1]);
+  for(let i=0;i<11;i++)dbox(elev,.24,.04,.24,M.steelD,c[0],.7+i*.27,c[1]);});
+ dbox(elev,2.75,.2,.24,M.frame,1.9,3.48,-.15);               /* top cross beams */
+ dbox(elev,2.75,.2,.24,M.frame,1.9,3.48,-1.55);
+ dbox(elev,.24,.2,1.6,M.frame,.62,3.48,-.85);
+ dbox(elev,.24,.2,1.6,M.frame,3.18,3.48,-.85);
+ dcyl(elev,.16,.18,.55,M.teal,.62,3.85,-.85,0,0,0,20);       /* servo motors */
+ dcyl(elev,.16,.18,.55,M.teal,3.18,3.85,-.85,0,0,0,20);
+ finStack(elev,.62,3.85,-.6,.34,.42,7,0);
+ finStack(elev,3.18,3.85,-.6,.34,.42,7,0);
+ /* lifting platform + boat cap sealing the furnace mouth from below */
+ box(elev,1.75,.16,1.75,M.steelD,1.9,1.02,-.85);
+ cyl(elev,.72,.8,.3,M.alu,1.9,1.25,-.85,40);                 /* boat cap / pedestal */
+ dtor(elev,.74,.035,M.amber,1.9,1.42,-.85,Math.PI/2,0,0);
+ dbolts(elev,1.9,1.12,-.85,.8,16,'y',.028);
+ [[.78,-.15],[3.02,-.15],[.78,-1.55],[3.02,-1.55]].forEach(c=>{
+  dbox(elev,.3,.34,.3,M.teal,c[0],1.02,c[1]);                /* carriage blocks */
+  dcyl(elev,.07,.07,.36,M.steel,c[0],1.02,c[1],Math.PI/2,0,0,14);});
+ dchain(elev,.45,.55,-.85,.45,3.3,-.85,18);                  /* cable chains */
+ dchain(elev,3.35,.55,-.85,3.35,3.3,-.85,18);
+ for(let i=0;i<6;i++)                                        /* position scale marks */
+  dbox(elev,.16,.03,.03,i%2?M.tealL:M.amber,.5,.8+i*.5,-.15,false);
+ microPlate(elev,'舟升降机构','伺服升降 · 缓慢入炉',1.9,.72,.06,.68,0);
+ ledRow(elev,1.55,.95,.06,6,.1,0);
+ cableBundle(elev,[[.62,3.6,-1.7],[.5,2.2,-1.85],[.65,.8,-1.75]],4,.045);
+ call(elev,'舟升降机构','四柱伺服 · 平台托舟入炉',1.9,4.25,-.4,
+  '升降平台托着石英舟从炉口下方缓慢升入炉管，舟盖同时密封炉口；升降速度受控，避免晶圆因热冲击滑移或破裂。');
+ /* ===== quartz boat inside tube (separate explode, slides forward) ===== */
+ const boat=sub([0,.15,1.25],1.5);
+ boatAt(boat,1.9,1.48,-.85,17);
+ /* insulation / dummy wafers top and bottom of the batch */
+ for(let i=0;i<3;i++){waferDisc(boat,.46,1.9,1.62+i*.09,-.85);
+  waferDisc(boat,.46,1.9,3.62+i*.09,-.85);}
+ microPlate(boat,'石英舟','100+ 片批次 · 陪片保温',1.9,2.1,-.18,.62,0);
+ call(boat,'石英舟 + 晶圆批次','立式装载 · 上下陪片',1.9,4.35,-.5,
+  '石英舟立式承载一百片以上晶圆，批次上下放陪片（dummy wafer）均衡温度与气流；石英耐高温且不污染工艺，是炉管批次的载体。');
+ /* ===== vertical furnace tube: quartz tube, manifold, top exhaust ===== */
+ const furnace=sub([0,1,-.25],1.55);
+ const fg=new THREE.Group();fg.position.set(1.9,0,-.85);furnace.add(fg);
+ cyl(fg,1.18,1.3,.55,M.frame,0,.62,0,44);                    /* furnace base plinth */
+ dbolts(fg,0,.92,0,1.14,20,'y',.04);
+ cyl(fg,.92,1.02,.62,M.steelD,0,1.2,0,44);                   /* bottom manifold */
+ dtor(fg,.95,.045,M.teal,0,1.5,0,Math.PI/2,0,0);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;                 /* gas inlet stubs */
+  const px=Math.cos(a)*.95,pz=Math.sin(a)*.95;
+  dcyl(fg,.045,.045,.3,M.brass,px,1.18,pz,Math.PI/2,0,-a+Math.PI/2,12);
+  dvalve(fg,px*1.12,1.32,pz*1.12,.7,i%2?M.teal:M.red);}
+ dgauge(fg,.55,1.28,.88,0);dgauge(fg,-.55,1.28,.88,0);
+ /* quartz process tube (glass) around the boat */
+ const qtube=cyl(fg,.68,.68,3.15,M.glass,0,3.05,0,44);qtube.castShadow=false;
+ dtor(fg,.68,.035,M.ceramic,0,1.5,0,Math.PI/2,0,0);
+ dtor(fg,.68,.035,M.ceramic,0,4.6,0,Math.PI/2,0,0);
+ for(let i=0;i<9;i++)dtor(fg,.685,.012,M.cyanGlow,0,1.75+i*.36,0,Math.PI/2,0,0);
+ /* outer heater shell, open at front so tube + boat stay visible */
+ const shell=mesh(new THREE.CylinderGeometry(1.02,1.08,3.5,48,1,true,
+  Math.PI*.18,Math.PI*1.3),M.steel,0,3.12,0,fg);
+ shell.material=M.steel;
+ dtor(fg,1.04,.06,M.steelD,0,4.88,0,Math.PI/2,0,0);
+ dtor(fg,1.1,.06,M.steelD,0,1.38,0,Math.PI/2,0,0);
+ dbolts(fg,0,4.94,0,1.0,22,'y',.03);
+ cyl(fg,.62,.88,.55,M.alu,0,5.12,0,40);                      /* top cap */
+ cyl(fg,.26,.38,.75,M.steelD,0,5.72,0,28);                   /* exhaust outlet */
+ dtor(fg,.29,.04,M.amber,0,6.08,0,Math.PI/2,0,0);
+ dbolts(fg,0,6.1,0,.29,12,'y',.026);
+ dpipe(fg,[[.26,5.85,0],[1.15,6.05,-.35],[2.05,5.55,-.85]],.1,M.steel);
+ /* thermocouple probes + viewing slit on shell front edges */
+ [-.92,.92].forEach(x=>{
+  dbox(fg,.09,3.3,.09,M.frame,x,3.12,.48);
+  for(let i=0;i<5;i++){dcyl(fg,.028,.028,.34,M.brass,x,1.85+i*.62,.62,Math.PI/2,0,0,10);
+   dgauge(fg,x,1.85+i*.62,.84,0);}});
+ microPlate(fg,'立式炉管','石英管 · 下进气上排气',0,4.35,1.06,.72,0);
+ ledRow(fg,-.35,1.62,1.02,6,.1,0);
+ cableBundle(fg,[[-1.0,4.6,-.55],[-1.18,3.0,-.75],[-1.05,1.4,-.6]],5,.045);
+ call(furnace,'立式炉管','石英工艺管 · 底部歧管进气',1.9,6.45,-.7,
+  '立式炉管核心是石英工艺管：工艺气体从底部歧管注入、沿舟向上流过整批晶圆、从顶部排出；氧化、扩散掺杂与 LPCVD 成膜都在此完成。');
+ /* ===== multi-zone heater: 5 zone bands + power cabinet ===== */
+ const heater=sub([1.1,.55,-.3],1.45);
+ for(let i=0;i<5;i++){const y=1.72+i*.68;
+  const band=mesh(new THREE.CylinderGeometry(1.13,1.13,.56,48,1,true,
+   Math.PI*.22,Math.PI*1.22),i%2?M.steelD:M.alu,1.9,y,-.85,heater);
+  for(let k=0;k<4;k++)                                      /* heater coil turns */
+   dtor(heater,1.14,.02,M.copper,1.9,y-.2+k*.13,-.85,Math.PI/2,0,0);
+  dbox(heater,.5,.3,.1,M.dark,3.02,y,-.35,0,.7,0);          /* zone terminal box */
+  ledRow(heater,2.92,y+.06,-.22,3,.08,0);
+  microPlate(heater,'加热区 '+(i+1),'独立温控 ±0.5℃',3.06,y-.12,-.28,.44,.7);
+  dpipe(heater,[[3.1,y,-.5],[3.75,y-.25,-.95],[4.05,1.4,-1.35]],.032,
+   i%2?M.copper:M.black);}
+ cabinet(heater,1.05,2.7,.8,4.35,.32,-1.55,M.shellD);        /* heater power cabinet */
+ dbox(heater,.68,.5,.03,M.screen,4.35,2.45,-1.13,false);
+ for(let k=0;k<4;k++)dbox(heater,.52,.035,.012,k%2?M.amber:M.tealL,4.35,2.62-k*.13,-1.11,false);
+ ledRow(heater,4.0,2.0,-1.12,6,.1,0);
+ dslats(heater,4.35,1.55,-1.12,.75,6,.08);
+ finStack(heater,4.92,1.7,-1.55,.62,1.5,9,Math.PI/2);
+ dhinge(heater,3.86,2.5,-1.12);dhinge(heater,3.86,1.0,-1.12);
+ microPlate(heater,'加热电源柜','五区独立供电',4.35,.85,-1.12,.6,0);
+ call(heater,'多区加热器','五区独立温控 · 最高约 1200℃',3.6,4.9,-.7,
+  '炉管外壁分五区独立加热控温，补偿上下端散热，使整批晶圆温度均匀到正负零点五度量级；热电偶逐区反馈到加热电源柜。');
+ /* ===== process gas cabinet rear-left: O2/H2/NH3 + liquid source ===== */
+ const gas=sub([-1,.45,-1],1.5);
+ gasBox(gas,-3.7,.32,-2.05,2.3);
+ for(let i=0;i<5;i++){const x=-4.5+i*.4;
+  dgauge(gas,x,1.72,-1.73,0);
+  dvalve(gas,x,1.28,-1.71,.72,i%2?M.red:M.teal);
+  ledRow(gas,x-.07,2.02,-1.72,2,.08,0);}
+ microPlate(gas,'工艺气柜','O₂/H₂/NH₃ · MFC',-3.7,2.32,-1.71,.7,0);
+ dhinge(gas,-4.78,1.7,-1.73);dhinge(gas,-4.78,.7,-1.73);
+ /* gas cylinders + liquid source bubbler beside cabinet */
+ [[-2.15,M.teal,'O₂'],[-1.7,M.amber,'H₂'],[-1.25,M.steelD,'NH₃']].forEach(c=>{
+  cyl(gas,.19,.21,1.45,c[1],c[0],1.05,-2.25,24);
+  dcyl(gas,.07,.1,.22,M.brass,c[0],1.88,-2.25,0,0,0,14);
+  dvalve(gas,c[0]+.14,1.98,-2.15,.75,M.red);
+  dgauge(gas,c[0],1.62,-2.02,0);
+  dtor(gas,.2,.025,M.steelD,c[0],.62,-2.25,Math.PI/2,0,0);
+  microPlate(gas,c[2]+' 气瓶','减压阀 · 侦测',c[0],1.15,-2.0,.4,0);});
+ box(gas,.85,1.05,.8,M.shellD,-.45,.85,-2.2);                /* POCl3 bubbler cabinet */
+ cyl(gas,.24,.27,.65,M.gold,-.45,1.05,-2.2,26);
+ dcyl(gas,.06,.06,.3,M.brass,-.45,1.52,-2.2,0,0,0,12);
+ dbox(gas,.55,.4,.04,M.glass,-.45,1.0,-1.78,false);
+ dvalve(gas,-.2,1.62,-2.05,.8,M.red);dgauge(gas,-.68,1.45,-1.78,0);
+ microPlate(gas,'POCl₃ 液态源','鼓泡携带 · 腐蚀剧毒',-.45,.55,-1.78,.58,0);
+ dpipe(gas,[[-3.7,2.25,-2.0],[-1.6,2.75,-2.15],[.6,2.3,-1.85],[1.15,1.45,-1.45]],
+  .05,M.copper);                                              /* gas line to manifold */
+ dpipe(gas,[[-.45,1.68,-2.1],[.4,2.0,-1.95],[1.05,1.5,-1.5]],.035,M.steel);
+ for(let i=0;i<7;i++)dvalve(gas,-3.2+i*.62,2.62,-2.02,.68,i%2?M.teal:M.red);
+ call(gas,'工艺气柜 + 液态源','O₂/H₂/NH₃ · POCl₃ 鼓泡',-2.6,3.05,-2.0,
+  '后排气柜供应氧气、氢气、氨气等工艺气体，质量流量计配比后送入炉管底部歧管；POCl₃ 等液态掺杂源以鼓泡方式由载气携带入炉。');
+ /* ===== exhaust / scrubber right-rear + dry pump ===== */
+ const exhaust=sub([.65,.7,-1],1.45);
+ pump(exhaust,4.35,.05,-.35,1.0);                           /* dry pump */
+ dpipe(exhaust,[[4.35,1.55,-.35],[4.55,2.2,-1.15],[4.5,2.7,-1.95]],.1,M.steelD);
+ box(exhaust,1.2,2.35,1.05,M.shellD,4.5,.32,-2.25);          /* burn scrubber */
+ cyl(exhaust,.32,.4,1.0,M.steel,4.5,3.15,-2.25,28);          /* burn tower */
+ dtor(exhaust,.35,.04,M.amber,4.5,3.62,-2.25,Math.PI/2,0,0);
+ dtor(exhaust,.38,.03,M.red,4.5,2.78,-2.25,Math.PI/2,0,0);
+ dbolts(exhaust,4.5,3.66,-2.25,.35,12,'y',.026);
+ dslats(exhaust,4.5,2.15,-1.71,.8,6,.09);
+ dbox(exhaust,.62,.45,.03,M.screen,4.5,1.55,-1.71,false);
+ for(let k=0;k<3;k++)dbox(exhaust,.48,.03,.012,M.amber,4.5,1.68-k*.13,-1.69,false);
+ ledRow(exhaust,4.15,1.18,-1.7,6,.1,0);
+ dgauge(exhaust,4.82,2.45,-1.71,0);dvalve(exhaust,4.18,2.5,-1.68,.85,M.red);
+ dhinge(exhaust,3.94,2.2,-1.7);dhinge(exhaust,3.94,.9,-1.7);
+ microPlate(exhaust,'尾气燃烧筒','H₂/SiH₄ 燃烧处理',4.5,.82,-1.7,.66,0);
+ finStack(exhaust,5.14,1.6,-2.25,.7,1.4,8,Math.PI/2);
+ dpipe(exhaust,[[3.95,5.55,-1.7],[4.45,4.6,-2.1],[4.5,3.75,-2.25]],.1,M.steel);
+ cableBundle(exhaust,[[3.95,2.4,-2.65],[3.6,1.5,-2.75],[3.75,.65,-2.6]],4,.045);
+ call(exhaust,'排气 / 尾气处理','干泵 + 燃烧式尾气筒',4.5,4.15,-2.0,
+  '炉管顶部尾气经排气管送燃烧式尾气处理筒，氢气、硅烷等可燃/自燃组分燃烧后排放；干泵维持排气抽力与炉压稳定。');
+ /* ===== control + cooling cabinets rear-centre ===== */
+ const ctrl=sub([-.3,.8,-1.1],1.4);
+ [[-2.6,'温度控制柜','五区 PID · 热电偶'],[-1.35,'冷却 / 净化台','水冷 · N₂ 吹扫']].forEach(c=>{
+  cabinet(ctrl,1.1,2.55,.75,c[0],.32,-2.35,M.shellD);
+  dbox(ctrl,.68,.5,.03,M.screen,c[0],2.35,-1.96,false);
+  for(let k=0;k<4;k++)dbox(ctrl,.52,.035,.012,k%2?M.tealL:M.cyanGlow,c[0],2.52-k*.13,-1.94,false);
+  ledRow(ctrl,c[0]-.38,1.9,-1.95,7,.1,0);
+  dslats(ctrl,c[0],1.45,-1.95,.8,6,.08);
+  dhinge(ctrl,c[0]-.51,2.4,-1.94);dhinge(ctrl,c[0]-.51,1.0,-1.94);
+  dbox(ctrl,.05,.32,.05,M.dark,c[0]+.42,1.7,-1.93);
+  microPlate(ctrl,c[1],c[2],c[0],.78,-1.94,.62,0);});
+ /* cooling water / N2 utility lines along the rear */
+ dpipe(ctrl,[[-3.1,3.05,-2.5],[0,3.2,-2.6],[3.4,3.05,-2.5]],.055,M.teal);
+ dpipe(ctrl,[[-3.1,2.88,-2.42],[0,3.02,-2.52],[3.4,2.88,-2.42]],.045,M.steel);
+ for(let i=0;i<8;i++)dvalve(ctrl,-2.8+i*.85,3.12,-2.42,.68,i%2?M.teal:M.red);
+ for(let i=0;i<4;i++){const x=-2.2+i*1.5;                    /* flow meters */
+  dcyl(ctrl,.05,.05,.42,M.glass,x,2.62,-2.4,0,0,0,14);
+  dcyl(ctrl,.028,.028,.2,M.tealL,x,2.55,-2.4,0,0,0,10);
+  dgauge(ctrl,x+.16,2.85,-2.38,0);}
+ cableBundle(ctrl,[[-2.6,2.85,-2.7],[-.6,3.0,-2.78],[1.6,2.85,-2.7]],5,.05);
+ lightTower(ctrl,-.55,2.95,-2.1);
+ call(ctrl,'控制 / 冷却柜','温控 PID · 水冷与氮气吹扫',-1.95,3.55,-2.3,
+  '后排控制柜执行五区温度 PID 控制与配方时序，冷却水带走炉体外壁热量，氮气吹扫装载区防止晶圆在高温下被空气氧化。');
+ /* wafer path + gas path beams */
+ beam(CTX.root,[[-4.4,2.15,2.35],[-3.2,2.6,1.7],[-.95,3.05,1.15],
+  [.35,2.2,.35],[1.9,1.75,-.85],[1.9,3.4,-.85],[1.9,4.85,-.85]],.055);
+ beam(CTX.root,[[-3.7,2.5,-1.95],[-1.4,2.9,-2.1],[.7,2.35,-1.8],
+  [1.35,1.5,-1.35],[1.9,2.2,-.85],[1.9,4.2,-.85],[2.6,5.9,-1.35],
+  [4.5,3.85,-2.25]],.045);
+ glassBox(CTX.root,10.1,6.15,5.1,0,3.35,-.15);
+ shellBox(CTX.root,10.3,6.35,5.3,0,3.45,-.15);
+ return{target:[0,2.75,-.2],dist:16.8};}
 
-/* ===== 09 CMP Reflexion ===== */
-function buildCMP(){
- baseFrame(CTX.root,9.4,5.2,0,-.2,.3);
+/* ===== mod-b: CVD Producer / PVD Endura / ALD Pulsar / Implant VIISta =====
+   Dense standalone replacements (view-only). Uses app.js helpers only:
+   sub/call/box/cyl/tor/pipe/beam/vents/lightTower/waferDisc/foup/loadPorts/
+   robot/pump/gasBox/cabinet/baseFrame/shellBox/glassBox + d* detail helpers.
+   Teaching-model architecture, not OEM drawings. */
+
+/* ===== 05 CVD Producer (PECVD, twin-wafer chambers) =====
+   EFEM front -> twin loadlocks -> octagonal transfer chamber (frog-leg
+   robot) -> 4 twin-wafer PECVD chambers. Each chamber: showerhead upper
+   electrode over two heated pedestals, RF generator + match on the lid,
+   remote-plasma (NF3) clean source feeding the rear pair, special-gas
+   cabinet at the rear, dry pumps + forelines below/behind. */
+function buildCVD(){
+ baseFrame(CTX.root,10.8,6.6,0,-.35,.3);
+ box(CTX.root,10.6,.3,6.4,M.dark,0,.15,-.35);
+ [[10.6,.05,0,.32,2.83],[10.6,.05,0,.32,-3.53]].forEach(c=>{
+  const s=box(CTX.root,c[0],.035,c[1],M.tealL,c[2],c[3],c[4],false);s.castShadow=false;});
+ /* ---- EFEM: enclosure, FFU top, 4 FOUP load ports, pre-aligner ---- */
  const efem=sub([0,0,1],1.6);
- box(efem,3.4,.16,1.4,M.frame,-2.4,1.0,2.75);
- loadPorts(efem,3,-3.45,1.08,2.75,1.08);
- lightTower(efem,-4.3,1.15,2.45);
- call(efem,'前端模块 + 晶圆盒','3 个装载口',-2.9,2.55,2.8);
- const platens=[];
- [[-2.5,-1.15],[.3,-1.7],[3.1,-1.15]].forEach((p,i)=>{
-  const pl=sub([p[0]*.28,.75,-.7],1.6);
-  const g=new THREE.Group();g.position.set(p[0],.75,p[1]);pl.add(g);
-  cyl(g,1.12,1.2,.55,M.frame,0,.28,0,44);
-  cyl(g,1.02,1.02,.14,M.dark,0,.62,0,44);
-  cyl(g,.95,.95,.07,[M.amber,M.teal,M.shellD][i],0,.72,0,44);
-  tor(g,.7,.02,M.white,0,.77,0).rotation.x=Math.PI/2;
-  tor(g,.45,.02,M.white,0,.77,0).rotation.x=Math.PI/2;
-  box(g,.24,1.15,.24,M.frame,-1.05,.85,-.55);
-  const arm=box(g,1.5,.16,.3,M.alu,-.35,1.45,-.3);arm.rotation.y=.35;
-  cyl(g,.5,.56,.34,M.steel,.28,1.18,-.05,36);
-  cyl(g,.46,.46,.1,M.dark,.28,.98,-.05,36);
-  waferDisc(g,.44,.28,.9,-.05);
-  const sArm=box(g,1.3,.09,.16,M.steel,-.2,1.05,.72);sArm.rotation.y=-.3;
-  for(let k=0;k<4;k++)cyl(g,.025,.025,.22,M.teal,-.55+k*.3,.92,.82-k*.07,8);
-  pipe(g,[[-.85,1.15,.72],[-1.15,1.5,.4],[-1.15,.6,-.2]],.04,M.copper);
-  const cond=cyl(g,.3,.34,.22,M.steelD,-.62,.88,.48,26);
-  platens.push(pl);});
- call(platens[0],'抛光台 1','铜抛光 · 抛光垫',-2.5,3.15,-1.15);
- call(platens[1],'抛光台 2','阻挡层抛光',.3,3.5,-1.7);
- call(platens[2],'抛光台 3','氧化物抛光 · 修整器',3.1,3.15,-1.15);
- const head=sub([0,1,.3],1.2);
- box(head,5.8,.2,.5,M.frame,.3,2.95,-1.35);
- [[-2.5],[.3],[3.1]].forEach(c=>cyl(head,.14,.17,.6,M.teal,c[0]+.28,2.6,-1.2,16));
- call(head,'抛光头组件','下压力/转速独立控制',.3,3.85,-1.35);
- const clean=sub([.5,.5,1],1.4);
- [[1.9,1.25],[3.35,1.25]].forEach((p,i)=>{
-  const g=new THREE.Group();g.position.set(p[0],.7,p[1]);clean.add(g);
-  cyl(g,.58,.66,.85,M.shellD,0,.43,0,36);
-  cyl(g,.5,.5,.1,M.glass,0,.9,0,36);
-  waferDisc(g,.44,0,.78,0);
-  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
-   cyl(g,.022,.022,.3,M.teal,Math.cos(a)*.42,1.0,Math.sin(a)*.42,8);}});
- box(clean,2.9,.5,1.5,M.frame,2.6,.55,1.25);
- call(clean,'清洗/干燥模块','刷洗 + 异丙醇干燥',2.6,2.35,1.25);
- const slurry=sub([-1,.4,-1],1.4);
- for(let i=0;i<3;i++){
-  const g=new THREE.Group();g.position.set(-3.9+i*1.25,.32,-2.85);slurry.add(g);
-  cyl(g,.44,.48,1.2,[M.gold,M.shellD,M.teal][i],0,.6,0,28);
-  cyl(g,.15,.15,.2,M.dark,0,1.3,0,14);
-  box(g,.6,.42,.5,M.frame,.68,.24,0);
-  pipe(g,[[0,1.4,0],[.4,1.85,.4],[.4,2.0,1.2]],.04,M.steel);}
- call(slurry,'抛光液供应','抛光液循环/过滤',-2.7,2.5,-2.85);
- const robotG=sub([-.5,.3,1],1.1);
- robot(robotG,-.6,.35,1.35,1.0,.2);
- box(robotG,2.2,.14,.4,M.frame,-.6,2.2,1.35);
- call(robotG,'搬运机器人','抛光台间传送',-.6,2.75,1.35);
- shellBox(CTX.root,9.6,3.9,5.0,0,2.25,-.4);
- return{target:[0,1.7,-.2],dist:14.5};}
-/* ===== 10 WET SCREEN ===== */
-function buildWet(){
- baseFrame(CTX.root,10.2,4.4,0,-.2,.3);
+ box(efem,5.2,.16,1.6,M.frame,0,1.02,2.55);
+ box(efem,5.2,2.45,.12,M.shellD,0,2.25,1.82);
+ box(efem,.12,2.45,1.6,M.shellD,-2.6,2.25,2.55);
+ box(efem,.12,2.45,1.6,M.shellD,2.6,2.25,2.55);
+ box(efem,5.2,.16,1.6,M.shellD,0,3.52,2.55);
+ for(let i=0;i<10;i++)dbox(efem,.38,.05,1.35,M.dark,-2.35+i*.52,3.42,2.55);
+ for(let i=0;i<4;i++){const x=-1.95+i*1.3;
+  dtor(efem,.26,.025,M.steelD,x,3.62,2.55,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.38,.018,.06,M.alu,x,3.63,2.55,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.06,M.frame,x,3.64,2.55,0,0,0,16);}
+ const eglass=box(efem,5.0,1.05,.04,M.glass,0,2.92,3.32,false);eglass.castShadow=false;
+ box(efem,5.2,.55,1.5,M.frame,0,.58,2.55);
+ dslats(efem,-1.5,.72,3.32,1.6,4,.09);dplate(efem,1.5,.62,3.32,.44,0);
+ ledRow(efem,-.35,.38,3.32,6,.11,0);screwCorners(efem,0,.58,3.32,4.9,.42,0);
+ loadPorts(efem,4,-1.68,1.1,2.6,1.12);
+ for(let i=0;i<4;i++){const x=-1.68+i*1.12;
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.42,3.06,.42,0);
+  ledRow(efem,x-.16,1.28,3.14,4,.1,0);
+  dbox(efem,.07,.5,.035,M.steelD,x-.36,1.85,3.05);dbox(efem,.07,.5,.035,M.steelD,x+.36,1.85,3.05);
+  dbox(efem,.34,.06,.04,M.dark,x,2.12,3.06);dbox(efem,.22,.04,.05,M.teal,x,1.6,3.06);
+  screwCorners(efem,x,1.85,3.07,.78,.78,0);}
+ /* pre-aligner at EFEM right end */
+ dbox(efem,.52,.52,.52,M.frame,2.18,1.36,2.2);
+ dcyl(efem,.31,.35,.12,M.steelD,2.18,1.68,2.2,0,0,0,28);
+ waferDisc(efem,.28,2.18,1.76,2.2);
+ dbox(efem,.07,.36,.07,M.frame,2.48,1.82,1.95);dbox(efem,.32,.05,.09,M.teal,2.34,2.0,2.02,0,.5,0);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 4 装载口',-1.55,3.18,3.36,.82,0);
+ finStack(efem,-2.68,2.25,2.55,.8,1.3,10,Math.PI/2);
+ cableBundle(efem,[[-2.45,3.3,1.95],[-2.55,2.2,1.92],[-2.4,1.2,2.0]],5,.04);
+ lightTower(efem,-2.85,3.55,3.0);
+ call(efem,'前端模块 EFEM','4 个晶圆盒装载口 · 预对准',-1.9,3.95,2.9,
+  '晶圆盒对接在前端模块正面的装载口上，开门取片；预对准台校正晶圆中心与缺口方向，大气机器人再把晶圆送入真空进出腔。');
+ /* ---- twin loadlocks + atmospheric robot ---- */
+ const ll=sub([0,.5,1],1.15);
+ robot(ll,0,.35,2.05,.95,.15);
+ [[-1.35],[1.35]].forEach((c,li)=>{
+  const x=c[0];
+  dbox(ll,1.3,.95,1.15,M.alu,x,1.58,1.22);
+  dbox(ll,.92,.68,.06,M.steelD,x,1.58,1.82);
+  dbolts(ll,x,1.58,1.86,.4,12,'z',.026);
+  dbox(ll,.62,.09,.05,M.dark,x,1.42,1.86);
+  dcyl(ll,.44,.44,.1,M.steelD,x,2.12,1.22,0,0,0,32);
+  dbolts(ll,x,2.18,1.22,.38,12,'y',.024);
+  dcyl(ll,.16,.2,.34,M.steelD,x,1.0,1.22,0,0,0,18);
+  for(let k=0;k<4;k++)dtor(ll,.17,.02,M.steel,x,1.12-k*.08,1.22,Math.PI/2,0,0);
+  dgauge(ll,x+.42,1.86,1.86,0);dvalve(ll,x-.45,1.9,1.8,.85,li?M.teal:M.red);
+  dhinge(ll,x-.5,1.85,1.84);dhinge(ll,x-.5,1.32,1.84);
+  dbox(ll,.05,.32,.05,M.dark,x+.48,1.58,1.86);
+  microPlate(ll,'LOADLOCK '+(li+1),'抽气 / 充气进出',x,2.02,1.87,.5,0);
+  ledRow(ll,x-.2,1.2,1.87,5,.1,0);
+  dpipe(ll,[[x,.86,1.22],[x+.3,.55,.85],[x+.3,.38,.3]],.055,M.steelD);
+  cableBundle(ll,[[x+.6,1.95,.9],[x+.72,1.3,.8],[x+.6,.7,.95]],4,.04);});
+ box(ll,3.9,.6,1.5,M.frame,0,.62,1.22);
+ dslats(ll,-1.1,.78,1.99,1.3,4,.09);dplate(ll,1.1,.58,1.99,.4,0);
+ call(ll,'真空进出腔','双腔抽气/充气 · 大气机器人',1.35,2.62,1.35,
+  '双真空进出腔在前端模块与真空传送腔之间隔离大气：装片后抽真空、内侧闸阀开启，蛙腿机器人取片；卸片时反向充气。');
+ /* ---- octagonal transfer chamber + frog-leg robot ---- */
+ const tm=sub([0,1,0],1.3);
+ cyl(tm,1.58,1.68,.95,M.steel,0,1.78,-.35,8);
+ cyl(tm,1.38,1.48,.18,M.steelD,0,2.34,-.35,8);
+ dbolts(tm,0,2.46,-.35,1.36,20,'y',.032);
+ dtor(tm,1.6,.035,M.teal,0,1.42,-.35,Math.PI/2,0,0);
+ cyl(tm,.5,.62,.5,M.frame,0,1.05,-.35,24);
+ box(tm,2.2,.5,2.2,M.frame,0,.58,-.35);
+ dslats(tm,-.6,.72,.77,.9,4,.09);dplate(tm,.6,.55,.77,.38,0);
+ /* slit-valve doors on every facet (2 to loadlocks, 4 to chambers) */
+ [[-1.35,1.05],[1.35,1.05],[-3.55,-2.05],[3.55,-2.05],[-3.7,.55],[3.7,.55]].forEach(p=>{
+  const a=Math.atan2(p[0]-0,p[1]+.35),dx=Math.sin(a)*1.52,dz=-.35+Math.cos(a)*1.52;
+  dbox(tm,.78,.42,.09,M.steelD,dx,1.82,dz,0,a,0);
+  dbox(tm,.6,.1,.05,M.dark,dx+Math.sin(a)*.05,1.82,dz+Math.cos(a)*.05,0,a,0);
+  dcyl(tm,.09,.11,.3,M.frame,dx+Math.sin(a)*.1,2.18,dz+Math.cos(a)*.1,0,0,0,14);});
+ const frog=new THREE.Group();frog.position.set(0,1.92,-.35);tm.add(frog);
+ cyl(frog,.34,.42,.42,M.frame,0,0,0,24);
+ dtor(frog,.3,.03,M.copper,0,.24,0,Math.PI/2,0,0);
+ dbolts(frog,0,.26,0,.27,10,'y',.022);
+ [.5,2.6,4.7].forEach(a=>{
+  const arm=box(frog,1.2,.07,.26,M.alu,Math.cos(a)*.64,.14,Math.sin(a)*.64);arm.rotation.y=-a;
+  const arm2=box(frog,.95,.055,.2,M.steel,Math.cos(a)*1.05,.24,Math.sin(a)*1.05);arm2.rotation.y=-a+.5;
+  dcyl(frog,.13,.13,.16,M.frame,Math.cos(a)*.95,.18,Math.sin(a)*.95,0,0,0,18);});
+ waferDisc(frog,.4,1.08,.3,.55);
+ microPlate(tm,'TRANSFER 传送腔','蛙腿机器人 · 闸阀隔离',0,2.62,.95,.72,0);
+ ledRow(tm,-.3,1.28,1.18,6,.11,0);
+ dgauge(tm,.95,2.1,.72,.6);dvalve(tm,-.95,2.05,.72,.9,M.teal);
+ cableBundle(tm,[[1.2,2.3,-1.2],[1.55,1.6,-1.45],[1.3,.8,-1.3]],4,.04);
+ call(tm,'真空传送腔','蛙腿机器人 · 八角腔体',0,3.1,-.35,
+  '八角真空传送腔居中，蛙腿机器人在真空下把晶圆分配到四座沉积腔；每座腔体由闸阀隔离，可单独维护而不破其他腔真空。');
+ /* ---- 4 twin-wafer PECVD chambers ---- */
+ const pmPos=[[-3.55,-2.05],[3.55,-2.05],[-3.7,.55],[3.7,.55]];
+ const pmSubs=[];
+ pmPos.forEach((p,i)=>{
+  const ch=sub([p[0]>0?1:-1,.55,p[1]>0?.35:-.5],1.6);pmSubs.push(ch);
+  const g=new THREE.Group();g.position.set(p[0],.95,p[1]);
+  g.rotation.y=Math.atan2(-p[0],-.35-p[1]);ch.add(g);
+  box(g,2.45,.62,2.0,M.frame,0,-.34,0);
+  dslats(g,-.7,-.22,1.02,1.0,4,.09);dplate(g,.7,-.4,1.02,.4,0);
+  ledRow(g,-.3,-.58,1.02,6,.11,0);
+  const body=cyl(g,1.02,1.08,1.12,M.steel,0,.56,0,44);body.scale.set(1.3,1,.96);
+  const flange=cyl(g,1.1,1.1,.15,M.steelD,0,1.18,0,44);flange.scale.set(1.3,1,.96);
+  dbolts(g,0,1.28,0,1.02,18,'y',.03);
+  const lid=cyl(g,.88,1.0,.34,M.alu,0,1.42,0,40);lid.scale.set(1.28,1,.94);
+  dtor(g,1.04,.028,M.amber,0,.92,0,Math.PI/2,0,0).scale.set(1.3,.96,1);
+  /* slit door facing transfer chamber (+z local) + viewport */
+  dbox(g,.85,.45,.1,M.steelD,0,.62,1.0);
+  dbox(g,.64,.1,.05,M.dark,0,.62,1.06);
+  dcyl(g,.1,.12,.34,M.frame,.55,.95,1.0,0,0,0,14);
+  dtor(g,.14,.028,M.steelD,-.72,.78,.93,0,0,0);
+  dcyl(g,.115,.115,.03,M.glass,-.72,.78,.94,Math.PI/2,0,0,24);
+  /* showerhead upper electrode: plate + hole field + feed rods */
+  dbox(g,1.78,.09,1.0,M.alu,0,1.0,0);
+  dbox(g,1.6,.05,.84,M.steelD,0,.94,0);
+  for(let r=0;r<5;r++)for(let c=0;c<11;c++)
+   dcyl(g,.02,.02,.07,M.dark,-.72+c*.144,.9,-.32+r*.16,0,0,0,8);
+  [[-.6,-.3],[.6,-.3],[-.6,.3],[.6,.3],[0,0]].forEach(c=>
+   dcyl(g,.035,.035,.42,M.copper,c[0],1.26,c[1],0,0,0,10));
+  /* plasma glow sheet between showerhead and pedestals */
+  const glow=dbox(g,1.62,.035,.86,M.magenta,0,.8,0);glow.castShadow=false;
+  /* twin heated pedestals + wafers + lift pins */
+  [-.48,.48].forEach(px=>{
+   dcyl(g,.16,.22,.5,M.steelD,px,.28,0,0,0,0,20);
+   for(let k=0;k<3;k++)dtor(g,.19,.018,M.copper,px,.18+k*.14,0,Math.PI/2,0,0);
+   dcyl(g,.44,.48,.16,M.dark,px,.58,0,0,0,0,36);
+   dtor(g,.42,.02,M.amber,px,.67,0,Math.PI/2,0,0);
+   waferDisc(g,.37,px,.69,0);
+   for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5;
+    dcyl(g,.016,.016,.2,M.steel,px+Math.cos(a)*.28,.62,Math.sin(a)*.28,0,0,0,8);}
+   dpipe(g,[[px,.12,.18],[px+.2,-.2,.55],[px+.2,-.55,.8]],.03,M.copper);});
+  /* RF generator + matchbox on lid, coax to showerhead feed */
+  box(g,1.35,.52,1.05,M.dark,-.35,1.88,-.1);
+  finStack(g,-.35,2.18,-.1,1.2,.16,13,0);
+  dslats(g,-.7,1.98,.44,.6,4,.08);ledRow(g,-.05,1.78,.44,5,.1,0);
+  microPlate(g,'RF 射频电源','13.56 MHz · 匹配器',-.35,1.88,.45,.56,0);
+  box(g,.62,.4,.62,M.frame,.78,1.82,.15);
+  dgauge(g,.78,1.9,.48,0);dvalve(g,.55,1.68,.42,.8,M.teal);
+  cableBundle(g,[[-.1,1.72,.3],[.35,1.62,.42],[.72,1.66,.3]],3,.035);
+  dpipe(g,[[.78,1.62,.15],[.4,1.5,.05],[0,1.48,0]],.045,M.copper);
+  /* gas inlet manifold + throttle valve + foreline to dry pump */
+  for(let k=0;k<4;k++){const gx=-.75+k*.5;
+   dcyl(g,.04,.04,.3,M.steel,gx,1.68,-.62,0,0,0,10);
+   dvalve(g,gx,1.86,-.62,.75,k%2?M.teal:M.red);}
+  dpipe(g,[[-.85,1.6,-.62],[0,1.72,-.7],[.85,1.6,-.62]],.04,M.steel);
+  dcyl(g,.2,.24,.42,M.steelD,.85,.1,-.75,0,0,0,22);
+  dbox(g,.34,.2,.3,M.frame,.85,.42,-.75);ledRow(g,.72,.5,-.59,3,.09,0);
+  dpipe(g,[[.85,-.1,-.75],[1.15,-.5,-1.05],[1.35,-.85,-1.3]],.085,M.steelD);
+  dgauge(g,-1.05,1.0,.72,.5);dplate(g,1.02,.35,.9,.36,.4);
+  microPlate(g,'PECVD PM'+(i+1),'双片台 · 喷淋头电极',0,.08,1.04,.62,0);
+  pump(ch,p[0]+(p[0]>0?1.25:-1.25),.02,p[1]-1.05,.8);});
+ call(pmSubs[0],'等离子沉积腔 PM1','双片台 · 喷淋头电极',-3.55,3.85,-2.05,
+  '双片台 PECVD 腔：喷淋头上电极把工艺气均匀喷到两片晶圆上方，射频等离子体使前驱气体分解，在加热基座上的晶圆表面沉积氧化硅/氮化硅薄膜。');
+ call(pmSubs[3],'等离子沉积腔 PM4','加热基座约 400℃',3.7,3.85,.55,
+  '加热基座把晶圆升到约 400℃ 促进表面反应；腔体节流阀调节压力，干泵经前级管线抽走反应副产物。');
+ /* ---- RF power rack (rear-left) ---- */
+ const rf=sub([-1,.7,-.6],1.25);
+ box(rf,1.15,2.3,.8,M.shellD,-4.85,1.47,-3.0);
+ for(let i=0;i<4;i++){const y=.75+i*.52;
+  dbox(rf,.95,.4,.04,M.dark,-4.85,y,-2.58);
+  dslats(rf,-5.05,y+.08,-2.55,.45,3,.07);ledRow(rf,-4.62,y-.08,-2.55,4,.09,0);
+  dcyl(rf,.035,.035,.06,M.copper,-4.45,y+.08,-2.56,Math.PI/2,0,0,10);}
+ microPlate(rf,'RF 电源柜','四腔独立射频源',-4.85,2.82,-2.58,.6,0);
+ cableBundle(rf,[[-4.5,2.5,-3.1],[-4.1,3.1,-2.7],[-3.7,3.2,-2.2]],4,.045);
+ call(rf,'射频发生器柜','13.56 MHz · 腔顶匹配器',-4.85,3.35,-3.0,
+  '射频发生器经腔顶匹配器把功率耦合到喷淋头电极，维持等离子体；匹配器自动调谐使反射功率最小。');
+ /* ---- remote plasma clean source (NF3) over rear pair ---- */
+ const rps=sub([0,1,-.7],1.25);
+ [-3.55,3.55].forEach((x,i)=>{
+  const g=new THREE.Group();g.position.set(x+(x>0?.95:-.95),2.95,-2.95);rps.add(g);
+  cyl(g,.3,.36,1.05,M.teal,0,0,0,26);
+  cyl(g,.2,.26,.3,M.frame,0,.66,0,20);
+  for(let k=0;k<5;k++)dtor(g,.33,.03,M.copper,0,-.35+k*.18,0,Math.PI/2,0,0);
+  finStack(g,0,.95,0,.44,.3,9,0);
+  dgauge(g,0,.25,.37,0);dvalve(g,.3,-.45,.2,.8,M.red);
+  ledRow(g,-.16,-.62,.3,4,.1,0);
+  microPlate(g,'RPS 远程等离子源','NF₃ 解离清洗',0,-.15,.39,.54,0);
+  dpipe(rps,[[x+(x>0?.95:-.95),2.45,-2.9],[x+.45,2.75,-2.45],[x+.2,2.95,-2.05]],.06,M.steel);
+  dpipe(rps,[[x+(x>0?.95:-.95),3.6,-3.1],[x*.55,3.85,-3.35],[x*.3,3.1,-3.3]],.04,M.copper);});
+ call(rps,'远程等离子源','NF₃ 解离 · 腔体自清洗',4.5,4.15,-2.95,
+  '远程等离子源把 NF₃ 在腔外解离成氟自由基，送入腔体刻蚀腔壁沉积物做自清洗，避免开腔维护与颗粒污染。');
+ /* ---- special-gas cabinet rear centre ---- */
+ const gas=sub([0,.7,-1],1.4);
+ gasBox(gas,-1.55,.32,-3.3,2.3);gasBox(gas,1.55,.32,-3.3,2.3);
+ [-1.55,1.55].forEach((x,gi)=>{
+  microPlate(gas,gi?'特气柜 B':'特气柜 A',gi?'NH₃ / N₂O / NF₃':'SiH₄ / TEOS / Ar',x,2.32,-2.98,.72,0);
+  for(let k=0;k<5;k++){const gx=x-.82+k*.41;
+   dgauge(gas,gx,1.72,-2.97,0);dvalve(gas,gx,1.18,-2.95,.8,k%2?M.red:M.teal);
+   ledRow(gas,gx-.08,.72,-2.97,2,.09,0);}
+  dslats(gas,x,.48,-2.97,1.7,3,.08);});
+ pipe(gas,[[-1.55,2.25,-3.25],[-2.9,3.0,-2.8],[-3.55,2.95,-2.2]],.05,M.copper);
+ pipe(gas,[[1.55,2.25,-3.25],[2.9,3.0,-2.8],[3.55,2.95,-2.2]],.05,M.copper);
+ pipe(gas,[[-1.2,2.25,-3.2],[-2.6,2.9,-.6],[-3.7,2.9,.4]],.045,M.steel);
+ pipe(gas,[[1.2,2.25,-3.2],[2.6,2.9,-.6],[3.7,2.9,.4]],.045,M.steel);
+ call(gas,'特气柜','SiH₄/NH₃/N₂O · 质量流量计',0,2.95,-3.3,
+  '特气柜内质量流量计精确控制 SiH₄、NH₃、N₂O 等前驱气体流量，经加热管线送入各腔喷淋头；硅烷自燃，气柜带泄漏侦测与紧急切断。');
+ /* ---- exhaust: scrubber + foreline manifold rear-right ---- */
+ const exh=sub([1,.4,-1],1.2);
+ box(exh,1.05,1.95,.85,M.shellD,4.85,1.3,-3.05);
+ cyl(exh,.3,.36,.75,M.steel,4.85,2.65,-3.05,24);
+ dtor(exh,.32,.035,M.teal,4.85,2.35,-3.05,Math.PI/2,0,0);
+ dslats(exh,4.85,1.85,-2.61,.7,6,.09);dplate(exh,4.85,.85,-2.61,.42,0);
+ ledRow(exh,4.62,2.15,-2.61,5,.1,0);
+ microPlate(exh,'尾气处理','燃烧/水洗 Scrubber',4.85,1.32,-2.6,.62,0);
+ dpipe(exh,[[4.85,3.05,-3.05],[4.6,3.6,-3.4],[3.9,3.8,-3.55]],.08,M.steelD);
+ dpipe(exh,[[4.4,.55,-3.2],[3.4,.45,-3.35],[2.4,.5,-3.3]],.07,M.steelD);
+ pump(exh,3.55,.02,-3.15,.9);
+ call(exh,'干泵 + 尾气处理','未反应硅烷燃烧处理',4.85,3.6,-3.05,
+  '干式真空泵抽走腔体尾气，燃烧/水洗式尾气处理装置分解未反应的硅烷与氨气后才排入厂务排气系统。');
+ /* process path: wafer FOUP -> loadlock -> transfer -> PM3;
+    gas path: gas cabinet -> PM1 showerhead -> wafer */
+ beam(CTX.root,[[0,1.6,2.6],[1.35,1.7,1.25],[0,2.05,-.35],[-2.5,1.95,.15],[-3.7,1.72,.55]],.042);
+ beam(CTX.root,[[-1.55,2.35,-3.2],[-3.2,3.15,-2.5],[-3.55,2.15,-2.05],[-3.55,1.68,-2.05]],.05);
+ glassBox(CTX.root,9.9,3.9,5.0,0,2.35,-1.0);
+ shellBox(CTX.root,10.6,4.7,6.2,0,2.6,-.35);
+ return{target:[0,1.9,-.3],dist:15.5};}
+
+/* ===== 06 PVD Endura (magnetron sputter cluster) =====
+   EFEM -> twin loadlocks -> octagonal transfer chamber -> 2 sputter
+   chambers (target lid + rotating magnetron on top, pedestal below),
+   preclean (Ar sputter etch) and degas/anneal chambers. Cryopumps for
+   UHV base pressure, DC/RF power rack + Ar gas/cooling-water manifold
+   at the rear. */
+function buildPVD(){
+ baseFrame(CTX.root,10.8,6.6,0,-.35,.3);
+ box(CTX.root,10.6,.3,6.4,M.dark,0,.15,-.35);
+ [[10.6,.05,0,.32,2.83],[10.6,.05,0,.32,-3.53]].forEach(c=>{
+  const s=box(CTX.root,c[0],.035,c[1],M.tealL,c[2],c[3],c[4],false);s.castShadow=false;});
+ /* ---- EFEM ---- */
  const efem=sub([0,0,1],1.6);
- box(efem,3.4,.16,1.4,M.frame,-3.1,1.0,2.55);
- loadPorts(efem,3,-4.15,1.08,2.55,1.08);
- lightTower(efem,-5.0,1.15,2.25);
- call(efem,'前端模块 + 晶圆盒','3 个装载口',-3.6,2.55,2.6);
- const tanks=[];
- const chemCols=[M.teal,M.amber,M.red,M.steelD];
- ['SC1 清洗槽','HF 蚀刻槽','SPM 剥离槽','QDR 快排冲洗'].forEach((nm,i)=>{
-  const tk=sub([(i-1.5)*.45,.8,-.6],1.6);
-  const g=new THREE.Group();g.position.set(-2.85+i*1.95,.75,-.75);tk.add(g);
-  box(g,1.7,1.15,1.55,M.shellD,0,.58,0);
-  box(g,1.5,.16,1.35,M.glass,0,1.2,0,false);
-  box(g,1.44,.5,1.29,new THREE.MeshStandardMaterial({color:[0x2dd4bf,0xf59e0b,0xef4444,0x38bdf8][i],
-   roughness:.15,metalness:.1,transparent:true,opacity:.55}),0,.92,0,false);
-  const cassette=new THREE.Group();cassette.position.set(0,1.05,0);g.add(cassette);
-  box(cassette,.95,.08,1.05,M.frame,0,-.35,0);
-  for(let k=0;k<7;k++){const w=box(cassette,.03,.78,.88,M.wafer,-.4+k*.135,0,0,false);}
-  box(cassette,1.0,.07,.12,M.teal,0,.45,0);
-  for(let k=0;k<5;k++)cyl(g,.025,.025,.34,M.steel,-.6+k*.3,1.32,.62,8);
-  pipe(g,[[.7,.3,-.6],[.95,.1,-1.0]],.07,M.steelD);
-  tanks.push(tk);
-  call(tk,nm,['NH₄OH/H₂O₂ 去颗粒','稀 HF 去氧化层','H₂SO₄/H₂O₂ 去光阻','去离子水快速排放冲洗'][i],
-   -2.85+i*1.95,2.85,-.75);});
- const gantry=sub([0,1,.4],1.4);
- box(gantry,8.4,.18,.34,M.frame,0,3.15,.15);
- box(gantry,8.4,.07,.12,M.teal,0,3.28,.15,false);
- [[-4.1],[4.1]].forEach(c=>box(gantry,.22,2.5,.22,M.frame,c[0],1.9,.15));
- const lifter=new THREE.Group();lifter.position.set(-.9,3.05,.15);gantry.add(lifter);
- box(lifter,.8,.55,.7,M.steelD,0,0,0);
- box(lifter,.07,1.15,.07,M.steel,-.3,-.85,-.2);box(lifter,.07,1.15,.07,M.steel,.3,-.85,-.2);
- box(lifter,.95,.09,1.0,M.frame,0,-1.45,0);
- call(gantry,'龙门搬运','花篮整批浸没/提升',-.9,3.85,.15);
- const dryer=sub([1.2,.6,.6],1.4);
- const dg=new THREE.Group();dg.position.set(4.15,.75,.95);dryer.add(dg);
- cyl(dg,.72,.8,1.25,M.steel,0,.63,0,40);
- cyl(dg,.6,.6,.14,M.steelD,0,1.32,0,40);
- cyl(dg,.42,.42,.3,M.dark,0,1.52,0,28);
- for(let k=0;k<9;k++)waferDisc(dg,.42,0,.45+k*.09,0);
- pipe(dg,[[.5,1.5,0],[1.0,1.9,-.4]],.05,M.copper);
- call(dryer,'异丙醇干燥槽','马兰戈尼干燥',4.15,2.9,.95);
- const chem=sub([0,.4,-1],1.4);
+ box(efem,5.2,.16,1.6,M.frame,0,1.02,2.55);
+ box(efem,5.2,2.45,.12,M.shellD,0,2.25,1.82);
+ box(efem,.12,2.45,1.6,M.shellD,-2.6,2.25,2.55);
+ box(efem,.12,2.45,1.6,M.shellD,2.6,2.25,2.55);
+ box(efem,5.2,.16,1.6,M.shellD,0,3.52,2.55);
+ for(let i=0;i<10;i++)dbox(efem,.38,.05,1.35,M.dark,-2.35+i*.52,3.42,2.55);
+ for(let i=0;i<4;i++){const x=-1.95+i*1.3;
+  dtor(efem,.26,.025,M.steelD,x,3.62,2.55,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.38,.018,.06,M.alu,x,3.63,2.55,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.06,M.frame,x,3.64,2.55,0,0,0,16);}
+ const eglass=box(efem,5.0,1.05,.04,M.glass,0,2.92,3.32,false);eglass.castShadow=false;
+ box(efem,5.2,.55,1.5,M.frame,0,.58,2.55);
+ dslats(efem,-1.5,.72,3.32,1.6,4,.09);dplate(efem,1.5,.62,3.32,.44,0);
+ ledRow(efem,-.35,.38,3.32,6,.11,0);screwCorners(efem,0,.58,3.32,4.9,.42,0);
+ loadPorts(efem,4,-1.68,1.1,2.6,1.12);
+ for(let i=0;i<4;i++){const x=-1.68+i*1.12;
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.42,3.06,.42,0);
+  ledRow(efem,x-.16,1.28,3.14,4,.1,0);
+  dbox(efem,.07,.5,.035,M.steelD,x-.36,1.85,3.05);dbox(efem,.07,.5,.035,M.steelD,x+.36,1.85,3.05);
+  dbox(efem,.34,.06,.04,M.dark,x,2.12,3.06);dbox(efem,.22,.04,.05,M.teal,x,1.6,3.06);
+  screwCorners(efem,x,1.85,3.07,.78,.78,0);}
+ dbox(efem,.52,.52,.52,M.frame,2.18,1.36,2.2);
+ dcyl(efem,.31,.35,.12,M.steelD,2.18,1.68,2.2,0,0,0,28);
+ waferDisc(efem,.28,2.18,1.76,2.2);
+ dbox(efem,.07,.36,.07,M.frame,2.48,1.82,1.95);dbox(efem,.32,.05,.09,M.teal,2.34,2.0,2.02,0,.5,0);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 4 装载口',-1.55,3.18,3.36,.82,0);
+ finStack(efem,-2.68,2.25,2.55,.8,1.3,10,Math.PI/2);
+ cableBundle(efem,[[-2.45,3.3,1.95],[-2.55,2.2,1.92],[-2.4,1.2,2.0]],5,.04);
+ lightTower(efem,-2.85,3.55,3.0);
+ call(efem,'前端模块 EFEM','4 个晶圆盒装载口 · 预对准',-1.9,3.95,2.9,
+  '晶圆盒对接在前端模块正面的装载口上，开门取片；预对准台校正中心与缺口，大气机器人把晶圆送入真空进出腔。');
+ /* ---- twin loadlocks (degas-capable) + atmospheric robot ---- */
+ const ll=sub([0,.5,1],1.15);
+ robot(ll,0,.35,2.05,.95,.15);
+ [[-1.35],[1.35]].forEach((c,li)=>{
+  const x=c[0];
+  dbox(ll,1.3,.95,1.15,M.alu,x,1.58,1.22);
+  dbox(ll,.92,.68,.06,M.steelD,x,1.58,1.82);
+  dbolts(ll,x,1.58,1.86,.4,12,'z',.026);
+  dbox(ll,.62,.09,.05,M.dark,x,1.42,1.86);
+  dcyl(ll,.44,.44,.1,M.steelD,x,2.12,1.22,0,0,0,32);
+  dbolts(ll,x,2.18,1.22,.38,12,'y',.024);
+  for(let k=0;k<3;k++)dtor(ll,.3,.02,M.amber,x,1.32+k*.24,1.22,Math.PI/2,0,0);
+  dcyl(ll,.16,.2,.34,M.steelD,x,1.0,1.22,0,0,0,18);
+  dgauge(ll,x+.42,1.86,1.86,0);dvalve(ll,x-.45,1.9,1.8,.85,li?M.teal:M.red);
+  dhinge(ll,x-.5,1.85,1.84);dhinge(ll,x-.5,1.32,1.84);
+  dbox(ll,.05,.32,.05,M.dark,x+.48,1.58,1.86);
+  microPlate(ll,'LOADLOCK '+(li+1),'抽气 / 加热除气',x,2.02,1.87,.5,0);
+  ledRow(ll,x-.2,1.2,1.87,5,.1,0);
+  dpipe(ll,[[x,.86,1.22],[x+.3,.55,.85],[x+.3,.38,.3]],.055,M.steelD);
+  cableBundle(ll,[[x+.6,1.95,.9],[x+.72,1.3,.8],[x+.6,.7,.95]],4,.04);});
+ box(ll,3.9,.6,1.5,M.frame,0,.62,1.22);
+ dslats(ll,-1.1,.78,1.99,1.3,4,.09);dplate(ll,1.1,.58,1.99,.4,0);
+ call(ll,'真空进出腔','双腔抽气/充气 · 可加热除气',1.35,2.62,1.35,
+  '双真空进出腔隔离大气与超高真空传送区，内含加热环可预除气，减少晶圆带入的水汽污染金属膜。');
+ /* ---- transfer chamber + frog-leg robot ---- */
+ const tm=sub([0,1,0],1.3);
+ cyl(tm,1.58,1.68,.95,M.steel,0,1.78,-.35,8);
+ cyl(tm,1.38,1.48,.18,M.steelD,0,2.34,-.35,8);
+ dbolts(tm,0,2.46,-.35,1.36,20,'y',.032);
+ dtor(tm,1.6,.035,M.teal,0,1.42,-.35,Math.PI/2,0,0);
+ cyl(tm,.5,.62,.5,M.frame,0,1.05,-.35,24);
+ box(tm,2.2,.5,2.2,M.frame,0,.58,-.35);
+ dslats(tm,-.6,.72,.77,.9,4,.09);dplate(tm,.6,.55,.77,.38,0);
+ [[-1.35,1.05],[1.35,1.05],[-3.55,-2.05],[3.55,-2.05],[-3.7,.55],[3.7,.55]].forEach(p=>{
+  const a=Math.atan2(p[0]-0,p[1]+.35),dx=Math.sin(a)*1.52,dz=-.35+Math.cos(a)*1.52;
+  dbox(tm,.78,.42,.09,M.steelD,dx,1.82,dz,0,a,0);
+  dbox(tm,.6,.1,.05,M.dark,dx+Math.sin(a)*.05,1.82,dz+Math.cos(a)*.05,0,a,0);
+  dcyl(tm,.09,.11,.3,M.frame,dx+Math.sin(a)*.1,2.18,dz+Math.cos(a)*.1,0,0,0,14);});
+ const frog=new THREE.Group();frog.position.set(0,1.92,-.35);tm.add(frog);
+ cyl(frog,.34,.42,.42,M.frame,0,0,0,24);
+ dtor(frog,.3,.03,M.copper,0,.24,0,Math.PI/2,0,0);
+ dbolts(frog,0,.26,0,.27,10,'y',.022);
+ [.5,2.6,4.7].forEach(a=>{
+  const arm=box(frog,1.2,.07,.26,M.alu,Math.cos(a)*.64,.14,Math.sin(a)*.64);arm.rotation.y=-a;
+  const arm2=box(frog,.95,.055,.2,M.steel,Math.cos(a)*1.05,.24,Math.sin(a)*1.05);arm2.rotation.y=-a+.5;
+  dcyl(frog,.13,.13,.16,M.frame,Math.cos(a)*.95,.18,Math.sin(a)*.95,0,0,0,18);});
+ waferDisc(frog,.4,1.08,.3,.55);
+ microPlate(tm,'TRANSFER 传送腔','蛙腿机器人 · UHV',0,2.62,.95,.72,0);
+ ledRow(tm,-.3,1.28,1.18,6,.11,0);
+ dgauge(tm,.95,2.1,.72,.6);dvalve(tm,-.95,2.05,.72,.9,M.teal);
+ cableBundle(tm,[[1.2,2.3,-1.2],[1.55,1.6,-1.45],[1.3,.8,-1.3]],4,.04);
+ call(tm,'真空传送腔','蛙腿机器人 · 超高真空',0,3.1,-.35,
+  '传送腔维持超高真空，蛙腿机器人在真空下把晶圆送往预清洗、除气与各溅射腔，全程不暴露大气，避免金属界面氧化。');
+ /* ---- chambers: 2 sputter (rear) + preclean + degas (front) ---- */
+ const kinds=[
+  {p:[-3.55,-2.05],t:'sputter',target:M.copper,label:'PVD PM1 · Cu 靶'},
+  {p:[3.55,-2.05],t:'sputter',target:M.steelD,label:'PVD PM2 · Ti/TaN 靶'},
+  {p:[-3.7,.55],t:'preclean',target:M.alu,label:'PRECLEAN 预清洗'},
+  {p:[3.7,.55],t:'degas',target:M.gold,label:'DEGAS 除气退火'}];
+ const chSubs=[];
+ kinds.forEach((kd,i)=>{
+  const p=kd.p,ch=sub([p[0]>0?1:-1,.55,p[1]>0?.35:-.5],1.6);chSubs.push(ch);
+  const g=new THREE.Group();g.position.set(p[0],.95,p[1]);
+  g.rotation.y=Math.atan2(-p[0],-.35-p[1]);ch.add(g);
+  box(g,2.2,.62,2.0,M.frame,0,-.34,0);
+  dslats(g,-.6,-.22,1.02,.9,4,.09);dplate(g,.62,-.4,1.02,.4,0);
+  ledRow(g,-.28,-.58,1.02,6,.11,0);
+  cyl(g,1.0,1.07,1.35,M.steel,0,.68,0,44);
+  cyl(g,1.09,1.09,.16,M.steelD,0,1.42,0,44);
+  dbolts(g,0,1.53,0,1.0,18,'y',.03);
+  dtor(g,1.02,.028,M.teal,0,1.05,0,Math.PI/2,0,0);
+  dbox(g,.85,.45,.1,M.steelD,0,.72,1.03);
+  dbox(g,.64,.1,.05,M.dark,0,.72,1.09);
+  dcyl(g,.1,.12,.34,M.frame,.55,1.05,1.02,0,0,0,14);
+  dtor(g,.14,.028,M.steelD,-.74,.88,.95,0,0,0);
+  dcyl(g,.115,.115,.03,M.glass,-.74,.88,.96,Math.PI/2,0,0,24);
+  /* pedestal: ESC chuck, clamp ring, lift pins, bias feed */
+  dcyl(g,.2,.27,.55,M.steelD,0,.3,0,0,0,0,22);
+  for(let k=0;k<3;k++)dtor(g,.24,.018,M.copper,0,.18+k*.15,0,Math.PI/2,0,0);
+  dcyl(g,.56,.62,.2,M.dark,0,.66,0,0,0,0,40);
+  dtor(g,.53,.025,M.steelD,0,.77,0,Math.PI/2,0,0);
+  waferDisc(g,.46,0,.79,0);
+  for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.4;
+   dcyl(g,.018,.018,.24,M.steel,Math.cos(a)*.34,.7,Math.sin(a)*.34,0,0,0,8);
+   dbox(g,.16,.05,.1,M.frame,Math.cos(a)*.55,.8,Math.sin(a)*.55,0,-a,0);}
+  dpipe(g,[[.18,.12,.2],[.45,-.25,.6],[.45,-.6,.85]],.032,M.copper);
+  if(kd.t==='sputter'){
+   /* target lid: backing plate + target disc + erosion racetrack */
+   cyl(g,.86,.98,.4,M.alu,0,1.7,0,42);
+   dcyl(g,.68,.68,.09,kd.target,0,1.47,0,0,0,0,42);
+   dtor(g,.44,.035,M.dark,0,1.42,0,Math.PI/2,0,0);
+   dtor(g,.6,.02,M.steelD,0,1.44,0,Math.PI/2,0,0);
+   /* rotating magnetron: magnet array ring + drive motor on lid */
+   for(let k=0;k<14;k++){const a=k/14*Math.PI*2;
+    dbox(g,.16,.12,.1,k%2?M.teal:M.frame,Math.cos(a)*.44,1.98,Math.sin(a)*.44,0,-a,0);}
+   dtor(g,.44,.025,M.copper,0,2.06,0,Math.PI/2,0,0);
+   cyl(g,.2,.24,.42,M.frame,0,2.12,0,22);
+   finStack(g,0,2.38,0,.5,.14,9,0);
+   dcyl(g,.07,.07,.2,M.copper,.3,2.2,0,0,0,.5,12);
+   /* shutter + collimator hint + plasma glow above wafer */
+   dbox(g,1.15,.04,.8,M.steelD,.0,1.18,-.55,0,.25,0);
+   const glow=dcyl(g,.52,.58,.05,M.magenta,0,1.05,0,0,0,0,36);glow.castShadow=false;
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+    dcyl(g,.022,.022,.3,M.steel,Math.cos(a)*.72,1.28,Math.sin(a)*.72,0,0,0,8);}
+   /* cooling-water + Ar feed on lid */
+   dpipe(g,[[.55,1.95,-.4],[.95,2.15,-.8],[1.2,1.8,-1.05]],.045,M.teal);
+   dpipe(g,[[.4,1.95,-.55],[.8,2.05,-.95],[1.05,1.7,-1.1]],.045,M.red);
+   dvalve(g,.95,2.18,-.8,.8,M.teal);dgauge(g,.7,2.1,-.62,.4);
+  }else if(kd.t==='preclean'){
+   /* ICP coil dome + Ar inlet: sputter-etch native oxide */
+   cyl(g,.78,.92,.5,M.alu,0,1.75,0,40);
+   for(let k=0;k<4;k++)dtor(g,.62-k*.05,.045,M.copper,0,1.62+k*.17,0,Math.PI/2,0,0);
+   box(g,.8,.42,.7,M.dark,0,2.22,0);
+   finStack(g,0,2.48,0,.7,.13,11,0);
+   ledRow(g,-.2,2.14,.37,5,.1,0);
+   const glow=dcyl(g,.5,.56,.05,M.cyanGlow,0,1.02,0,0,0,0,36);glow.castShadow=false;
+   dpipe(g,[[.5,2.0,-.45],[.9,2.2,-.85],[1.15,1.8,-1.05]],.045,M.steel);
+   dvalve(g,.9,2.22,-.85,.8,M.teal);dgauge(g,.62,2.12,-.6,.4);
+  }else{
+   /* degas: lamp/heater lid with reflector rings */
+   cyl(g,.84,.96,.44,M.shellD,0,1.72,0,40);
+   for(let k=0;k<3;k++)dtor(g,.58-k*.14,.04,M.amber,0,1.5+k*.02,0,Math.PI/2,0,0);
+   for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
+    dcyl(g,.035,.05,.34,M.amber,Math.cos(a)*.5,1.78,Math.sin(a)*.5,0,0,0,10);}
+   box(g,.85,.4,.72,M.dark,0,2.16,0);
+   dslats(g,-.25,2.26,.38,.5,3,.08);ledRow(g,.12,2.06,.38,4,.1,0);
+   dpipe(g,[[.55,1.95,-.45],[.95,2.1,-.85],[1.15,1.75,-1.05]],.045,M.copper);
+   dvalve(g,.95,2.12,-.85,.8,M.red);dgauge(g,.68,2.02,-.62,.4);}
+  /* cryopump port + gate valve at chamber base rear */
+  dcyl(g,.24,.28,.5,M.steelD,-.8,.05,-.8,0,0,0,22);
+  dbox(g,.4,.24,.36,M.frame,-.8,.38,-.8);
+  dpipe(g,[[-.8,-.2,-.8],[-1.1,-.6,-1.1],[-1.25,-.9,-1.3]],.09,M.steelD);
+  dgauge(g,-1.02,1.15,.68,.55);dplate(g,.95,.3,.92,.36,.45);
+  microPlate(g,kd.label,kd.t==='sputter'?'磁控溅射 · 靶材在上':kd.t==='preclean'?'Ar 溅射去氧化层':'加热除气/退火',0,.02,1.05,.66,0);});
+ call(chSubs[0],'溅射腔 PM1','铜靶 · 磁控管旋转',-3.55,3.95,-2.05,
+  '溅射腔靶材装在腔顶盖上，盖上磁控管旋转磁场把氩等离子体束缚在靶面附近，氩离子轰击靶材，溅出的铜原子向下沉积到基座上的晶圆。');
+ call(chSubs[1],'溅射腔 PM2','钛/氮化钛阻挡层',3.55,3.95,-2.05,
+  '第二座溅射腔沉积钛/氮化钛等阻挡层与粘附层；靶材冷却水带走轰击热量，基座偏压可致密化薄膜。');
+ call(chSubs[2],'预清洗腔','氩气溅射去除氧化层',-3.7,3.95,.55,
+  '预清洗腔用氩离子轻微溅射晶圆表面，去除原生氧化层与污染，保证后续金属膜与硅/下层金属的欧姆接触。');
+ call(chSubs[3],'除气退火腔','加热除气 · 降低水汽',3.7,3.95,.55,
+  '除气腔加热晶圆赶走吸附水汽与气体，避免沉积时放气污染超高真空与金属膜纯度。');
+ /* ---- cryopumps + compressors (UHV) ---- */
+ const cryo=sub([0,.5,-1],1.25);
+ [[-4.75,-2.6],[4.75,-2.6],[-4.85,.1],[4.85,.1]].forEach((p,i)=>{
+  const g=new THREE.Group();g.position.set(p[0],.32,p[1]);cryo.add(g);
+  cyl(g,.36,.42,1.15,M.steelD,0,.58,0,26);
+  cyl(g,.24,.3,.34,M.frame,0,1.32,0,20);
+  for(let k=0;k<4;k++)dtor(g,.38,.025,M.teal,0,.3+k*.26,0,Math.PI/2,0,0);
+  dbox(g,.5,.62,.46,M.dark,p[0]>0?.55:-.55,.34,0);
+  dslats(g,p[0]>0?.55:-.55,.5,.24,.36,4,.08);
+  ledRow(g,(p[0]>0?.42:-.68),.18,.24,3,.1,0);
+  dgauge(g,0,1.05,.4,0);
+  microPlate(g,'CRYO 冷凝泵','10⁻⁸ 托级 UHV',0,.78,.43,.5,0);
+  dpipe(cryo,[[p[0],1.85,p[1]],[p[0]*.86,2.1,p[1]+.35],[p[0]*.78,1.9,p[1]+.6]],.075,M.steel);
+  cableBundle(cryo,[[p[0]+(p[0]>0?.55:-.55),.75,p[1]-.15],[p[0]*.8,1.5,p[1]-.5],[p[0]*.55,2.0,-3.2]],3,.04);});
+ call(cryo,'冷凝泵','高真空 10⁻⁸ 托 · 氦压缩机',4.75,2.6,-2.6,
+  '冷凝泵以约 15K 冷头凝结水汽与气体，为溅射腔提供 10⁻⁸ 托级超高真空本底，保证金属膜纯度；氦压缩机经软管供冷。');
+ /* ---- DC/RF power rack + Ar/N2 gas & cooling manifold rear ---- */
+ const pwr=sub([-1,.7,-.6],1.25);
+ box(pwr,1.2,2.3,.8,M.shellD,-3.4,1.47,-3.25);
+ for(let i=0;i<4;i++){const y=.75+i*.52;
+  dbox(pwr,1.0,.4,.04,M.dark,-3.4,y,-2.83);
+  dslats(pwr,-3.62,y+.08,-2.8,.45,3,.07);ledRow(pwr,-3.16,y-.08,-2.8,4,.09,0);
+  dcyl(pwr,.035,.035,.06,M.copper,-3.02,y+.08,-2.81,Math.PI/2,0,0,10);}
+ microPlate(pwr,'DC/RF 电源柜','靶材偏压电源',-3.4,2.82,-2.83,.62,0);
+ cableBundle(pwr,[[-3.1,2.5,-3.3],[-3.3,3.15,-2.8],[-3.55,3.25,-2.3]],4,.045);
+ cableBundle(pwr,[[-3.7,2.5,-3.35],[-1.5,3.3,-3.45],[2.8,3.2,-2.6]],3,.04);
+ call(pwr,'直流/射频电源柜','靶材阴极供电',-3.4,3.35,-3.25,
+  '直流电源给金属靶材加负偏压吸引氩离子轰击，射频电源用于介质靶或基座偏压；功率决定沉积速率。');
+ const gas=sub([.6,.7,-1],1.35);
+ gasBox(gas,.6,.32,-3.3,2.5);gasBox(gas,3.05,.32,-3.3,1.9);
+ microPlate(gas,'工艺气柜','Ar / N₂ · 质量流量计',.6,2.32,-2.98,.74,0);
+ microPlate(gas,'冷却水歧管','靶材/腔体冷却',3.05,2.32,-2.98,.66,0);
+ for(let k=0;k<5;k++){const gx=-.25+k*.43;
+  dgauge(gas,gx,1.72,-2.97,0);dvalve(gas,gx,1.18,-2.95,.8,k%2?M.teal:M.red);}
+ for(let k=0;k<4;k++){const gx=2.45+k*.4;
+  dgauge(gas,gx,1.72,-2.97,0);dvalve(gas,gx,1.18,-2.95,.8,k%2?M.red:M.teal);
+  dpipe(gas,[[gx,2.1,-3.25],[gx-.6,2.8,-2.9],[2.9,3.0,-2.4]],.035,k%2?M.red:M.teal);}
+ dslats(gas,.6,.48,-2.97,1.9,3,.08);dslats(gas,3.05,.48,-2.97,1.4,3,.08);
+ pipe(gas,[[.2,2.25,-3.25],[-1.8,3.0,-2.9],[-3.3,3.0,-2.3]],.045,M.steel);
+ pipe(gas,[[1.0,2.25,-3.25],[2.6,3.0,-2.8],[3.4,3.0,-2.3]],.045,M.steel);
+ call(gas,'工艺气柜','氩气/氮气 · 靶材冷却水',1.4,2.95,-3.3,
+  '工艺气柜以质量流量计供应氩气（溅射气体）与氮气（反应溅射生成氮化钛），旁侧歧管分配靶材与腔体冷却水。');
+ /* process path: wafer FOUP -> loadlock -> transfer -> preclean;
+    sputter flux: PM1 target -> wafer */
+ beam(CTX.root,[[0,1.6,2.6],[-1.35,1.7,1.25],[0,2.05,-.35],[-2.5,1.95,.1],[-3.7,1.8,.55]],.042);
+ beam(CTX.root,[[-3.55,2.42,-2.05],[-3.55,2.0,-2.05],[-3.55,1.78,-2.05]],.085);
+ glassBox(CTX.root,9.9,3.9,5.0,0,2.35,-1.0);
+ shellBox(CTX.root,10.6,4.7,6.2,0,2.6,-.35);
+ return{target:[0,1.9,-.3],dist:15.5};}
+
+/* ===== 07 ALD Pulsar (thermal / plasma-enhanced ALD) =====
+   EFEM (3 FOUP) -> loadlock -> transfer chamber -> single reaction
+   chamber (showerhead + heated pedestal, pulse-valve manifold and
+   remote RF plasma source on the lid). Precursor ampoules in a heated
+   cabinet at right with heated delivery lines; ozone generator and
+   reactant gas cabinet at rear; dry pump + cold trap/scrubber. */
+function buildALD(){
+ baseFrame(CTX.root,10.2,6.2,0,-.3,.3);
+ box(CTX.root,10.0,.3,6.0,M.dark,0,.15,-.3);
+ [[10.0,.05,0,.32,2.68],[10.0,.05,0,.32,-3.28]].forEach(c=>{
+  const s=box(CTX.root,c[0],.035,c[1],M.tealL,c[2],c[3],c[4],false);s.castShadow=false;});
+ /* ---- EFEM front-left, 3 FOUP ports ---- */
+ const efem=sub([-.4,0,1],1.6);
+ box(efem,3.9,.16,1.6,M.frame,-2.9,1.02,2.4);
+ box(efem,3.9,2.45,.12,M.shellD,-2.9,2.25,1.67);
+ box(efem,.12,2.45,1.6,M.shellD,-4.85,2.25,2.4);
+ box(efem,.12,2.45,1.6,M.shellD,-.95,2.25,2.4);
+ box(efem,3.9,.16,1.6,M.shellD,-2.9,3.52,2.4);
+ for(let i=0;i<8;i++)dbox(efem,.38,.05,1.35,M.dark,-4.55+i*.47,3.42,2.4);
+ for(let i=0;i<3;i++){const x=-4.05+i*1.15;
+  dtor(efem,.26,.025,M.steelD,x,3.62,2.4,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.38,.018,.06,M.alu,x,3.63,2.4,0,k*Math.PI/3,0);
+  dcyl(efem,.07,.07,.06,M.frame,x,3.64,2.4,0,0,0,16);}
+ const eglass=box(efem,3.7,1.05,.04,M.glass,-2.9,2.92,3.17,false);eglass.castShadow=false;
+ box(efem,3.9,.55,1.5,M.frame,-2.9,.58,2.4);
+ dslats(efem,-3.8,.72,3.17,1.3,4,.09);dplate(efem,-1.9,.62,3.17,.44,0);
+ ledRow(efem,-3.15,.38,3.17,6,.11,0);screwCorners(efem,-2.9,.58,3.17,3.6,.42,0);
+ loadPorts(efem,3,-4.02,1.1,2.45,1.12);
+ for(let i=0;i<3;i++){const x=-4.02+i*1.12;
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.42,2.91,.42,0);
+  ledRow(efem,x-.16,1.28,2.99,4,.1,0);
+  dbox(efem,.07,.5,.035,M.steelD,x-.36,1.85,2.9);dbox(efem,.07,.5,.035,M.steelD,x+.36,1.85,2.9);
+  dbox(efem,.34,.06,.04,M.dark,x,2.12,2.91);dbox(efem,.22,.04,.05,M.teal,x,1.6,2.91);
+  screwCorners(efem,x,1.85,2.92,.78,.78,0);}
+ /* pre-aligner + atmospheric robot inside EFEM right end */
+ dbox(efem,.5,.5,.5,M.frame,-1.28,1.34,1.95);
+ dcyl(efem,.3,.34,.12,M.steelD,-1.28,1.65,1.95,0,0,0,28);
+ waferDisc(efem,.27,-1.28,1.73,1.95);
+ dbox(efem,.07,.34,.07,M.frame,-1.0,1.78,1.72);dbox(efem,.3,.05,.09,M.teal,-1.13,1.95,1.8,0,.5,0);
+ robot(efem,-2.55,.35,1.8,.9,.7);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 3 装载口',-3.55,3.18,3.21,.82,0);
+ finStack(efem,-4.93,2.25,2.4,.8,1.3,10,Math.PI/2);
+ cableBundle(efem,[[-4.65,3.3,1.8],[-4.75,2.2,1.77],[-4.6,1.2,1.85]],5,.04);
+ lightTower(efem,-4.95,3.55,2.9);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口 · 预对准',-3.4,3.95,2.7,
+  '晶圆盒对接在前端模块正面的装载口上，开门取片；预对准台校正中心与缺口，大气机器人把晶圆送入真空进出腔。');
+ /* ---- loadlock between EFEM and transfer chamber ---- */
+ const ll=sub([-.3,.5,1],1.15);
+ [[-.55,1.15]].forEach(c=>{
+  const x=c[0],z=c[1];
+  dbox(ll,1.25,.95,1.1,M.alu,x,1.58,z);
+  dbox(ll,.88,.68,.06,M.steelD,x,1.58,z+.57);
+  dbolts(ll,x,1.58,z+.61,.38,12,'z',.026);
+  dbox(ll,.6,.09,.05,M.dark,x,1.42,z+.61);
+  dcyl(ll,.42,.42,.1,M.steelD,x,2.12,z,0,0,0,32);
+  dbolts(ll,x,2.18,z,.36,12,'y',.024);
+  dcyl(ll,.16,.2,.34,M.steelD,x,1.0,z,0,0,0,18);
+  for(let k=0;k<4;k++)dtor(ll,.17,.02,M.steel,x,1.12-k*.08,z,Math.PI/2,0,0);
+  dgauge(ll,x+.4,1.86,z+.61,0);dvalve(ll,x-.43,1.9,z+.55,.85,M.teal);
+  dhinge(ll,x-.48,1.85,z+.59);dhinge(ll,x-.48,1.32,z+.59);
+  microPlate(ll,'LOADLOCK','抽气 / 充气进出',x,2.02,z+.62,.5,0);
+  ledRow(ll,x-.2,1.2,z+.62,5,.1,0);
+  dpipe(ll,[[x,.86,z],[x+.3,.55,z-.35],[x+.3,.38,z-.8]],.055,M.steelD);
+  cableBundle(ll,[[x+.58,1.95,z-.3],[x+.7,1.3,z-.4],[x+.58,.7,z-.25]],4,.04);});
+ box(ll,1.7,.6,1.4,M.frame,-.55,.62,1.15);
+ dslats(ll,-.85,.78,1.87,.7,4,.09);dplate(ll,-.2,.55,1.87,.36,0);
+ call(ll,'真空进出腔','抽气/充气 · 隔离大气',-.55,2.62,1.2,
+  '真空进出腔在前端模块与传送腔之间隔离大气：装片后抽真空、闸阀开启，传送机器人取片；卸片时反向充气。');
+ /* ---- transfer chamber + vacuum robot ---- */
+ const tm=sub([-.5,1,0],1.3);
+ cyl(tm,1.3,1.4,.9,M.steel,-1.05,1.75,-.25,8);
+ cyl(tm,1.12,1.22,.17,M.steelD,-1.05,2.28,-.25,8);
+ dbolts(tm,-1.05,2.4,-.25,1.1,18,'y',.03);
+ dtor(tm,1.32,.032,M.teal,-1.05,1.42,-.25,Math.PI/2,0,0);
+ cyl(tm,.44,.55,.48,M.frame,-1.05,1.04,-.25,24);
+ box(tm,1.9,.5,1.9,M.frame,-1.05,.58,-.25);
+ dslats(tm,-1.5,.72,.72,.75,4,.09);dplate(tm,-.6,.55,.72,.36,0);
+ [[-.55,1.05],[1.75,-.75],[-1.05,-2.2]].forEach(p=>{
+  const a=Math.atan2(p[0]+1.05,p[1]+.25);
+  const dx=-1.05+Math.sin(a)*1.26,dz=-.25+Math.cos(a)*1.26;
+  dbox(tm,.72,.4,.09,M.steelD,dx,1.8,dz,0,a,0);
+  dbox(tm,.55,.1,.05,M.dark,dx+Math.sin(a)*.05,1.8,dz+Math.cos(a)*.05,0,a,0);
+  dcyl(tm,.085,.105,.28,M.frame,dx+Math.sin(a)*.1,2.14,dz+Math.cos(a)*.1,0,0,0,14);});
+ const frog=new THREE.Group();frog.position.set(-1.05,1.9,-.25);tm.add(frog);
+ cyl(frog,.32,.4,.4,M.frame,0,0,0,24);
+ dtor(frog,.28,.028,M.copper,0,.23,0,Math.PI/2,0,0);
+ dbolts(frog,0,.25,0,.25,10,'y',.022);
+ [.9,3.0,5.1].forEach(a=>{
+  const arm=box(frog,1.05,.07,.24,M.alu,Math.cos(a)*.56,.13,Math.sin(a)*.56);arm.rotation.y=-a;
+  const arm2=box(frog,.85,.055,.18,M.steel,Math.cos(a)*.92,.22,Math.sin(a)*.92);arm2.rotation.y=-a+.5;
+  dcyl(frog,.12,.12,.15,M.frame,Math.cos(a)*.84,.17,Math.sin(a)*.84,0,0,0,18);});
+ waferDisc(frog,.38,.95,.28,.35);
+ microPlate(tm,'TRANSFER 传送腔','真空机器人',-1.05,2.58,.72,.68,0);
+ ledRow(tm,-1.32,1.26,.95,6,.11,0);
+ dgauge(tm,-.28,2.05,.45,.6);dvalve(tm,-1.82,2.0,.45,.9,M.teal);
+ cableBundle(tm,[[-.1,2.25,-1.0],[.2,1.55,-1.25],[0,.8,-1.1]],4,.04);
+ call(tm,'真空传送腔','真空机器人 · 闸阀隔离',-1.05,3.05,-.25,
+  '传送腔在真空下把晶圆送入反应腔，闸阀隔离使反应腔的前驱体残气不污染传送区，单片逐片沉积。');
+ /* ---- reaction chamber: showerhead + pedestal + pulse valves ---- */
+ const rx=sub([.7,.8,-.2],1.65);
+ const g=new THREE.Group();g.position.set(1.75,.85,-.75);rx.add(g);
+ box(g,2.5,.6,2.3,M.frame,0,-.3,0);
+ dslats(g,-.75,-.18,1.17,1.05,4,.09);dplate(g,.75,-.36,1.17,.42,0);
+ ledRow(g,-.32,-.52,1.17,6,.11,0);screwCorners(g,0,-.3,1.17,2.3,.42,0);
+ cyl(g,1.22,1.32,1.55,M.steel,0,.78,0,48);
+ cyl(g,1.34,1.34,.19,M.steelD,0,1.64,0,48);
+ dbolts(g,0,1.76,0,1.2,20,'y',.032);
+ cyl(g,.95,1.12,.5,M.alu,0,1.98,0,42);
+ dtor(g,1.24,.032,M.amber,0,1.18,0,Math.PI/2,0,0);
+ /* slit door toward transfer (-x) + viewport + OES port */
+ dbox(g,.1,.48,.9,M.steelD,-1.3,.82,0);
+ dbox(g,.05,.11,.68,M.dark,-1.37,.82,0);
+ dcyl(g,.1,.12,.36,M.frame,-1.28,1.22,.55,0,0,0,14);
+ dtor(g,.15,.03,M.steelD,-.55,1.05,1.18,0,0,0);
+ dcyl(g,.125,.125,.03,M.glass,-.55,1.05,1.19,Math.PI/2,0,0,24);
+ dcyl(g,.07,.09,.3,M.teal,.72,1.32,1.05,Math.PI/2.6,0,0,14);
+ dbox(g,.2,.16,.14,M.dark,.78,1.48,1.18);ledRow(g,.68,1.56,1.26,3,.09,0);
+ /* showerhead plate + hole field + feed rods */
+ dcyl(g,.88,.88,.11,M.ceramic,0,1.42,0,0,0,0,42);
+ dcyl(g,.8,.8,.06,M.steelD,0,1.34,0,0,0,0,42);
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++){
+  const dx=(c-3)*.19,dz=(r-3)*.19;
+  if(dx*dx+dz*dz<.42)dcyl(g,.021,.021,.08,M.dark,dx,1.28,dz,0,0,0,8);}
+ [[-.55,-.35],[.55,-.35],[-.55,.35],[.55,.35],[0,0]].forEach(c=>
+  dcyl(g,.035,.035,.5,M.copper,c[0],1.72,c[1],0,0,0,10));
+ const glow=dcyl(g,.62,.68,.04,M.magenta,0,1.12,0,0,0,0,40);glow.castShadow=false;
+ /* heated pedestal + wafer + lift pins + heater feeds */
+ dcyl(g,.24,.32,.62,M.steelD,0,.34,0,0,0,0,24);
+ for(let k=0;k<4;k++)dtor(g,.28,.02,M.copper,0,.16+k*.15,0,Math.PI/2,0,0);
+ dcyl(g,.64,.7,.2,M.dark,0,.74,0,0,0,0,42);
+ dtor(g,.6,.026,M.amber,0,.85,0,Math.PI/2,0,0);
+ waferDisc(g,.47,0,.87,0);
+ for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.4;
+  dcyl(g,.018,.018,.26,M.steel,Math.cos(a)*.36,.78,Math.sin(a)*.36,0,0,0,8);}
+ dpipe(g,[[.22,.1,.25],[.55,-.3,.7],[.55,-.62,.95]],.034,M.copper);
+ dpipe(g,[[-.22,.1,.25],[-.55,-.3,.7],[-.55,-.62,.95]],.034,M.steel);
+ /* pulse-valve manifold ring on lid: fast ALD dosing valves */
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+  const vx=Math.cos(a)*.82,vz=Math.sin(a)*.82;
+  dbox(g,.17,.22,.17,k%2?M.teal:M.frame,vx,2.32,vz,0,-a,0);
+  dcyl(g,.035,.035,.2,M.brass,vx,2.52,vz,0,0,0,10);
+  dpipe(g,[[vx,2.22,vz],[vx*.6,2.05,vz*.6],[vx*.35,1.95,vz*.35]],.028,M.copper);}
+ dtor(g,.82,.03,M.steel,0,2.56,0,Math.PI/2,0,0);
+ /* remote RF plasma source (PE-ALD) centre lid + match */
+ cyl(g,.34,.42,.85,M.teal,0,2.68,0,28);
+ for(let k=0;k<5;k++)dtor(g,.37,.03,M.copper,0,2.42+k*.15,0,Math.PI/2,0,0);
+ box(g,.95,.44,.8,M.dark,0,3.32,0);
+ finStack(g,0,3.58,0,.85,.13,13,0);
+ dslats(g,-.28,3.4,.42,.45,3,.08);ledRow(g,.18,3.22,.42,4,.1,0);
+ microPlate(g,'RF 等离子源','PE-ALD 远程等离子',0,3.32,.43,.6,0);
+ cableBundle(g,[[.45,3.2,.25],[.85,2.8,.55],[.82,2.4,.4]],3,.035);
+ /* throttle valve + foreline */
+ dcyl(g,.22,.26,.46,M.steelD,.95,.12,-.85,0,0,0,22);
+ dbox(g,.38,.22,.34,M.frame,.95,.46,-.85);ledRow(g,.8,.55,-.67,3,.09,0);
+ dpipe(g,[[.95,-.12,-.85],[1.3,-.5,-1.2],[1.55,-.8,-1.55]],.09,M.steelD);
+ dgauge(g,-1.08,1.45,.72,.5);dplate(g,1.05,.35,1.02,.38,.45);
+ microPlate(g,'ALD 反应腔','喷淋头 · 加热基座 · 脉冲阀',0,.02,1.19,.74,0);
+ call(rx,'原子层沉积反应腔','自限制表面反应 · 逐原子层',1.75,4.95,-.75,
+  '反应腔内前驱体与反应气交替脉冲通入：每种气体只与表面发生自限制反应、吹扫后换下一种气体，一周期长一原子层，保形性极佳，适合高深宽比结构。');
+ call(rx,'脉冲阀歧管 + 等离子源','毫秒级脉冲 · PE-ALD',2.75,3.9,-.2,
+  '腔顶一圈高速脉冲阀以毫秒级时序轮流注入前驱体、反应气与吹扫氮气；远程射频等离子源为等离子增强 ALD 提供活性自由基。');
+ /* ---- precursor ampoule cabinet (heated) right side ---- */
+ const prec=sub([1.2,.4,-.4],1.45);
+ box(prec,1.35,2.5,3.1,M.shellD,4.35,1.57,-.95);
+ box(prec,.06,2.2,2.85,M.glass,3.66,1.65,-.95,false);
+ dslats(prec,4.35,.62,.62,.95,4,.09);dplate(prec,4.35,2.55,.62,.44,0);
+ microPlate(prec,'前驱体源柜','加热源瓶 · 恒温输送',4.35,2.98,-.95,.72,Math.PI/2);
+ const ampMats=[M.gold,M.teal,M.shellD,M.amber];
+ const ampNames=['TMA 三甲基铝','HfCl₄ 源瓶','TiCl₄ 源瓶','TEOS 源瓶'];
  for(let i=0;i<4;i++){
-  const g=new THREE.Group();g.position.set(-3.3+i*1.7,.32,-2.7);chem.add(g);
-  cyl(g,.42,.46,1.2,chemCols[i],0,.6,0,28);
-  cyl(g,.14,.14,.2,M.dark,0,1.3,0,14);
-  box(g,.62,.45,.5,M.frame,.7,.25,0);
-  pipe(g,[[0,1.4,0],[.3,1.8,.5],[.3,1.9,1.3]],.04,M.steel);}
- call(chem,'化学品供应柜','酸/碱/溶剂 · 双层管路',-.75,2.55,-2.7);
- shellBox(CTX.root,10.4,4.1,4.6,0,2.35,-.5);
- return{target:[0,1.8,-.2],dist:15};}
-/* ===== 11 METROLOGY KLA ===== */
-function buildMetrology(){
- baseFrame(CTX.root,7.6,4.4,0,-.2,.3);
+  const z=-2.15+i*.8,ag=new THREE.Group();ag.position.set(4.35,.42,z);prec.add(ag);
+  cyl(ag,.34,.38,1.25,ampMats[i],0,.63,0,28);
+  for(let k=0;k<5;k++)dtor(ag,.37,.022,M.amber,0,.28+k*.24,0,Math.PI/2,0,0);
+  cyl(ag,.14,.17,.26,M.brass,0,1.38,0,16);
+  dvalve(ag,.22,1.52,0,.85,i%2?M.teal:M.red);
+  dgauge(ag,-.3,1.25,.22,-.5);
+  dbox(ag,.56,.42,.5,M.frame,0,.22,.52);
+  ledRow(ag,-.16,.34,.79,4,.1,0);
+  microPlate(ag,ampNames[i],'加热夹套恒温',0,.95,.4,.52,0);
+  /* heated delivery line: pipe + heater bands toward reactor lid */
+  dpipe(prec,[[4.35,1.95,z],[3.7,2.6,z*.7],[2.9,3.25,-.75+(i-1.5)*.28],[2.45,3.35,-.75+(i-1.5)*.3]],.042,M.copper);
+  for(let k=0;k<4;k++){const t=.18+k*.2;
+   dtor(prec,.055,.016,M.amber,4.35-(4.35-2.6)*t,1.95+1.35*t,z+( -.75-z)*t*.85,0,Math.PI/2.4,0);}}
+ cableBundle(prec,[[4.85,2.6,-2.3],[4.95,1.6,-2.45],[4.8,.7,-2.3]],4,.04);
+ call(prec,'前驱体源瓶柜','TMA/HfCl₄ · 加热输送线',4.35,3.55,-.95,
+  '前驱体源瓶装在恒温加热夹套内保持蒸气压稳定，载气把蒸气经加热管线送到腔顶脉冲阀；TMA 自燃、氯化物源水解产盐酸，换瓶是高风险作业。');
+ /* ---- ozone generator rear-centre ---- */
+ const oz=sub([0,.8,-1],1.3);
+ box(oz,1.65,1.9,.9,M.shellD,-.15,1.27,-2.85);
+ cyl(oz,.3,.36,1.15,M.teal,-.15,2.8,-2.85,26);
+ for(let k=0;k<4;k++)dtor(oz,.33,.026,M.copper,-.15,2.45+k*.24,-2.85,Math.PI/2,0,0);
+ finStack(oz,-.15,3.45,-2.85,.5,.22,10,0);
+ dslats(oz,-.15,1.85,-2.38,1.05,6,.09);dplate(oz,-.15,.85,-2.38,.44,0);
+ ledRow(oz,-.42,2.22,-2.38,6,.11,0);
+ dgauge(oz,.35,1.55,-2.38,0);dvalve(oz,-.62,1.5,-2.36,.85,M.red);
+ microPlate(oz,'臭氧发生器','O₃ 氧化剂供应',-.15,1.32,-2.37,.66,0);
+ pipe(oz,[[-.15,3.4,-2.85],[.8,3.75,-2.2],[1.75,3.6,-1.15]],.055,M.steel);
+ dpipe(oz,[[-.6,.55,-3.15],[-1.6,.45,-3.25],[-2.5,.55,-3.1]],.045,M.teal);
+ call(oz,'臭氧发生器','O₃ 强氧化剂 · 现场发生',-.15,4.05,-2.85,
+  '臭氧发生器以高压放电把氧气转成臭氧，作为氧化型 ALD 的反应气现场供应；臭氧强氧化且剧毒，管线与尾气须严密监控。');
+ /* ---- reactant / purge gas cabinet rear-left ---- */
+ const gas=sub([-1,.6,-1],1.3);
+ gasBox(gas,-3.35,.32,-2.95,2.4);
+ microPlate(gas,'反应气柜','NH₃ / O₂ / N₂ 吹扫',-3.35,2.32,-2.63,.74,0);
+ for(let k=0;k<5;k++){const gx=-4.15+k*.4;
+  dgauge(gas,gx,1.72,-2.62,0);dvalve(gas,gx,1.18,-2.6,.8,k%2?M.red:M.teal);
+  ledRow(gas,gx-.08,.72,-2.62,2,.09,0);}
+ dslats(gas,-3.35,.48,-2.62,1.8,3,.08);
+ pipe(gas,[[-3.35,2.25,-2.9],[-1.6,3.1,-2.6],[.6,3.45,-1.6],[1.5,3.4,-1.0]],.048,M.steel);
+ pipe(gas,[[-2.7,2.25,-2.85],[-1.05,2.85,-1.6],[-1.05,2.5,-.6]],.04,M.copper);
+ call(gas,'反应气/吹扫气柜','NH₃/O₂/N₂ · 质量流量计',-3.35,2.95,-2.95,
+  '气柜供应氨气、氧气等反应气与氮气吹扫气，质量流量计与脉冲阀配合完成 ALD 的注气—吹扫时序。');
+ /* ---- dry pump + cold trap / scrubber rear-right ---- */
+ const exh=sub([.8,-.2,-1],1.25);
+ pump(exh,3.35,.02,-2.85,1.05);
+ box(exh,1.05,1.85,.9,M.shellD,2.05,1.25,-2.9);
+ cyl(exh,.32,.38,.8,M.steel,2.05,2.58,-2.9,26);
+ for(let k=0;k<4;k++)dtor(exh,.35,.026,M.teal,2.05,2.3+k*.2,-2.9,Math.PI/2,0,0);
+ dslats(exh,2.05,1.8,-2.43,.7,6,.09);dplate(exh,2.05,.8,-2.43,.42,0);
+ ledRow(exh,1.82,2.12,-2.43,5,.1,0);
+ microPlate(exh,'冷阱 + 尾气处理','捕集未反应前驱体',2.05,1.3,-2.42,.68,0);
+ dpipe(exh,[[2.5,1.1,-2.95],[3.0,1.35,-2.9],[3.35,1.55,-2.85]],.085,M.steelD);
+ dpipe(exh,[[2.05,3.0,-2.9],[2.3,3.55,-3.25],[3.1,3.7,-3.4]],.075,M.steelD);
+ dgauge(exh,2.42,2.2,-2.45,0);dvalve(exh,1.68,2.2,-2.42,.85,M.teal);
+ call(exh,'干泵 + 冷阱/尾气','未反应前驱体捕集处理',2.7,3.55,-2.9,
+  '干式真空泵维持反应腔低压并快速抽走吹扫气，冷阱捕集未反应前驱体与副产物，尾气处理后再排入厂务系统。');
+ /* process path: wafer FOUP -> loadlock -> transfer -> reactor;
+    precursor path: ampoule -> heated line -> pulse valve -> showerhead -> wafer */
+ beam(CTX.root,[[-2.9,1.6,2.45],[-.55,1.7,1.15],[-1.05,2.05,-.25],[.6,1.95,-.6],[1.75,1.78,-.75]],.042);
+ beam(CTX.root,[[4.35,1.95,-1.35],[3.3,3.1,-1.05],[2.35,3.35,-.9],[1.75,2.35,-.75],[1.75,1.78,-.75]],.05);
+ glassBox(CTX.root,7.8,3.9,4.5,.55,2.35,-.9);
+ shellBox(CTX.root,10.0,4.7,5.9,0,2.6,-.3);
+ return{target:[0,1.9,-.3],dist:15};}
+
+/* ===== 08 Implant VIISta (linear ion-beam line, left -> right) =====
+   Gas cabinet + ion source -> extraction electrodes -> sector analyzing
+   magnet (mass selection) -> acceleration column -> quadrupole triplet
+   -> electrostatic scanner -> end station (tilted/rotating platen),
+   EFEM docked at the end station front. Magenta beam() traces the ion
+   path through every stage. HV supply + vacuum pumps along the rear. */
+function buildImplant(){
+ baseFrame(CTX.root,13.2,6.0,0,.25,.3);
+ box(CTX.root,13.0,.3,5.8,M.dark,0,.15,.25);
+ [[13.0,.05,0,.32,3.13],[13.0,.05,0,.32,-2.63]].forEach(c=>{
+  const s=box(CTX.root,c[0],.035,c[1],M.tealL,c[2],c[3],c[4],false);s.castShadow=false;});
+ /* beamline support rail + isolation mounts the full length */
+ box(CTX.root,10.6,.18,1.15,M.frame,-.7,.78,0);
+ for(let i=0;i<12;i++)dbox(CTX.root,.06,.2,1.2,M.steelD,-5.7+i*.92,.8,0);
+ [[-5.4],[-3.35],[-1.35],[.35],[1.95],[3.6]].forEach(c=>{
+  dcyl(CTX.root,.2,.26,.42,M.black,c[0],.48,0,0,0,0,18);
+  dtor(CTX.root,.21,.035,M.steelD,c[0],.62,0,Math.PI/2,0,0);});
+ /* ---- toxic-gas cabinet rear-left (AsH3/PH3/BF3) ---- */
+ const gas=sub([-1,.5,-.7],1.3);
+ box(gas,1.7,2.35,.85,M.shellD,-5.65,1.5,-1.75);
+ box(gas,1.5,1.95,.05,M.glass,-5.65,1.6,-1.3,false);
+ for(let i=0;i<3;i++){const x=-6.15+i*.5;
+  cyl(gas,.17,.19,1.45,[M.teal,M.amber,M.steelD][i],x,1.15,-1.78,20);
+  cyl(gas,.07,.07,.22,M.brass,x,1.98,-1.78,12);
+  dvalve(gas,x+.16,2.05,-1.62,.8,i%2?M.red:M.teal);
+  dgauge(gas,x,1.72,-1.28,0);
+  dpipe(gas,[[x,2.1,-1.78],[x,2.42,-1.6],[-5.3,2.55,-1.2]],.032,M.copper);}
+ dslats(gas,-5.65,.62,-1.3,1.25,4,.09);
+ ledRow(gas,-5.95,2.62,-1.3,6,.11,0);
+ microPlate(gas,'特气气瓶柜','AsH₃ / PH₃ / BF₃',-5.65,2.35,-1.29,.72,0);
+ dpipe(gas,[[-5.3,2.55,-1.2],[-5.15,2.6,-.55],[-5.35,2.45,-.15]],.04,M.copper);
+ /* scrubber column beside gas cabinet */
+ cyl(gas,.3,.36,1.7,M.teal,-4.45,1.17,-1.95,24);
+ for(let k=0;k<4;k++)dtor(gas,.33,.026,M.steelD,-4.45,.7+k*.34,-1.95,Math.PI/2,0,0);
+ dgauge(gas,-4.45,1.75,-1.57,0);dvalve(gas,-4.18,.62,-1.72,.8,M.red);
+ microPlate(gas,'尾气洗涤','毒气 Scrubber',-4.45,1.15,-1.56,.54,0);
+ call(gas,'特气气瓶柜','AsH₃/PH₃/BF₃ · 泄漏侦测',-5.65,3.15,-1.75,
+  '砷烷、磷烷、三氟化硼等掺杂气瓶锁在带排气与泄漏侦测的气瓶柜内，经双套管送入离子源；尾气经洗涤装置处理。');
+ /* ---- ion source + extraction ---- */
+ const src=sub([-1,.6,0],1.6);
+ const sg=new THREE.Group();sg.position.set(-5.35,1.95,0);src.add(sg);
+ box(sg,1.45,1.95,1.7,M.frame,-.25,0,0);
+ dslats(sg,-.55,.55,.87,.75,5,.09);dplate(sg,-.1,-.55,.87,.42,0);
+ ledRow(sg,-.62,-.88,.87,6,.11,0);screwCorners(sg,-.25,0,.87,1.25,1.7,0);
+ finStack(sg,-.98,0,0,.75,1.2,10,Math.PI/2);
+ /* arc chamber (horizontal, axis x) + source magnet poles */
+ const arc=cyl(sg,.42,.48,1.05,M.steel,.45,.28,0,30);arc.rotation.z=Math.PI/2;
+ dtor(sg,.44,.045,M.copper,.05,.28,0,0,Math.PI/2,0);
+ dtor(sg,.4,.04,M.steelD,.82,.28,0,0,Math.PI/2,0);
+ dbox(sg,.7,.24,.5,M.teal,.45,.85,0);dbox(sg,.7,.24,.5,M.teal,.45,-.29,0);
+ for(let k=0;k<5;k++)dcyl(sg,.05,.05,.62,M.copper,.2+k*.13,.85,0,Math.PI/2,0,0,10);
+ dcyl(sg,.09,.12,.4,M.brass,.1,.72,.35,0,0,.6,12);       /* filament feed */
+ dcyl(sg,.07,.07,.34,M.copper,.65,.78,-.3,0,0,-.5,12);   /* gas feed */
+ dpipe(sg,[[0,1.0,.4],[.35,1.25,.15],[.65,.95,-.1]],.035,M.copper);
+ /* extraction electrode stack: 3 aperture plates + insulator rings */
+ [.98,1.14,1.3].forEach((x,i)=>{
+  dcyl(sg,.34-i*.03,.34-i*.03,.06,i%2?M.copper:M.steelD,x,.28,0,0,0,Math.PI/2,30);
+  dcyl(sg,.09,.09,.09,M.dark,x,.28,0,0,0,Math.PI/2,20);
+  dtor(sg,.3-i*.03,.028,M.ceramic,x+.07,.28,0,0,Math.PI/2,0);});
+ dcyl(sg,.2,.26,.55,M.steel,1.62,.28,0,0,0,Math.PI/2,24);
+ dbolts(sg,1.42,.28,0,.27,10,'x',.024);
+ box(sg,1.15,.55,1.25,M.dark,-.2,1.28,0);
+ dslats(sg,-.2,1.42,.64,.8,3,.08);ledRow(sg,-.42,1.14,.64,5,.1,0);
+ microPlate(sg,'离子源','弧光放电 · As/P/B 离子',-.2,.28,.88,.68,0);
+ cableBundle(sg,[[-.85,1.45,-.5],[-.4,1.75,-.85],[.3,1.5,-.8]],4,.04);
+ pump(src,-5.9,.02,1.05,.8);
+ dpipe(src,[[-5.6,1.15,.55],[-5.85,.75,.9],[-5.9,.95,1.05]],.07,M.steelD);
+ call(src,'离子源','弧光放电电离掺杂气体',-5.35,3.75,0,
+  '离子源以弧光放电把砷烷/磷烷/三氟化硼气体电离成掺杂离子，源磁场约束等离子体；引出电极以高压把离子拉出成束。');
+ call(src,'引出电极组','三电极引出 · 束流成形',-4.05,3.15,.4,
+  '三片带孔电极依次加速并聚焦引出离子束，绝缘环隔离数十千伏电位差，决定束流强度与发散角。');
+ /* ---- sector analyzing magnet (mass selection) ---- */
+ const mag=sub([-.45,1,0],1.55);
+ const mg=new THREE.Group();mg.position.set(-3.35,1.95,0);mag.add(mg);
+ /* C-yoke: torus sector + pole pieces above/below beam gap */
+ const yoke=tor(mg,.98,.3,M.teal,0,0,0,Math.PI*1.3);yoke.rotation.z=-.55;
+ const yoke2=tor(mg,.98,.24,M.frame,0,0,-.42,Math.PI*1.3);yoke2.rotation.z=-.55;
+ dbox(mg,1.15,.34,.85,M.steelD,0,.62,0);                 /* upper pole */
+ dbox(mg,1.15,.34,.85,M.steelD,0,-.62,0);                /* lower pole */
+ dbox(mg,.9,.1,.6,M.dark,0,.42,0);dbox(mg,.9,.1,.6,M.dark,0,-.42,0);
+ for(let i=0;i<9;i++){const a=-.55+i*(Math.PI*1.3)/8;
+  const coil=tor(mg,.34,.095,M.copper,Math.cos(a)*.98,Math.sin(a)*.98,0);
+  coil.rotation.y=Math.PI/2;coil.rotation.z=a;}
+ /* vacuum chamber through the magnet gap */
+ const mch=cyl(mg,.3,.3,2.0,M.steel,0,0,0,26);mch.rotation.z=Math.PI/2;
+ dtor(mg,.32,.04,M.steelD,-.95,0,0,0,Math.PI/2,0);
+ dtor(mg,.32,.04,M.steelD,.95,0,0,0,Math.PI/2,0);
+ dbolts(mg,-1.02,0,0,.27,10,'x',.024);dbolts(mg,1.02,0,0,.27,10,'x',.024);
+ /* resolving slit + Faraday cup at magnet exit */
+ dbox(mg,.08,.55,.4,M.frame,1.12,0,0);
+ dbox(mg,.03,.3,.05,M.dark,1.17,0,0);
+ dcyl(mg,.13,.16,.4,M.copper,1.3,-.45,.35,0,0,.7,16);
+ dgauge(mg,.55,.95,.45,.3);dvalve(mg,-.55,-.95,.45,.85,M.teal);
+ box(mg,1.7,.5,1.35,M.frame,0,-1.32,0);
+ dslats(mg,-.45,-1.22,.69,.7,3,.08);dplate(mg,.45,-1.42,.69,.38,0);
+ ledRow(mg,-.3,-1.52,.69,6,.11,0);
+ microPlate(mg,'分析磁铁','扇形磁铁 · 质量选择',0,1.28,.5,.72,0);
+ cableBundle(mg,[[-.8,-1.1,-.55],[-1.15,-.3,-.8],[-.95,.6,-.7]],4,.04);
+ dpipe(mg,[[.7,.85,-.4],[1.05,.4,-.75],[1.0,-.5,-.8]],.04,M.teal);
+ call(mag,'分析磁铁','扇形磁铁 · 质量选择偏转',-3.35,3.95,0,
+  '扇形分析磁铁以磁场按质荷比偏转离子束，只有目标掺杂离子（如 As⁺/P⁺/B⁺）能通过出口狭缝，其余离子打在腔壁上被剔除。');
+ /* ---- acceleration column + quadrupole triplet ---- */
+ const acc=sub([0,1,0],1.45);
+ const ag=new THREE.Group();ag.position.set(-1.35,1.95,0);acc.add(ag);
+ const tube=cyl(ag,.4,.4,2.15,M.steel,0,0,0,30);tube.rotation.z=Math.PI/2;
+ for(let i=0;i<9;i++){const x=-.95+i*.24;
+  dtor(ag,.44,.05,i%2?M.ceramic:M.steelD,x,0,0,0,Math.PI/2,0);}
+ dtor(ag,.46,.06,M.copper,-1.12,0,0,0,Math.PI/2,0);
+ dtor(ag,.46,.06,M.copper,1.12,0,0,0,Math.PI/2,0);
+ sph(ag,.5,M.steelD,-1.35,.15,0);                        /* HV terminal dome */
+ dcyl(ag,.14,.18,.7,M.ceramic,-1.35,.72,0,0,0,0,16);
+ for(let k=0;k<4;k++)dtor(ag,.17,.028,M.steelD,-1.35,.48+k*.17,0,Math.PI/2,0,0);
+ dbox(ag,.5,.34,.4,M.dark,.75,.62,0);dslats(ag,.75,.7,.21,.36,3,.07);
+ ledRow(ag,.6,.5,.21,4,.09,0);
+ microPlate(ag,'加速管','梯度环 · 数十至数百 kV',0,.78,.42,.72,0);
+ box(ag,2.5,.16,1.1,M.frame,0,-1.08,0);
+ [[-1.05],[1.05]].forEach(c=>dbox(ag,.22,.95,.22,M.frame,c[0],-.58,0));
+ dchain(ag,-1.15,-1.22,.62,1.15,-1.22,.62,16);
+ pump(acc,-1.95,.02,.95,.85);pump(acc,-.7,.02,-.95,.8);
+ dpipe(acc,[[-1.8,1.6,.3],[-1.95,1.0,.8],[-1.95,1.45,.95]],.07,M.steelD);
+ dgauge(ag,.95,.45,.42,.3);dvalve(ag,-.95,-.5,.42,.85,M.teal);
+ call(acc,'加速管','高压加速 · 决定注入深度',-1.35,3.55,0,
+  '加速管以数十至数百千伏高压把选出的离子加速到目标能量，梯度环均分电场；离子能量决定掺杂注入深度。');
+ const quad=sub([.25,1,0],1.4);
+ const qg=new THREE.Group();qg.position.set(.35,1.95,0);quad.add(qg);
+ const qtube=cyl(qg,.3,.3,1.9,M.steel,0,0,0,26);qtube.rotation.z=Math.PI/2;
+ [-.62,0,.62].forEach((x,qi)=>{
+  const q=new THREE.Group();q.position.set(x,0,0);qg.add(q);
+  dtor(q,.52,.09,qi%2?M.copper:M.teal,0,0,0,0,Math.PI/2,0);
+  [[0,.52],[0,-.52],[.52,0],[-.52,0]].forEach(c=>{
+   dbox(q,.36,.3,.3,M.frame,0,c[1],c[0]);
+   for(let k=0;k<3;k++)
+    dtor(q,.17,.03,M.copper,(k-1)*.11,c[1]*.82,c[0]*.82,0,Math.PI/2,0);});
+  dbox(q,.44,.16,.44,M.dark,0,.78,0);ledRow(q,-.14,.88,.24,4,.09,0);});
+ box(qg,2.1,.16,1.05,M.frame,0,-1.08,0);
+ [[-.85],[.85]].forEach(c=>dbox(qg,.22,.95,.22,M.frame,c[0],-.58,0));
+ microPlate(qg,'四极透镜组','三联四极 · 束流聚焦',0,.95,.45,.72,0);
+ cableBundle(qg,[[-.8,.75,-.4],[0,.95,-.65],[.8,.75,-.4]],4,.04);
+ pump(quad,.35,.02,.95,.8);
+ dpipe(quad,[[.2,1.62,.3],[.35,1.05,.8],[.35,1.45,.95]],.065,M.steelD);
+ call(quad,'四极透镜组','静电/磁四极聚焦束流',.35,3.55,0,
+  '三联四极透镜交替在水平与垂直方向聚焦离子束，抵消空间电荷发散，把束斑收束到扫描系统入口。');
+ /* ---- electrostatic scanner ---- */
+ const scan=sub([.55,.9,0],1.5);
+ const sc=new THREE.Group();sc.position.set(1.95,1.95,0);scan.add(sc);
+ box(sc,1.15,1.65,1.5,M.alu,0,0,0);
+ for(let i=0;i<7;i++)dbox(sc,.07,1.35,.1,M.copper,-.42+i*.14,0,.78);
+ for(let i=0;i<7;i++)dbox(sc,.07,1.35,.1,M.steelD,-.42+i*.14,0,-.78);
+ dbox(sc,1.2,.12,1.55,M.frame,0,.88,0);dbox(sc,1.2,.12,1.55,M.frame,0,-.88,0);
+ const st1=cyl(sc,.24,.24,.5,M.steel,-.8,0,0,22);st1.rotation.z=Math.PI/2;
+ const st2=cyl(sc,.24,.3,.65,M.steel,.88,0,0,22);st2.rotation.z=Math.PI/2;
+ dtor(sc,.27,.04,M.steelD,-.62,0,0,0,Math.PI/2,0);
+ dtor(sc,.3,.04,M.steelD,.62,0,0,0,Math.PI/2,0);
+ /* scan plates visible at exit + HV feedthroughs */
+ dbox(sc,.05,.85,.34,M.copper,.58,.28,0);dbox(sc,.05,.85,.34,M.copper,.58,-.28,0);
+ [[-.35,.55],[.35,.55],[-.35,-.55],[.35,-.55]].forEach(c=>{
+  dcyl(sc,.07,.09,.34,M.ceramic,c[0],.98,c[1],0,0,0,12);
+  dcyl(sc,.035,.035,.16,M.copper,c[0],1.2,c[1],0,0,0,10);});
+ box(sc,.85,.42,.7,M.dark,0,1.28,0);
+ dslats(sc,-.22,1.36,.37,.42,3,.08);ledRow(sc,.14,1.18,.37,4,.1,0);
+ microPlate(sc,'扫描系统','静电扫描 · 束流均匀化',0,.45,.84,.72,0);
+ box(sc,1.3,.16,1.15,M.frame,0,-1.08,0);
+ [[-.5],[.5]].forEach(c=>dbox(sc,.22,.4,.22,M.frame,c[0],-.85,0));
+ cableBundle(sc,[[-.4,1.45,-.4],[0,1.7,-.8],[.5,1.45,-.55]],4,.04);
+ dgauge(sc,.45,-.6,.8,.2);dvalve(sc,-.45,-.62,.78,.8,M.teal);
+ call(scan,'扫描系统','静电偏转扫描 · 剂量均匀',1.95,3.85,0,
+  '扫描系统以高压静电偏转板把离子束在晶圆表面来回扫描，配合晶圆台机械扫描，使注入剂量全片均匀。');
+ /* ---- end station: tilted rotating platen ---- */
+ const end=sub([1,.5,0],1.65);
+ const eg=new THREE.Group();eg.position.set(4.15,1.8,0);end.add(eg);
+ box(eg,2.15,2.35,2.35,M.steel,0,0,0);
+ dbox(eg,2.2,.14,2.4,M.steelD,0,1.22,0);dbox(eg,2.2,.14,2.4,M.frame,0,-1.22,0);
+ const port=cyl(eg,.72,.72,.2,M.steelD,-1.12,.15,0,38);port.rotation.z=Math.PI/2;
+ dtor(eg,.62,.05,M.teal,-1.24,.15,0,0,Math.PI/2,0);
+ dbolts(eg,-1.26,.15,0,.66,14,'x',.028);
+ /* tilted platen + wafer facing the beam, rotation drive behind */
+ const platen=cyl(eg,.64,.7,.2,M.dark,.28,.15,0,40);platen.rotation.z=Math.PI/2-.3;
+ const wf=cyl(eg,.48,.48,.035,M.wafer,.15,.19,0,44);wf.rotation.z=Math.PI/2-.3;
+ dtor(eg,.55,.028,M.steelD,.2,.17,0,0,Math.PI/2-.3,0);
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+  dcyl(eg,.028,.028,.1,M.steel,.32,.15+Math.cos(a)*.58,Math.sin(a)*.58,0,0,Math.PI/2-.3,8);}
+ box(eg,.55,1.5,.55,M.frame,.95,-.15,0);
+ cyl(eg,.3,.36,.75,M.teal,.95,.85,0,24);
+ finStack(eg,.95,1.28,0,.55,.14,9,0);
+ dbox(eg,.6,.4,.5,M.dark,.95,-.95,.55);ledRow(eg,.78,-.85,.82,4,.1,0);
+ /* Faraday cup / dose monitor arm + beam profiler */
+ dbox(eg,.08,.08,1.0,M.alu,-.55,.75,.55,0,.4,0);
+ dcyl(eg,.14,.17,.34,M.copper,-.78,.75,.95,0,0,Math.PI/2,18);
+ dbox(eg,.3,.22,.24,M.frame,-.78,.45,.95);ledRow(eg,-.88,.5,1.09,3,.09,0);
+ /* loadlock door on front face + viewport + gauges */
+ dbox(eg,.95,.95,.09,M.steelD,-.35,-.25,1.2);
+ dbolts(eg,-.35,-.25,1.26,.42,12,'z',.026);
+ dbox(eg,.66,.1,.05,M.dark,-.35,-.42,1.26);
+ dhinge(eg,-.86,.05,1.24);dhinge(eg,-.86,-.55,1.24);
+ dtor(eg,.16,.03,M.steelD,.62,.62,1.19,0,0,0);
+ dcyl(eg,.135,.135,.03,M.glass,.62,.62,1.2,Math.PI/2,0,0,26);
+ dgauge(eg,.62,1.0,1.2,0);dvalve(eg,-.85,.75,1.18,.85,M.teal);
+ microPlate(eg,'终端站','倾斜/旋转晶圆台',0,1.02,1.22,.74,0);
+ ledRow(eg,-.3,-.92,1.2,6,.11,0);dplate(eg,.62,-.55,1.2,.4,0);
+ pump(end,4.9,.02,-1.25,.9);
+ dpipe(end,[[4.6,.75,-.9],[4.85,.95,-1.15],[4.9,1.45,-1.25]],.085,M.steelD);
+ cableBundle(eg,[[.95,1.1,-.5],[1.25,.4,-.9],[1.1,-.6,-.85]],4,.04);
+ call(end,'终端站','晶圆台倾斜/旋转扫描注入',4.15,3.75,0,
+  '终端站内晶圆装在可倾斜、可旋转的台面上，倾角控制沟道效应，机械扫描与束流扫描配合完成全片注入；法拉第杯实时监测剂量。');
+ /* ---- EFEM at end station front ---- */
+ const efem=sub([.7,0,1],1.55);
+ box(efem,2.9,.16,1.5,M.frame,4.15,1.02,2.45);
+ box(efem,2.9,2.2,.12,M.shellD,4.15,2.15,1.78);
+ box(efem,.12,2.2,1.5,M.shellD,2.7,2.15,2.45);
+ box(efem,.12,2.2,1.5,M.shellD,5.6,2.15,2.45);
+ box(efem,2.9,.16,1.5,M.shellD,4.15,3.32,2.45);
+ for(let i=0;i<6;i++)dbox(efem,.38,.05,1.25,M.dark,3.0+i*.46,3.22,2.45);
+ const eglass=box(efem,2.7,.95,.04,M.glass,4.15,2.72,3.17,false);eglass.castShadow=false;
+ box(efem,2.9,.55,1.45,M.frame,4.15,.58,2.45);
+ dslats(efem,3.5,.72,3.19,1.0,4,.09);dplate(efem,4.9,.62,3.19,.42,0);
+ ledRow(efem,3.95,.38,3.19,5,.11,0);
+ loadPorts(efem,2,3.62,1.1,2.5,1.12);
+ for(let i=0;i<2;i++){const x=3.62+i*1.12;
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.3,2.96,.42,0);
+  ledRow(efem,x-.16,1.28,3.04,4,.1,0);
+  dbox(efem,.34,.06,.04,M.dark,x,2.0,2.96);
+  screwCorners(efem,x,1.78,2.97,.78,.72,0);}
+ robot(efem,4.15,.35,1.85,.85,-.6);
+ microPlate(efem,'EFEM 前端模块','终端站上下料',3.35,2.98,3.21,.74,0);
+ lightTower(efem,5.75,3.35,2.95);
+ finStack(efem,5.68,2.15,2.45,.75,1.2,9,Math.PI/2);
+ cableBundle(efem,[[2.85,3.1,1.9],[2.78,2.1,1.86],[2.9,1.2,1.95]],4,.04);
+ call(efem,'前端模块 + 晶圆盒','终端站上下料机器人',4.15,3.85,2.6,
+  '前端模块对接在终端站正面，机器人把晶圆经进出腔送上注入台，注入完成后取回晶圆盒。');
+ /* ---- HV power supply + beamline vacuum rack (rear) ---- */
+ const hv=sub([0,.7,-1],1.3);
+ box(hv,2.6,2.25,.85,M.shellD,-.55,1.45,-1.95);
+ for(let i=0;i<3;i++){const x=-1.35+i*.8;
+  dbox(hv,.66,1.85,.04,M.dark,x,1.45,-1.51);
+  dslats(hv,x,2.05,-1.48,.48,6,.09);
+  ledRow(hv,x-.2,1.25,-1.48,5,.1,0);
+  dcyl(hv,.045,.045,.07,M.copper,x,.72,-1.49,Math.PI/2,0,0,12);
+  microPlate(hv,'HV '+(i+1),'高压电源',x,1.62,-1.48,.46,0);}
+ microPlate(hv,'高压电源柜','加速/引出/扫描供电',-.55,2.78,-1.5,.8,0);
+ cableBundle(hv,[[-1.6,2.55,-1.9],[-2.2,3.0,-1.2],[-2.7,2.9,-.4]],4,.045);
+ cableBundle(hv,[[.3,2.55,-1.9],[1.2,3.1,-1.3],[1.95,3.35,-.5]],4,.045);
+ cableBundle(hv,[[-.6,2.6,-2.0],[-.9,3.2,-1.1],[-1.35,3.15,-.35]],3,.04);
+ /* turbopump stations under beamline rear */
+ [[-3.35,-1.15],[1.95,-1.15]].forEach(p=>{
+  pump(hv,p[0],.02,p[1],.85);
+  dpipe(hv,[[p[0],1.55,p[1]+.55],[p[0],1.1,p[1]+.25],[p[0],1.45,p[1]]],.07,M.steelD);});
+ call(hv,'高压电源柜','数十至数百 kV · 辐射联锁',-.55,3.35,-1.95,
+  '高压电源柜为引出、加速与扫描电极供电，高能机型伴随 X 射线辐射，柜体与腔体带安全联锁，开盖自动断电泄放。');
+ /* ion beam: source -> extraction -> magnet arc -> accel -> quad
+    -> scanner -> tilted wafer in end station */
+ beam(CTX.root,[[-4.9,2.23,0],[-4.05,2.1,0],[-3.75,2.02,0],[-3.35,1.95,0],
+  [-2.75,1.95,0],[-1.35,1.95,0],[.35,1.95,0],[1.95,1.95,0],[3.15,1.95,0],[4.0,1.99,0]],.045);
+ glassBox(CTX.root,11.8,3.8,3.3,-.55,2.3,-.15);
+ shellBox(CTX.root,12.9,4.5,5.4,0,2.55,.1);
+ return{target:[0,1.85,.1],dist:16.5};}
+
+/* ===== 09 CMP AMAT Reflexion (dense) =====
+   EFEM front-left -> transfer robot -> load/unload cups -> 3 platens
+   (Cu / barrier / oxide) each with polishing head on swing arm,
+   diamond conditioner arm, slurry delivery arm; brush-clean + IPA
+   dryer modules front-right; slurry supply / filtration at rear. */
+function buildCMP(){
+ baseFrame(CTX.root,9.8,5.6,0,-.2,.3);
+ box(CTX.root,9.6,.26,5.4,M.dark,0,.14,-.2);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(9.6,.05,0,.29,2.51);strip(.05,5.4,-4.81,.29,-.2);strip(.05,5.4,4.81,.29,-.2);
+ /* drip pan / wet deck under platens, sloped drains to rear */
+ box(CTX.root,7.6,.1,3.1,M.steelD,0,.34,-1.05);
+ for(let i=0;i<5;i++)dbox(CTX.root,7.5,.025,.05,M.frame,0,.4,-2.3+i*.62);
+ for(let i=0;i<4;i++){dcyl(CTX.root,.09,.11,.1,M.dark,-3.3+i*2.2,.4,-2.42,0,0,0,16);
+  dtor(CTX.root,.1,.018,M.teal,-3.3+i*2.2,.46,-2.42,Math.PI/2,0,0);}
+ /* ===== EFEM front-left ===== */
  const efem=sub([0,0,1],1.6);
- box(efem,3.4,.16,1.4,M.frame,-1.7,1.0,2.45);
- loadPorts(efem,3,-2.75,1.08,2.45,1.08);
- lightTower(efem,-3.6,1.15,2.15);
- call(efem,'前端模块 + 晶圆盒','3 个装载口',-2.2,2.55,2.5);
- const stage=sub([-.4,.5,.6],1.3);
- const sg=new THREE.Group();sg.position.set(-.7,.75,.55);stage.add(sg);
- box(sg,2.3,.4,2.0,M.frame,0,.2,0);
- box(sg,1.9,.22,1.7,M.steelD,0,.52,0);
- cyl(sg,.62,.68,.24,M.dark,0,.75,0,40);
- waferDisc(sg,.5,0,.9,0);
- box(sg,2.5,.12,.3,M.teal,0,.42,1.05,false);
- for(let k=0;k<5;k++)cyl(sg,.05,.05,.34,M.steel,-.9+k*.45,.62,-.85,10);
- call(stage,'精密载台','XY 扫描 · 亚微米定位',-.7,2.15,.7);
- const column=sub([0,1,-.3],1.8);
- const cg=new THREE.Group();cg.position.set(-.7,1.55,-.55);column.add(cg);
- cyl(cg,.55,.72,.7,M.frame,0,.35,0,36);
- cyl(cg,.42,.5,1.9,M.steel,0,1.6,0,36);
- tor(cg,.47,.05,M.teal,0,1.05,0).rotation.x=Math.PI/2;
- tor(cg,.44,.05,M.copper,0,1.75,0).rotation.x=Math.PI/2;
- tor(cg,.42,.05,M.teal,0,2.35,0).rotation.x=Math.PI/2;
- cyl(cg,.3,.42,.55,M.alu,0,2.8,0,28);
- sph(cg,.3,M.steelD,0,3.25,0);
- box(cg,.75,.9,.75,M.dark,.85,2.2,0);vents(cg,.5,.85,2.5,.39,4);
- pipe(cg,[[.85,1.8,.3],[.6,1.0,.7],[.3,.3,.9]],.045,M.black);
- const obj=cyl(cg,.16,.26,.6,M.dark,0,-.05,.55,24);obj.rotation.x=.5;
- call(column,'电子光学柱','电子枪 · 电磁透镜组',-.7,5.35,-.55);
- const det=sub([1,.8,0],1.3);
- box(det,1.15,1.5,1.15,M.shellD,1.55,2.1,-.55);
- cyl(det,.3,.36,.7,M.steel,1.55,3.2,-.55,24);
- box(det,.7,.5,.05,M.dark,1.55,2.45,.05,false);
- box(det,.6,.4,.02,M.cyanGlow,1.55,2.45,.09,false).castShadow=false;
- call(det,'探测器/成像','二次电子 · 缺陷成像',1.55,3.95,-.55);
- const vac=sub([.8,.3,-1],1.3);
- pump(vac,2.7,.05,-1.9,1.0);
- cyl(vac,.3,.36,1.3,M.steelD,1.6,1.0,-2.0,24);
- pipe(vac,[[1.6,1.7,-2.0],[.6,2.0,-1.6],[-.2,1.9,-1.0]],.08,M.steel);
- box(vac,1.3,1.7,.8,M.shellD,3.6,1.17,-1.9);vents(vac,.8,3.6,1.7,-1.49,5);
- call(vac,'真空系统','离子泵 + 干泵',2.6,2.55,-1.95);
- const robotG=sub([.7,.3,1],1.2);
- robot(robotG,1.7,.35,1.15,.95,-.7);
- box(robotG,1.5,1.9,1.3,M.shellD,3.15,1.27,.9);
- box(robotG,.8,.6,.05,M.dark,3.15,1.9,1.58,false);
- box(robotG,.7,.5,.02,M.cyanGlow,3.15,1.9,1.62,false).castShadow=false;
- call(robotG,'搬运 + 控制台','缺陷图复检',2.6,2.85,1.1);
- beam(CTX.root,[[-.7,4.55,-.55],[-.7,2.6,-.2],[-.7,1.68,.55]],.03);
- shellBox(CTX.root,7.8,5.4,4.2,0,3.0,-.4);
- return{target:[0,2.2,-.1],dist:14};}
-/* ===== 12 FACILITY SUBFAB ===== */
+ const ex=-2.95;
+ box(efem,3.5,.16,1.45,M.frame,ex,.98,2.2);
+ box(efem,3.5,2.35,.12,M.shellD,ex,2.15,1.52);
+ box(efem,.12,2.35,1.45,M.shellD,ex-1.75,2.15,2.2);
+ box(efem,.12,2.35,1.45,M.shellD,ex+1.75,2.15,2.2);
+ box(efem,3.5,.16,1.45,M.shellD,ex,3.38,2.2);            /* FFU top */
+ for(let i=0;i<8;i++)dbox(efem,.32,.05,1.2,M.dark,ex-1.5+i*.43,3.28,2.2);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  dtor(efem,.22,.022,M.steelD,x,3.48,2.2,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.32,.016,.05,M.alu,x,3.49,2.2,0,k*Math.PI/3,0);
+  dcyl(efem,.06,.06,.05,M.frame,x,3.5,2.2,0,0,0,16);}
+ const eglass=box(efem,3.3,1.0,.04,M.glass,ex,2.78,2.9,false);eglass.castShadow=false;
+ box(efem,3.5,.62,1.4,M.frame,ex,.58,2.2);
+ dslats(efem,ex-.9,.72,2.92,1.2,4,.08);dplate(efem,ex+.95,.58,2.92,.4,0);
+ ledRow(efem,ex+.55,.86,2.92,5,.09,0);
+ loadPorts(efem,3,ex-1.08,1.06,2.28,1.08);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.14,2.33+c[1],0,0,0,12));
+  dbox(efem,.68,.42,.07,M.frame,x,1.42,1.86);            /* door opener */
+  for(let k=0;k<3;k++)dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],
+   x-.16+k*.14,1.68,1.91,Math.PI/2,0,0,10);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.32,2.72,.42,0);
+  screwCorners(efem,x,1.72,2.71,.7,.7,0);}
+ lightTower(efem,ex-1.62,3.5,2.75);
+ /* pre-aligner at EFEM right end */
+ dbox(efem,.52,.52,.52,M.frame,ex+1.35,1.3,1.95);
+ dcyl(efem,.3,.34,.12,M.steelD,ex+1.35,1.64,1.95,0,0,0,28);
+ waferDisc(efem,.27,ex+1.35,1.72,1.95);
+ dbox(efem,.07,.36,.07,M.frame,ex+1.66,1.78,1.68);
+ dbox(efem,.32,.05,.09,M.teal,ex+1.52,1.94,1.78,0,.5,0);
+ dcyl(efem,.025,.025,.12,M.red,ex+1.42,1.86,1.84,0,0,0,10);
+ cableBundle(efem,[[ex-1.6,3.15,1.65],[ex-1.68,2.1,1.62],[ex-1.55,1.1,1.7]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 装载口',ex,3.12,2.94,.78,0);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口 · 预对准',ex-1.2,3.85,2.5,
+  '晶圆盒对接在前端模块装载口上，开门取片；预对准台校正晶圆中心与缺口方向，抛光后晶圆经清洗干燥再由此送回晶圆盒。');
+ /* ===== transfer robot, centre front ===== */
+ const robotG=sub([-.3,.35,1],1.15);
+ robot(robotG,-.55,.32,1.55,1.05,.55);
+ box(robotG,2.6,.14,.42,M.frame,-.55,2.28,1.55);         /* overhead rail */
+ for(let i=0;i<10;i++)dbox(robotG,.05,.18,.5,M.steelD,-1.72+i*.26,2.28,1.55);
+ dbox(robotG,.5,.3,.5,M.teal,-.55,2.05,1.55);
+ dchain(robotG,-1.75,2.42,1.78,.65,2.42,1.78,16);
+ cableBundle(robotG,[[-.55,.6,1.25],[-.2,1.3,1.15],[.15,1.9,1.3]],4,.04);
+ microPlate(robotG,'WTR 搬运机器人','干湿区隔离传送',-.55,.72,1.98,.58,0);
+ ledRow(robotG,-.85,1.02,1.9,5,.09,0);
+ /* ===== load / unload cups in front of platens ===== */
+ const cups=sub([0,.55,1],1.3);
+ [[-1.55,'装载杯 LOAD'],[1.35,'卸载杯 UNLOAD']].forEach((c,ci)=>{
+  const g=new THREE.Group();g.position.set(c[0],.42,.62);cups.add(g);
+  cyl(g,.52,.6,.5,M.shellD,0,.25,0,36);
+  cyl(g,.46,.4,.34,M.steel,0,.62,0,36);
+  tor(g,.47,.035,M.teal,0,.8,0).rotation.x=Math.PI/2;
+  cyl(g,.34,.38,.1,M.dark,0,.82,0,32);
+  waferDisc(g,.4,0,.9,0);
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;
+   dcyl(g,.02,.02,.3,M.steel,Math.cos(a)*.44,.95,Math.sin(a)*.44,0,0,0,8);
+   dcyl(g,.012,.02,.06,M.tealL,Math.cos(a)*.44,1.12,Math.sin(a)*.44,0,0,0,8);}
+  for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5;
+   dbox(g,.07,.22,.07,M.frame,Math.cos(a)*.38,1.02,Math.sin(a)*.38,0,-a,0);}
+  dbolts(g,0,.52,0,.55,14,'y',.026);
+  dpipe(g,[[.45,.35,-.3],[.75,.2,-.7],[.75,-.05,-1.1]],.045,M.steelD);
+  dvalve(g,.62,.55,-.45,.85,ci?M.teal:M.amber);
+  dgauge(g,-.5,.62,.3,-.6);
+  microPlate(g,c[1],ci?'抛光后湿片暂存':'待抛光片定位',0,.32,.62,.52,0);});
+ box(cups,3.6,.34,1.15,M.frame,-.1,.55,.62);
+ dslats(cups,-1.0,.66,1.21,1.1,3,.08);dplate(cups,.75,.52,1.21,.38,0);
+ call(cups,'装载 / 卸载杯','湿片交接 · 去离子水喷淋保湿',-.1,2.15,.85,
+  '机器人把待抛光晶圆放入装载杯，抛光头在此抓片；抛光后晶圆放回卸载杯，全程喷淋去离子水保湿，防止浆料干结在晶圆表面。');
+ /* ===== three platens with head / conditioner / slurry arms ===== */
+ const padCols=[0xb45309,0x0f766e,0x64748b];
+ const padNames=[['抛光台 1 · 铜抛光','铜层平坦化 · 酸性浆料'],
+  ['抛光台 2 · 阻挡层','Ta/TaN 阻挡层去除'],['抛光台 3 · 氧化物','ILD 氧化物平坦化']];
+ const padFn=['第一台抛光去除多余铜层：晶圆面朝下压在旋转抛光垫上，含氧化剂与磨料的浆料在垫面形成化学腐蚀与机械研磨的协同作用。',
+  '第二台抛光去除钽/氮化钽阻挡层，压力与浆料选择比精细控制，避免铜线碟形凹陷与氧化物侵蚀。',
+  '第三台做氧化物介质平坦化，为下一层光刻提供平整表面；终点检测传感器实时监测膜厚变化决定停抛时刻。'];
+ const platens=[];
+ [[-2.95,-1.15],[0,-1.5],[2.95,-1.15]].forEach((p,i)=>{
+  const pl=sub([p[0]*.3,.8,-.65],1.55);platens.push(pl);
+  const g=new THREE.Group();g.position.set(p[0],.42,p[1]);pl.add(g);
+  cyl(g,.62,.72,.5,M.frame,0,.25,0,36);                  /* drive motor */
+  finStack(g,0,.26,.68,.8,.4,11,0);
+  cyl(g,1.14,1.22,.34,M.steelD,0,.66,0,48);              /* platen body */
+  dbolts(g,0,.85,0,1.1,24,'y',.028);
+  cyl(g,1.06,1.06,.09,new THREE.MeshStandardMaterial({color:padCols[i],
+   roughness:.72,metalness:.05}),0,.88,0,48);            /* polishing pad */
+  for(let k=0;k<5;k++)tor(g,.28+k*.17,.012,M.dark,0,.93,0).rotation.x=Math.PI/2;
+  tor(g,1.13,.05,M.steel,0,.95,0).rotation.x=Math.PI/2;  /* splash guard ring */
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;
+   if(k>4&&k<11)continue;                                /* front opening */
+   dbox(g,.4,.3,.035,M.glass,Math.cos(a)*1.16,1.1,Math.sin(a)*1.16,0,-a+Math.PI/2,0);}
+  /* slurry puddle sheen on pad */
+  const pud=cyl(g,.55,.55,.012,new THREE.MeshStandardMaterial({color:0x7dd3fc,
+   roughness:.08,metalness:.2,transparent:true,opacity:.4}),.18,.935,.3,36);
+  pud.castShadow=false;
+  /* endpoint sensor window + pad-thickness probe */
+  dbox(g,.3,.05,.18,M.dark,-.55,.94,.55,0,.6,0);
+  dcyl(g,.035,.035,.05,M.red,-.55,.98,.55,0,0,0,12);
+  dcyl(g,.03,.03,.3,M.steel,.85,1.1,-.55,0,0,0,10);
+  dbox(g,.16,.1,.12,M.teal,.85,1.28,-.55);
+  /* drain + DI rinse ring under platen */
+  dpipe(g,[[.8,.5,-.7],[1.15,.25,-1.05],[1.15,-.05,-1.35]],.06,M.steelD);
+  dvalve(g,1.02,.42,-.95,.9,M.teal);dgauge(g,-1.05,.7,-.55,-.7);
+  /* ---- polishing head on swing arm (rear post) ---- */
+  box(g,.3,1.55,.3,M.frame,-.95,1.15,-.85);
+  cyl(g,.24,.28,.3,M.teal,-.95,1.98,-.85,24);
+  dbolts(g,-.95,2.15,-.85,.2,8,'y',.022);
+  const arm=box(g,1.75,.17,.34,M.alu,-.28,2.02,-.55);arm.rotation.y=.42;
+  dbox(g,1.6,.05,.1,M.copper,-.28,2.14,-.55,0,.42,0);
+  for(let k=0;k<6;k++)dbox(g,.06,.2,.38,M.frame,-.95+k*.27,2.02,-.82+k*.115,0,.42,0);
+  const head=new THREE.Group();head.position.set(.32,1.28,-.18);g.add(head);
+  cyl(head,.17,.2,.62,M.steelD,0,.55,0,24);              /* head spindle */
+  tor(head,.2,.03,M.copper,0,.3,0).rotation.x=Math.PI/2;
+  cyl(head,.52,.57,.3,M.steel,0,.05,0,40);               /* carrier housing */
+  dbolts(head,0,.22,0,.48,16,'y',.024);
+  cyl(head,.5,.5,.09,M.dark,0,-.14,0,40);                /* retaining ring */
+  tor(head,.5,.028,M.amber,0,-.19,0).rotation.x=Math.PI/2;
+  cyl(head,.44,.44,.05,M.rubber,0,-.2,0,40);             /* membrane */
+  waferDisc(head,.43,0,-.24,0);                          /* wafer face-down */
+  for(let k=0;k<5;k++){const a=k/5*Math.PI*2;            /* multi-zone pressure ports */
+   dcyl(head,.028,.028,.16,[M.teal,M.amber,M.red,M.tealL,M.copper][k],
+    Math.cos(a)*.36,.3,Math.sin(a)*.36,0,0,0,10);}
+  cableBundle(head,[[0,.85,-.1],[.3,1.05,-.45],[.1,1.3,-.8]],4,.035);
+  microPlate(head,'抛光头 HEAD','多区压力 · 独立转速',0,.08,.6,.5,0);
+  /* ---- diamond conditioner arm (front-left post) ---- */
+  box(g,.24,1.1,.24,M.frame,-1.15,.95,.62);
+  cyl(g,.18,.22,.24,M.frame,-1.15,1.6,.62,20);
+  const cArm=box(g,1.15,.12,.22,M.alu,-.72,1.62,.42);cArm.rotation.y=-.38;
+  dcyl(g,.07,.07,.5,M.steelD,-.38,1.35,.24,0,0,0,14);
+  cyl(g,.3,.33,.16,M.steelD,-.38,1.06,.24,32);           /* conditioner disk */
+  for(let r=0;r<3;r++)for(let k=0;k<10;k++){const a=k/10*Math.PI*2+r;
+   dcyl(g,.014,.02,.05,M.cyanGlow,-.38+Math.cos(a)*(.1+r*.08),.96,
+    .24+Math.sin(a)*(.1+r*.08),0,0,0,6);}                /* diamond grit */
+  dpipe(g,[[-1.15,1.5,.62],[-1.3,1.0,.2],[-1.25,.45,-.3]],.035,M.copper);
+  microPlate(g,'修整器','金刚石盘 · 垫面再生',-1.15,1.32,.78,.46,0);
+  /* ---- slurry delivery arm over pad ---- */
+  box(g,.2,1.3,.2,M.frame,.95,1.05,-.8);
+  const sArm=box(g,1.35,.09,.16,M.steel,.42,1.72,-.5);sArm.rotation.y=.5;
+  for(let k=0;k<4;k++){const nx=.02+k*.28,nz=-.28-k*.14;
+   dcyl(g,.028,.04,.3,M.teal,nx,1.52,nz,0,0,0,10);
+   dcyl(g,.01,.022,.34,new THREE.MeshBasicMaterial({color:0x7dd3fc,
+    transparent:true,opacity:.55}),nx,1.2,nz,0,0,0,8);}  /* slurry streams */
+  dpipe(g,[[.95,1.72,-.8],[1.15,1.2,-1.1],[1.1,.5,-1.4]],.04,M.copper);
+  dvalve(g,.95,1.45,-.66,.8,M.amber);
+  microPlate(g,'浆料臂','多点滴注 · 流量闭环',.95,1.32,-.62,.46,.5);
+  /* pad rinse bar + exhaust slot at rear */
+  dbox(g,1.5,.07,.12,M.steelD,0,1.25,-1.12);
+  for(let k=0;k<7;k++)dcyl(g,.016,.016,.2,M.tealL,-.63+k*.21,1.12,-1.12,0,0,0,8);
+  dbox(g,1.7,.16,.1,M.dark,0,.72,-1.24);
+  dslats(g,0,.76,-1.3,1.5,2,.07);
+  call(pl,padNames[i][0],padNames[i][1],p[0],3.35,p[1]+.4,padFn[i]);});
+ /* head / conditioner / slurry-arm callouts ride on platen subs */
+ call(platens[1],'抛光头','多区气压 · 晶圆面朝下',.32,2.6,-1.0,
+  '抛光头以真空抓取晶圆面朝下压向抛光垫，多区气压分别控制中心与边缘压力，抛光头与抛光台反向旋转保证均匀去除。');
+ call(platens[2],'修整器 Conditioner','金刚石盘扫掠修整抛光垫',2.55,2.5,-.35,
+  '修整器金刚石盘在抛光间隙扫掠垫面，切除堵塞的磨料与反应产物、恢复垫面粗糙度，决定抛光速率的长期稳定性。');
+ call(platens[0],'浆料滴注臂','Slurry 多点滴注到垫面',-2.0,2.75,-1.85,
+  '浆料经后部供应系统过滤后由滴注臂多点滴到垫面：磨料颗粒负责机械研磨，氧化剂与络合剂负责化学腐蚀，两者协同平坦化。');
+ /* ===== brush clean + IPA dryer, front-right ===== */
+ const clean=sub([.65,.5,1],1.4);
+ box(clean,3.1,.42,1.5,M.frame,2.85,.52,1.5);
+ dslats(clean,2.0,.62,2.27,1.0,3,.08);dplate(clean,3.7,.5,2.27,.38,0);
+ [[2.05,'刷洗模块','PVA 刷 + 兆声清洗'],[3.65,'IPA 干燥模块','异丙醇蒸气干燥']].forEach((c,ci)=>{
+  const g=new THREE.Group();g.position.set(c[0],.72,1.5);clean.add(g);
+  cyl(g,.62,.7,.8,M.shellD,0,.4,0,40);
+  dbolts(g,0,.82,0,.58,16,'y',.024);
+  cyl(g,.55,.55,.1,M.glass,0,.86,0,40);
+  tor(g,.6,.04,M.teal,0,.8,0).rotation.x=Math.PI/2;
+  waferDisc(g,.44,0,.72,0);
+  if(ci===0){                                            /* twin PVA brush rollers */
+   [-.24,.24].forEach(bx=>{
+    const br=cyl(g,.13,.13,.95,M.ceramic,bx,1.02,0,24);br.rotation.x=Math.PI/2;
+    for(let k=0;k<9;k++)dtor(g,.135,.012,M.tealL,bx,1.02,-.42+k*.105,0,0,0);
+    dcyl(g,.05,.05,.18,M.steelD,bx,1.02,.56,Math.PI/2,0,0,12);
+    dcyl(g,.05,.05,.18,M.steelD,bx,1.02,-.56,Math.PI/2,0,0,12);});
+   dbox(g,.85,.14,.2,M.frame,0,1.24,-.5);dbox(g,.85,.14,.2,M.frame,0,1.24,.5);
+   for(let k=0;k<6;k++)dcyl(g,.018,.018,.26,M.tealL,-.4+k*.16,1.18,.34,0,0,0,8);
+   microPlate(g,'刷洗 CLEAN','双 PVA 刷 · 化学清洗',0,.42,.72,.54,0);
+  }else{                                                 /* IPA vapour dryer */
+   cyl(g,.48,.55,.5,M.steel,0,1.12,0,36);
+   cyl(g,.3,.42,.34,M.steelD,0,1.52,0,28);
+   for(let k=0;k<3;k++)dtor(g,.5,.025,M.copper,0,.98+k*.16,0,Math.PI/2,0,0);
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+    dcyl(g,.02,.02,.34,M.amber,Math.cos(a)*.4,1.0,Math.sin(a)*.4,0,0,0,8);}
+   dpipe(g,[[.45,1.55,0],[.85,1.85,-.4],[.85,1.2,-.85]],.045,M.copper);
+   dvalve(g,.68,1.72,-.22,.85,M.red);dgauge(g,-.55,1.25,.3,-.6);
+   microPlate(g,'IPA 干燥','马兰戈尼效应 · 无水痕',0,.42,.72,.54,0);}
+  dpipe(g,[[.55,.3,-.4],[.85,.1,-.8],[.85,-.2,-1.2]],.05,M.steelD);
+  ledRow(g,-.2,.62,.66,4,.09,0);});
+ call(clean,'刷洗 + IPA 干燥','抛光后清洗一体 · 防颗粒残留',2.85,2.85,1.75,
+  '抛光后晶圆先经双 PVA 刷与化学液刷洗去除浆料颗粒，再进异丙醇蒸气干燥模块以马兰戈尼效应无水痕干燥，最后回前端模块装盒。');
+ /* ===== slurry supply / filtration at rear ===== */
+ const slurry=sub([-.4,.45,-1],1.45);
+ box(slurry,7.4,.3,.85,M.frame,0,.45,-2.62);
+ const slurryCols=[M.amber,M.teal,M.shellD];
+ ['铜浆料','阻挡层浆料','氧化物浆料'].forEach((nm,i)=>{
+  const g=new THREE.Group();g.position.set(-2.9+i*2.9,.6,-2.62);slurry.add(g);
+  cyl(g,.46,.5,1.25,slurryCols[i],0,.63,0,32);
+  tor(g,.48,.035,M.steelD,0,.95,0).rotation.x=Math.PI/2;
+  tor(g,.48,.035,M.steelD,0,.35,0).rotation.x=Math.PI/2;
+  cyl(g,.16,.16,.22,M.dark,0,1.36,0,16);
+  dcyl(g,.05,.05,.3,M.brass,.3,1.3,.2,0,0,0,10);
+  dvalve(g,.3,1.5,.2,.85,i%2?M.teal:M.red);
+  dgauge(g,-.3,1.05,.46,-.4);
+  dbox(g,.1,.85,.04,M.glass,.47,.65,0);                  /* level sight glass */
+  dbox(g,.06,.5,.02,M.tealL,.49,.5,0);
+  box(g,.72,.55,.62,M.frame,.85,.28,0);                  /* pump + filter skid */
+  cyl(g,.17,.17,.62,M.steel,.85,.85,-.16,20);
+  cyl(g,.13,.13,.5,M.alu,1.08,.78,.18,18);
+  finStack(g,.85,.3,.33,.5,.4,8,0);
+  ledRow(g,.62,.52,.33,4,.09,0);
+  microPlate(g,nm,'循环过滤 · 恒温',0,.68,.53,.56,0);
+  dpipe(g,[[0,1.45,0],[.5,1.8,.35],[.5,1.9,1.15]],.04,M.steel);
+  dpipe(g,[[.85,.6,.3],[.85,.25,.85],[.4,.1,1.3]],.045,M.copper);});
+ pipe(slurry,[[-3.6,2.55,-2.3],[0,2.75,-2.3],[3.6,2.55,-2.3]],.055,M.steel);
+ for(let i=0;i<6;i++){const x=-3.1+i*1.24;
+  dcyl(slurry,.035,.035,.5,M.copper,x,2.42,-2.3,0,0,0,10);
+  dvalve(slurry,x,2.2,-2.18,.75,i%2?M.amber:M.teal);}
+ cableBundle(slurry,[[-3.8,1.9,-2.85],[0,2.05,-2.9],[3.8,1.9,-2.85]],4,.045);
+ call(slurry,'抛光液供应系统','三路浆料 · 循环/过滤/恒温',0,3.3,-2.62,
+  '后部三路浆料供应分别对应三座抛光台，浆料在储罐与机台间循环过滤并恒温，防止磨料沉降与大颗粒划伤晶圆；废液含金属颗粒须分类收集。');
+ /* rear exhaust slots + utility drops */
+ const util=sub([0,.9,-1],1.2);
+ box(util,8.6,.34,.3,M.steelD,0,3.55,-2.55);
+ for(let i=0;i<12;i++)dbox(util,.5,.2,.04,M.dark,-3.85+i*.7,3.55,-2.38);
+ for(let i=0;i<4;i++){const x=-3.3+i*2.2;
+  dpipe(util,[[x,3.4,-2.55],[x,2.8,-2.7],[x+.3,2.3,-2.8]],.05,i%2?M.copper:M.steel);
+  dvalve(util,x,3.05,-2.6,.85,i%2?M.teal:M.red);dgauge(util,x+.24,3.28,-2.55,0);}
+ microPlate(util,'排气 / 设施接口','酸碱排气 · DIW · 冷却水',0,3.92,-2.38,.72,0);
+ glassBox(CTX.root,9.5,3.9,5.3,0,2.3,-.2);
+ shellBox(CTX.root,9.8,4.15,5.6,0,2.42,-.2);
+ return{target:[0,1.75,-.2],dist:14.8};}
+
+/* ===== 10 WET SCREEN batch wet bench (dense) =====
+   EFEM front-left -> cassette load station -> 4 batch tanks in a row
+   (SC1 / HF / SPM / QDR) with wafer cassettes, overhead gantry lifter
+   travelling above the tanks, IPA vapour dryer at right end,
+   chemical supply cabinets + exhaust duct at rear. */
+function buildWet(){
+ baseFrame(CTX.root,10.6,4.8,0,-.2,.3);
+ box(CTX.root,10.4,.26,4.6,M.dark,0,.14,-.2);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(10.4,.05,0,.29,2.11);strip(.05,4.6,-5.21,.29,-.2);strip(.05,4.6,5.21,.29,-.2);
+ /* wet deck with containment curb + leak sensors */
+ box(CTX.root,8.8,.1,2.5,M.steelD,.2,.34,-.85);
+ dbox(CTX.root,8.8,.16,.07,M.amber,.2,.44,.42);
+ dbox(CTX.root,8.8,.16,.07,M.amber,.2,.44,-2.12);
+ for(let i=0;i<6;i++){dcyl(CTX.root,.07,.09,.09,M.dark,-3.6+i*1.55,.42,-2.0,0,0,0,14);
+  dcyl(CTX.root,.03,.03,.05,M.red,-3.6+i*1.55,.49,-2.0,0,0,0,10);}
+ /* ===== EFEM front-left ===== */
+ const efem=sub([0,0,1],1.6);
+ const ex=-3.35;
+ box(efem,3.5,.16,1.45,M.frame,ex,.98,1.95);
+ box(efem,3.5,2.35,.12,M.shellD,ex,2.15,1.27);
+ box(efem,.12,2.35,1.45,M.shellD,ex-1.75,2.15,1.95);
+ box(efem,.12,2.35,1.45,M.shellD,ex+1.75,2.15,1.95);
+ box(efem,3.5,.16,1.45,M.shellD,ex,3.38,1.95);
+ for(let i=0;i<8;i++)dbox(efem,.32,.05,1.2,M.dark,ex-1.5+i*.43,3.28,1.95);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  dtor(efem,.22,.022,M.steelD,x,3.48,1.95,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.32,.016,.05,M.alu,x,3.49,1.95,0,k*Math.PI/3,0);
+  dcyl(efem,.06,.06,.05,M.frame,x,3.5,1.95,0,0,0,16);}
+ const eglass=box(efem,3.3,1.0,.04,M.glass,ex,2.78,2.65,false);eglass.castShadow=false;
+ box(efem,3.5,.62,1.4,M.frame,ex,.58,1.95);
+ dslats(efem,ex-.9,.72,2.67,1.2,4,.08);dplate(efem,ex+.95,.58,2.67,.4,0);
+ ledRow(efem,ex+.55,.86,2.67,5,.09,0);
+ loadPorts(efem,3,ex-1.08,1.06,2.03,1.08);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.14,2.08+c[1],0,0,0,12));
+  dbox(efem,.68,.42,.07,M.frame,x,1.42,1.61);
+  for(let k=0;k<3;k++)dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],
+   x-.16+k*.14,1.68,1.66,Math.PI/2,0,0,10);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.32,2.47,.42,0);
+  screwCorners(efem,x,1.72,2.46,.7,.7,0);}
+ lightTower(efem,ex-1.62,3.5,2.5);
+ cableBundle(efem,[[ex-1.6,3.15,1.4],[ex-1.68,2.1,1.37],[ex-1.55,1.1,1.45]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 装载口 · 花篮上料',ex,3.12,2.69,.78,0);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口',ex-1.2,3.85,2.25,
+  '晶圆盒在前端模块开盒，晶圆逐片转入耐酸花篮（cassette）整批清洗；清洗干燥后逆向装回晶圆盒，干湿区由此隔离。');
+ /* ===== cassette transfer robot + load station, front centre ===== */
+ const robotG=sub([-.2,.35,1],1.15);
+ robot(robotG,-.9,.32,1.5,1.0,.35);
+ box(robotG,1.5,.5,1.15,M.frame,.75,.68,1.45);           /* cassette staging */
+ for(let k=0;k<7;k++)dbox(robotG,.035,.72,.85,M.wafer,.45+k*.1,1.32,1.45);
+ dbox(robotG,.95,.08,.1,M.teal,.75,1.74,1.45);
+ dbox(robotG,.95,.07,1.0,M.frame,.75,.96,1.45);
+ for(let k=0;k<4;k++)dcyl(robotG,.03,.03,.3,M.steel,.38+k*.25,1.05,.98,0,0,0,10);
+ microPlate(robotG,'花篮上料台','25 片整批 · 耐酸 PFA',.75,.68,2.05,.58,0);
+ ledRow(robotG,.45,.92,2.04,4,.09,0);
+ cableBundle(robotG,[[-.9,.6,1.2],[-.5,1.3,1.1],[-.1,1.85,1.25]],4,.04);
+ /* ===== four batch tanks: SC1 / HF / SPM / QDR ===== */
+ const tankDefs=[
+  ['SC1 清洗槽','NH₄OH/H₂O₂ · 去颗粒',0x2dd4bf,M.teal,
+   'SC1（氨水双氧水）槽以碱性氧化液去除颗粒与有机物，槽底兆声振子产生声流把颗粒从晶圆表面剥离，温度与配比闭环控制。'],
+  ['HF 蚀刻槽','稀 HF · 去氧化层',0xf59e0b,M.amber,
+   '稀氢氟酸槽蚀刻去除化学氧化层并使硅表面氢终止疏水化；HF 剧毒腐蚀，槽体为耐酸材质，排气与废液单独分流处理。'],
+  ['SPM 剥离槽','H₂SO₄/H₂O₂ · 去光阻',0xef4444,M.red,
+   'SPM（浓硫酸双氧水）槽以强氧化放热反应剥离光阻与有机污染，槽液高温循环过滤，混液比例与温度联锁防止暴沸。'],
+  ['QDR 快排冲洗','去离子水 · 快速排放',0x38bdf8,M.steelD,
+   'QDR 快排冲洗槽以超纯水溢流冲洗残留化学品，底部大口径快排阀瞬间排水带走颗粒，随后花篮转入异丙醇干燥。']];
+ const tanks=[];
+ tankDefs.forEach((td,i)=>{
+  const tx=-3.15+i*1.95;
+  const tk=sub([(i-1.5)*.4,.8,-.55],1.55);tanks.push(tk);
+  const g=new THREE.Group();g.position.set(tx,.42,-.85);tk.add(g);
+  box(g,1.78,.34,1.62,M.frame,0,.17,0);                  /* tank plinth */
+  box(g,1.7,1.12,1.55,M.shellD,0,.9,0);                  /* tank body */
+  dbox(g,1.74,.09,1.59,M.steel,0,1.5,0);                 /* rim flange */
+  dbolts(g,0,1.56,0,.8,4,'y',.03);
+  [[-.8,-.72],[.8,-.72],[-.8,.72],[.8,.72]].forEach(c=>
+   dcyl(g,.032,.032,.07,M.steelD,c[0],1.56,c[1],0,0,0,6));
+  const liq=box(g,1.5,.62,1.35,new THREE.MeshStandardMaterial({color:td[2],
+   roughness:.12,metalness:.1,transparent:true,opacity:.5}),0,1.18,0,false);
+  liq.castShadow=false;
+  const surf=box(g,1.5,.03,1.35,new THREE.MeshStandardMaterial({color:td[2],
+   roughness:.05,metalness:.3,transparent:true,opacity:.75,emissive:td[2],
+   emissiveIntensity:.18}),0,1.5,0,false);surf.castShadow=false;
+  for(let k=0;k<14;k++)                                  /* surface bubbles */
+   dcyl(g,.02+((k*7)%3)*.012,.02+((k*7)%3)*.012,.02,M.white,
+    -.62+((k*37)%13)*.1,1.52,-.52+((k*53)%11)*.1,0,0,0,10);
+  /* wafer cassette immersed in tank */
+  const cas=new THREE.Group();cas.position.set(0,1.28,0);g.add(cas);
+  dbox(cas,1.0,.07,1.08,M.frame,0,-.42,0);
+  dbox(cas,1.0,.06,.1,td[3],0,.48,-.48);dbox(cas,1.0,.06,.1,td[3],0,.48,.48);
+  [-.48,.48].forEach(cx=>{dbox(cas,.06,.95,1.08,td[3],cx,0,0);
+   for(let k=0;k<5;k++)dbox(cas,.075,.05,1.0,M.dark,cx,-.36+k*.19,0);});
+  for(let k=0;k<9;k++){const w=dbox(cas,.028,.8,.88,M.wafer,-.4+k*.1,.02,0);
+   dtor(cas,.3,.008,M.cyanGlow,-.4+k*.1,.06,.45,0,0,0);}
+  dbox(cas,.12,.3,.12,M.frame,0,.68,0);                  /* lift handle */
+  dtor(cas,.11,.022,M.steel,0,.88,0,0,0,0);
+  /* megasonic transducer plate + heater + level/temperature probes */
+  dbox(g,1.3,.12,1.1,M.copper,0,.42,0);
+  for(let k=0;k<6;k++)dcyl(g,.06,.06,.1,M.teal,-.5+k*.2,.52,-.35,0,0,0,14);
+  for(let k=0;k<3;k++){dcyl(g,.035,.035,1.0,M.steel,-.62+k*.62,1.05,-.62,0,0,0,10);
+   dcyl(g,.055,.055,.14,td[3],-.62+k*.62,1.6,-.62,0,0,0,12);}
+  /* overflow weir + spray nozzles on rim */
+  dbox(g,1.56,.14,.09,M.steel,0,1.42,.74);
+  for(let k=0;k<6;k++){dcyl(g,.02,.03,.22,M.teal,-.62+k*.25,1.66,.68,0,0,0,8);
+   dcyl(g,.008,.016,.2,new THREE.MeshBasicMaterial({color:0x7dd3fc,
+    transparent:true,opacity:.5}),-.62+k*.25,1.45,.68,0,0,0,6);}
+  /* circulation pump / filter / drain at tank base */
+  box(g,.62,.5,.55,M.frame,.55,.28,.95);
+  cyl(g,.16,.16,.55,M.steel,.38,.72,.95,20);
+  cyl(g,.12,.12,.45,M.alu,.72,.66,.95,18);
+  finStack(g,.55,.3,1.24,.44,.36,8,0);
+  ledRow(g,.36,.5,1.24,4,.09,0);
+  dpipe(g,[[.55,.55,.7],[.55,.9,.35],[.3,1.2,.1]],.045,M.steel);
+  dpipe(g,[[-.6,.35,-.6],[-.95,.15,-1.0],[-.95,-.15,-1.3]],.065,M.steelD);
+  dvalve(g,-.82,.42,-.85,.9,td[3]);dgauge(g,-.86,1.05,.45,-.7);
+  dbox(g,.09,.8,.04,M.glass,.87,.95,.3);                 /* level sight glass */
+  dbox(g,.05,.48,.02,M.tealL,.89,.82,.3);
+  microPlate(g,td[0],td[1],0,.92,.8,.62,0);
+  dplate(g,-.55,.55,.8,.34,0);
+  call(tk,td[0],td[1],tx,3.15,-.45,td[4]);});
+ /* ===== overhead gantry lifter travelling above tanks ===== */
+ const gantry=sub([0,1,.35],1.45);
+ box(gantry,8.6,.2,.36,M.frame,-.25,3.42,-.85);
+ box(gantry,8.6,.07,.14,M.teal,-.25,3.56,-.85,false);
+ for(let i=0;i<22;i++)dbox(gantry,.06,.24,.44,M.steelD,-4.35+i*.39,3.42,-.85);
+ dchain(gantry,-4.4,3.66,-.62,3.9,3.66,-.62,30);
+ [[-4.45],[3.95]].forEach(c=>{box(gantry,.24,3.0,.24,M.frame,c[0],1.92,-.85);
+  dbox(gantry,.4,.18,.5,M.dark,c[0],.48,-.85);
+  dcyl(gantry,.12,.12,.3,M.teal,c[0],3.42,-.85,0,0,Math.PI/2,18);});
+ const lifter=new THREE.Group();lifter.position.set(-1.2,3.3,-.85);gantry.add(lifter);
+ box(lifter,.85,.58,.72,M.steelD,0,0,0);
+ dslats(lifter,0,.12,.37,.6,3,.08);ledRow(lifter,-.24,-.16,.37,5,.09,0);
+ microPlate(lifter,'龙门升降机','花篮整批浸没 / 提升',0,.02,.4,.56,0);
+ [[-.3,-.22],[.3,-.22],[-.3,.22],[.3,.22]].forEach(c=>
+  dcyl(lifter,.022,.022,1.25,M.dark,c[0],-.9,c[1],0,0,0,8));
+ box(lifter,1.0,.1,1.05,M.frame,0,-1.56,0);
+ dbox(lifter,.14,.34,.14,M.teal,0,-1.78,0);
+ dtor(lifter,.12,.024,M.steel,0,-2.0,0,0,0,0);
+ [[-.42,-.45],[.42,-.45],[-.42,.45],[.42,.45]].forEach(c=>
+  dbox(lifter,.07,.3,.07,M.frame,c[0],-1.72,c[1]));
+ cableBundle(gantry,[[-4.3,3.6,-1.05],[-1.2,3.75,-1.1],[3.8,3.6,-1.05]],4,.045);
+ microPlate(gantry,'龙门搬运 GANTRY','沿槽列行走 · 防滴漏罩',-3.6,3.42,-.6,.66,0);
+ call(gantry,'龙门搬运机构','花篮整批浸没 / 提升 / 移槽',-1.2,4.35,-.6,
+  '龙门升降机沿槽列上方行走，吊起整篮晶圆依次浸入各化学槽并按配方计时，移槽时防滴漏罩接住残液，避免交叉污染。');
+ /* ===== IPA vapour dryer at right end ===== */
+ const dryer=sub([1.15,.6,.55],1.4);
+ const dg=new THREE.Group();dg.position.set(4.35,.42,-.35);dryer.add(dg);
+ box(dg,1.5,.34,1.5,M.frame,0,.17,0);
+ cyl(dg,.74,.82,1.3,M.steel,0,.99,0,44);
+ dbolts(dg,0,1.66,0,.68,18,'y',.026);
+ cyl(dg,.62,.62,.14,M.steelD,0,1.7,0,40);
+ cyl(dg,.42,.52,.42,M.dark,0,1.98,0,32);
+ tor(dg,.76,.04,M.copper,0,.62,0).rotation.x=Math.PI/2;
+ tor(dg,.76,.04,M.copper,0,1.3,0).rotation.x=Math.PI/2;
+ for(let k=0;k<9;k++)waferDisc(dg,.42,0,.62+k*.1,0);
+ dbox(dg,.1,.9,.05,M.glass,.76,1.0,.25);
+ dbox(dg,.06,.55,.02,M.amber,.78,.85,.25);
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;
+  dcyl(dg,.02,.02,.4,M.amber,Math.cos(a)*.56,1.55,Math.sin(a)*.56,0,0,0,8);}
+ dpipe(dg,[[.5,2.05,0],[.95,2.35,-.45],[.95,1.5,-.95]],.05,M.copper);
+ dvalve(dg,.78,2.22,-.24,.9,M.red);dgauge(dg,-.72,1.45,.35,-.7);
+ box(dg,.66,.6,.6,M.frame,-.95,.5,.55);                  /* IPA supply skid */
+ cyl(dg,.2,.22,.8,M.amber,-.95,1.2,.55,22);
+ finStack(dg,-.95,.55,.87,.46,.4,8,0);ledRow(dg,-1.14,.78,.87,4,.09,0);
+ microPlate(dg,'IPA 干燥槽','马兰戈尼干燥 · 氮气吹扫',0,1.02,.84,.62,0);
+ call(dryer,'异丙醇干燥槽','IPA 蒸气 · 马兰戈尼干燥',4.35,3.35,-.1,
+  '冲洗后的花篮进入异丙醇蒸气干燥槽，IPA 蒸气在水面形成表面张力梯度把水膜拉离晶圆，干燥无水痕；IPA 易燃，槽体氮气吹扫防爆。');
+ /* ===== chemical supply cabinets at rear ===== */
+ const chem=sub([-.3,.45,-1],1.45);
+ box(chem,7.6,.3,.85,M.frame,-.6,.45,-2.35);
+ const chemCols=[M.teal,M.amber,M.red,M.steelD];
+ ['NH₄OH / H₂O₂','HF 氢氟酸','H₂SO₄ 硫酸','UPW 超纯水'].forEach((nm,i)=>{
+  const g=new THREE.Group();g.position.set(-3.6+i*1.95,.6,-2.35);chem.add(g);
+  box(g,1.55,1.9,.8,M.shellD,0,.95,0);
+  dbox(g,1.34,1.55,.04,M.glass,0,1.05,.41);
+  cyl(g,.4,.44,1.25,chemCols[i],-.32,.72,.08,30);
+  tor(g,.42,.032,M.steelD,-.32,1.02,.08).rotation.x=Math.PI/2;
+  cyl(g,.14,.14,.2,M.dark,-.32,1.45,.08,16);
+  dbox(g,.08,.75,.035,M.glass,.12,.72,.42);
+  dbox(g,.05,.45,.02,M.tealL,.12,.58,.44);
+  box(g,.55,.7,.55,M.frame,.42,.42,.05);                 /* metering pump */
+  cyl(g,.14,.14,.5,M.steel,.42,.98,.05,18);
+  finStack(g,.42,.45,.34,.4,.5,7,0);
+  ledRow(g,.26,.68,.34,4,.09,0);
+  dvalve(g,-.32,1.62,.25,.85,i%2?M.red:M.teal);
+  dgauge(g,.05,1.55,.42,0);
+  dhinge(g,-.72,1.6,.43);dhinge(g,-.72,.55,.43);
+  dbox(g,.05,.3,.05,M.dark,.68,1.05,.44);
+  microPlate(g,nm,'双层管路 · 泄漏侦测',0,1.78,.44,.6,0);
+  dpipe(g,[[0,1.85,0],[.3,2.15,.45],[.3,2.25,1.25]],.04,M.steel);
+  dpipe(g,[[.42,.75,.3],[.42,.3,.8],[.1,.05,1.25]],.045,M.copper);});
+ pipe(chem,[[-4.2,2.85,-2.0],[-.6,3.05,-2.0],[3.0,2.85,-2.0]],.055,M.steel);
+ for(let i=0;i<7;i++){const x=-3.9+i*1.1;
+  dcyl(chem,.035,.035,.5,M.copper,x,2.72,-2.0,0,0,0,10);
+  dvalve(chem,x,2.5,-1.88,.75,i%3?M.teal:M.red);}
+ cableBundle(chem,[[-4.3,2.2,-2.7],[-.6,2.35,-2.75],[3.1,2.2,-2.7]],4,.045);
+ call(chem,'化学品供应柜','酸 / 碱 / 溶剂分柜 · 双层管路',-.6,3.65,-2.35,
+  '后部化学品供应柜按酸、碱、溶剂分柜存放，药液经计量泵与双层管路送往各槽，夹层泄漏侦测与自动切断阀防止化学品外泄混排。');
+ /* ===== exhaust duct above tanks, acid/alkali split ===== */
+ const exhaust=sub([0,1.05,-.7],1.35);
+ box(exhaust,9.2,.42,.55,M.steelD,-.25,4.05,-1.85);
+ for(let i=0;i<14;i++)dbox(exhaust,.05,.46,.6,M.frame,-4.55+i*.66,4.05,-1.85);
+ dbox(exhaust,9.2,.08,.6,M.teal,-.25,4.3,-1.85);
+ for(let i=0;i<4;i++){const x=-3.15+i*1.95;
+  dpipe(exhaust,[[x,3.85,-1.7],[x,3.35,-1.45],[x,3.0,-1.25]],.11,M.steelD);
+  dtor(exhaust,.13,.028,i%2?M.red:M.teal,x,3.55,-1.56,Math.PI/2.6,0,0);
+  dbox(exhaust,1.35,.07,.4,M.frame,x,2.95,-1.2);}
+ dpipe(exhaust,[[4.35,4.05,-1.85],[5.0,4.3,-2.2],[5.0,3.4,-2.5]],.14,M.steelD);
+ microPlate(exhaust,'排气总管','酸 / 碱 / 溶剂分流排气',-.25,4.05,-1.55,.78,0);
+ ledRow(exhaust,-.6,3.8,-1.56,6,.11,0);
+ call(exhaust,'排气系统','酸碱分流 · 槽口负压抽气',-.25,4.95,-1.85,
+  '各槽口上方设负压抽气罩，酸性、碱性与溶剂排气分流汇入排气总管送往厂务洗涤塔，防止酸碱在管内反应结晶堵塞。');
+ glassBox(CTX.root,10.3,4.3,4.5,0,2.5,-.2);
+ shellBox(CTX.root,10.6,4.55,4.8,0,2.62,-.2);
+ return{target:[0,1.9,-.2],dist:15.2};}
+
+/* ===== 11 METROLOGY KLA eDR defect review SEM (dense) =====
+   EFEM front-left -> transfer robot -> vacuum chamber with precision
+   XY stage; electron optical column directly above the wafer
+   (electron gun on top, condenser / objective lenses, scan coils),
+   secondary-electron detector on chamber side, vacuum pumps at rear,
+   operator console front-right. Beam: gun -> column -> wafer. */
+function buildMetrology(){
+ baseFrame(CTX.root,8.2,4.8,0,-.2,.3);
+ box(CTX.root,8.0,.26,4.6,M.dark,0,.14,-.2);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.tealL,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(8.0,.05,0,.29,2.11);strip(.05,4.6,-4.01,.29,-.2);strip(.05,4.6,4.01,.29,-.2);
+ /* vibration-isolation plinth under chamber / column */
+ box(CTX.root,3.4,.34,2.9,M.granite,-.7,.45,-.35);
+ [[-2.15,-1.55],[.75,-1.55],[-2.15,.85],[.75,.85]].forEach(c=>{
+  dcyl(CTX.root,.17,.22,.3,M.black,c[0],.32,c[1],0,0,0,18);
+  dtor(CTX.root,.18,.03,M.steelD,c[0],.44,c[1],Math.PI/2,0,0);});
+ /* ===== EFEM front-left ===== */
+ const efem=sub([0,0,1],1.6);
+ const ex=-2.55;
+ box(efem,3.5,.16,1.45,M.frame,ex,.98,1.95);
+ box(efem,3.5,2.35,.12,M.shellD,ex,2.15,1.27);
+ box(efem,.12,2.35,1.45,M.shellD,ex-1.75,2.15,1.95);
+ box(efem,.12,2.35,1.45,M.shellD,ex+1.75,2.15,1.95);
+ box(efem,3.5,.16,1.45,M.shellD,ex,3.38,1.95);
+ for(let i=0;i<8;i++)dbox(efem,.32,.05,1.2,M.dark,ex-1.5+i*.43,3.28,1.95);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  dtor(efem,.22,.022,M.steelD,x,3.48,1.95,Math.PI/2,0,0);
+  for(let k=0;k<6;k++)dbox(efem,.32,.016,.05,M.alu,x,3.49,1.95,0,k*Math.PI/3,0);
+  dcyl(efem,.06,.06,.05,M.frame,x,3.5,1.95,0,0,0,16);}
+ const eglass=box(efem,3.3,1.0,.04,M.glass,ex,2.78,2.65,false);eglass.castShadow=false;
+ box(efem,3.5,.62,1.4,M.frame,ex,.58,1.95);
+ dslats(efem,ex-.9,.72,2.67,1.2,4,.08);dplate(efem,ex+.95,.58,2.67,.4,0);
+ ledRow(efem,ex+.55,.86,2.67,5,.09,0);
+ loadPorts(efem,3,ex-1.08,1.06,2.03,1.08);
+ for(let i=0;i<3;i++){const x=ex-1.08+i*1.08;
+  [[-.3,-.3],[.3,-.3],[0,.32]].forEach(c=>
+   dcyl(efem,.035,.05,.09,M.steelD,x+c[0],1.14,2.08+c[1],0,0,0,12));
+  dbox(efem,.68,.42,.07,M.frame,x,1.42,1.61);
+  for(let k=0;k<3;k++)dcyl(efem,.022,.022,.03,[M.green,M.amber,M.tealL][k],
+   x-.16+k*.14,1.68,1.66,Math.PI/2,0,0,10);
+  microPlate(efem,'FOUP 0'+(i+1),'300 mm · 25 片',x,2.32,2.47,.42,0);
+  screwCorners(efem,x,1.72,2.46,.7,.7,0);}
+ lightTower(efem,ex-1.62,3.5,2.5);
+ /* pre-aligner + notch sensor at EFEM right end */
+ dbox(efem,.52,.52,.52,M.frame,ex+1.35,1.3,1.7);
+ dcyl(efem,.3,.34,.12,M.steelD,ex+1.35,1.64,1.7,0,0,0,28);
+ waferDisc(efem,.27,ex+1.35,1.72,1.7);
+ dbox(efem,.07,.36,.07,M.frame,ex+1.66,1.78,1.43);
+ dbox(efem,.32,.05,.09,M.teal,ex+1.52,1.94,1.53,0,.5,0);
+ dcyl(efem,.025,.025,.12,M.red,ex+1.42,1.86,1.59,0,0,0,10);
+ cableBundle(efem,[[ex-1.6,3.15,1.4],[ex-1.68,2.1,1.37],[ex-1.55,1.1,1.45]],5,.04);
+ microPlate(efem,'EFEM 前端模块','FFU · 预对准 · 装载口',ex,3.12,2.69,.78,0);
+ call(efem,'前端模块 EFEM','3 个晶圆盒装载口 · 预对准',ex-1.2,3.85,2.25,
+  '晶圆盒在前端模块开盒取片，预对准台校正中心与缺口后，机器人经真空进出腔把晶圆送入量测腔体，复检后原路返回。');
+ /* ===== transfer robot + loadlock, front centre ===== */
+ const robotG=sub([.35,.35,1],1.2);
+ robot(robotG,.55,.32,1.55,.95,-.5);
+ const ll=new THREE.Group();ll.position.set(1.55,.62,.72);robotG.add(ll);
+ box(ll,.85,.95,.85,M.alu,0,.48,0);                     /* loadlock chamber */
+ dbox(ll,.66,.66,.06,M.steelD,0,.52,.45);
+ dbolts(ll,0,.52,.5,.3,12,'z',.024);
+ dbox(ll,.5,.08,.04,M.dark,0,.34,.49);
+ dcyl(ll,.11,.11,.05,M.glass,0,.68,.48,Math.PI/2,0,0,24);
+ dhinge(ll,-.4,.78,.48);dhinge(ll,-.4,.28,.48);
+ dbox(ll,.05,.32,.05,M.dark,.36,.52,.5);
+ dcyl(ll,.17,.21,.4,M.steelD,0,-.12,0,0,0,0,20);
+ for(let k=0;k<4;k++)dtor(ll,.18,.02,M.steel,0,.02-k*.08,0,Math.PI/2,0,0);
+ dgauge(ll,.3,.86,.48,0);ledRow(ll,-.22,.14,.49,5,.09,0);
+ microPlate(ll,'LOADLOCK','真空进出腔',0,1.06,.46,.5,0);
+ dpipe(ll,[[0,-.3,0],[.35,-.45,-.4],[.35,-.3,-.95]],.055,M.steelD);
+ cableBundle(robotG,[[.55,.6,1.25],[.9,1.3,1.1],[1.3,1.7,.95]],4,.04);
+ microPlate(robotG,'WTR 搬运机器人','大气 / 真空交接',.55,.72,1.98,.58,0);
+ call(robotG,'搬运机器人 + 真空进出腔','大气侧取片 · 抽真空后入腔',.95,2.75,1.35,
+  '双臂机器人在大气侧取片放入真空进出腔，腔体抽至真空后内门开启送入量测腔，避免每次开腔破坏电子光学柱的高真空。');
+ /* ===== precision XY stage inside vacuum chamber ===== */
+ const stage=sub([-.45,.45,.55],1.3);
+ const sg=new THREE.Group();sg.position.set(-.7,.62,-.35);stage.add(sg);
+ box(sg,2.5,.42,2.2,M.frame,0,.21,0);                   /* chamber base */
+ box(sg,2.56,.07,2.26,M.granite,0,.46,0);
+ for(let i=0;i<9;i++)dbox(sg,.03,.02,2.05,M.frame,-1.05+i*.26,.51,0);
+ /* chamber walls: rear + sides, front glass door */
+ box(sg,2.5,1.5,.1,M.steel,0,1.2,-1.06);
+ box(sg,.1,1.5,2.2,M.steel,-1.21,1.2,0);
+ box(sg,.1,1.5,2.2,M.steel,1.21,1.2,0);
+ const door=box(sg,2.3,1.42,.05,M.glass,0,1.2,1.08,false);door.castShadow=false;
+ dbox(sg,2.42,.09,.09,M.frame,0,1.94,1.08);dbox(sg,2.42,.09,.09,M.frame,0,.47,1.08);
+ dbox(sg,.09,1.5,.09,M.frame,-1.18,1.2,1.08);dbox(sg,.09,1.5,.09,M.frame,1.18,1.2,1.08);
+ dhinge(sg,-1.24,1.65,1.1);dhinge(sg,-1.24,.75,1.1);
+ dbox(sg,.06,.42,.06,M.dark,1.05,1.2,1.16);
+ dbolts(sg,0,1.2,-1.12,0,0,'z',.03);
+ for(let i=0;i<8;i++)dcyl(sg,.03,.03,.06,M.steelD,-1.05+i*.3,1.88,-1.13,Math.PI/2,0,0,6);
+ /* XY stage stack: X carriage, Y carriage, chuck */
+ box(sg,1.95,.16,1.65,M.steelD,0,.58,0);
+ dbox(sg,2.05,.07,.16,M.copper,0,.55,.86);
+ for(let i=0;i<14;i++)dbox(sg,.09,.09,.17,M.dark,-.88+i*.135,.55,.86);
+ box(sg,1.65,.15,1.45,M.alu,.08,.74,.05);
+ dbox(sg,.14,.06,1.55,M.steel,-.82,.72,0);
+ for(let i=0;i<20;i++)dbox(sg,.15,.07,.015,M.dark,-.82,.72,-.72+i*.075);
+ [[-.62,-.55],[.78,-.55],[-.62,.65],[.78,.65]].forEach(c=>{
+  dcyl(sg,.09,.11,.08,M.rubber,c[0],.86,c[1],0,0,0,18);
+  dtor(sg,.085,.013,M.cyanGlow,c[0],.9,c[1],Math.PI/2,0,0);});
+ cyl(sg,.64,.7,.2,M.dark,.05,.94,.05,44);                /* electrostatic chuck */
+ tor(sg,.6,.025,M.teal,.05,1.05,.05).rotation.x=Math.PI/2;
+ waferDisc(sg,.5,.05,1.07,.05);
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++){const dx=(c-3)*.12,dz=(r-3)*.12;
+  if(dx*dx+dz*dz<.17)dcyl(sg,.014,.014,.05,M.steel,.05+dx,1.09,.05+dz,0,0,0,8);}
+ /* laser interferometer mirrors + encoder readers */
+ dbox(sg,.05,.34,1.3,M.mirror,-.72,1.0,.05);
+ dbox(sg,1.3,.34,.05,M.mirror,.05,1.0,-.68);
+ dbox(sg,.24,.14,.18,M.teal,-.95,.92,-.6);ledRow(sg,-1.03,1.0,-.5,3,.07,0);
+ dbox(sg,.34,.26,.44,M.frame,-1.0,.68,.55);finStack(sg,-1.0,.68,.79,.3,.22,7,0);
+ dbox(sg,.34,.26,.44,M.frame,1.05,.68,.55);finStack(sg,1.05,.68,.79,.3,.22,7,0);
+ dchain(sg,-.95,.42,1.0,.95,.42,1.0,16);
+ cableBundle(sg,[[.9,.6,.8],[1.25,.35,1.05],[.9,.08,1.3]],4,.04);
+ dgauge(sg,.95,1.72,1.12,0);dvalve(sg,-.95,1.62,1.14,.85,M.teal);
+ microPlate(sg,'精密 XY 载台','激光干涉定位 · 亚微米',0,.3,1.14,.66,0);
+ call(stage,'精密 XY 载台','激光干涉定位 · 缺陷坐标复现',-.7,2.95,.75,
+  '精密载台以激光干涉仪实时定位，把晶圆送到光学检测机报出的缺陷坐标处逐点复检；静电吸盘固定晶圆，气浮导轨保证亚微米重复精度。');
+ /* ===== electron optical column above stage ===== */
+ const column=sub([0,1,-.25],1.75);
+ const cg=new THREE.Group();cg.position.set(-.65,1.95,-.3);column.add(cg);
+ cyl(cg,.78,.88,.34,M.steelD,0,.17,0,44);               /* chamber top flange */
+ dbolts(cg,0,.36,0,.8,22,'y',.03);
+ cyl(cg,.58,.72,.55,M.frame,0,.6,0,40);                 /* objective housing */
+ tor(cg,.6,.045,M.teal,0,.42,0).rotation.x=Math.PI/2;
+ cyl(cg,.34,.5,.5,M.dark,0,.18,0,32);                   /* objective lens pole */
+ tor(cg,.36,.035,M.copper,0,.3,0).rotation.x=Math.PI/2;
+ for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.4;         /* stigmator / scan coils */
+  dcyl(cg,.055,.065,.3,M.copper,Math.cos(a)*.62,.62,Math.sin(a)*.62,0,0,a,12);
+  dcyl(cg,.045,.055,.24,M.teal,Math.cos(a+.8)*.55,.95,Math.sin(a+.8)*.55,0,0,a,12);}
+ cyl(cg,.46,.52,1.15,M.steel,0,1.45,0,40);              /* column tube */
+ tor(cg,.5,.05,M.copper,0,1.05,0).rotation.x=Math.PI/2; /* condenser lens 2 */
+ tor(cg,.48,.05,M.teal,0,1.62,0).rotation.x=Math.PI/2;  /* condenser lens 1 */
+ tor(cg,.47,.04,M.steelD,0,1.95,0).rotation.x=Math.PI/2;
+ dbolts(cg,0,2.06,0,.44,16,'y',.024);
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2;            /* column service ports */
+  dcyl(cg,.05,.06,.22,M.frame,Math.cos(a)*.52,1.35,Math.sin(a)*.52,
+   Math.sin(a)*1.2,0,-Math.cos(a)*1.2,12);
+  dcyl(cg,.032,.032,.06,k%2?M.amber:M.tealL,Math.cos(a)*.62,1.35,
+   Math.sin(a)*.62,Math.sin(a)*1.2,0,-Math.cos(a)*1.2,10);}
+ /* gun housing on top: cathode, Wehnelt, anode, HV cable */
+ cyl(cg,.4,.46,.62,M.alu,0,2.38,0,36);
+ tor(cg,.43,.04,M.red,0,2.14,0).rotation.x=Math.PI/2;   /* HV warning ring */
+ cyl(cg,.26,.36,.4,M.steelD,0,2.88,0,30);
+ sph(cg,.27,M.steel,0,3.18,0);
+ dcyl(cg,.07,.1,.34,M.copper,0,3.42,0,0,0,0,16);
+ dtor(cg,.13,.028,M.red,0,3.52,0,Math.PI/2,0,0);
+ for(let k=0;k<8;k++)dtor(cg,.3,.018,M.copper,0,2.62+k*.07,0,Math.PI/2,0,0);
+ dbox(cg,.52,.72,.52,M.dark,.72,2.3,0);                 /* gun power supply */
+ dslats(cg,.72,2.5,.27,.38,4,.08);ledRow(cg,.55,2.02,.27,4,.09,0);
+ microPlate(cg,'高压电源','电子枪加速电压',.72,2.78,.28,.46,0);
+ cableBundle(cg,[[.45,2.62,.15],[.25,3.0,.3],[.05,3.38,.12]],3,.05);
+ dpipe(cg,[[.72,1.95,.2],[.95,1.3,.45],[.8,.6,.7]],.04,M.black);
+ dgauge(cg,-.52,1.85,.28,-.7);dvalve(cg,-.58,1.2,.3,.85,M.teal);
+ microPlate(cg,'电子光学柱','电子枪 · 聚光镜 · 物镜',0,1.45,.54,.62,0);
+ /* mu-metal shield rings + column support frame */
+ [[-.95,-.95],[.95,-.95],[-.95,.95],[.95,.95]].forEach(c=>
+  dbox(cg,.14,2.6,.14,M.frame,c[0],1.15,c[1]));
+ dbox(cg,2.05,.14,.14,M.frame,0,2.48,-.95);dbox(cg,2.05,.14,.14,M.frame,0,2.48,.95);
+ dbox(cg,.14,.14,2.05,M.frame,-.95,2.48,0);dbox(cg,.14,.14,2.05,M.frame,.95,2.48,0);
+ call(column,'电子光学柱','电子枪 · 电磁透镜组 · 扫描线圈',-.65,5.15,.35,
+  '电子光学柱竖直架在载台正上方：顶部电子枪发射电子束，聚光镜与物镜逐级聚焦，扫描线圈偏转束斑在缺陷处逐行扫描成像。');
+ call(column,'电子枪','场发射阴极 · 高压加速',-.65,5.85,-.3,
+  '电子枪位于柱体顶端，场发射阴极在高压下放出电子并加速成束；维护时须断高压并确认放电，阴极更换后需重新抽真空烘烤。');
+ call(column,'物镜','末级聚焦 · 束斑落到晶圆',.35,2.75,.45,
+  '物镜是柱体最下端的末级电磁透镜，把电子束聚焦成纳米级束斑落到晶圆表面，工作距离越短分辨率越高。');
+ /* ===== secondary-electron detector on chamber side ===== */
+ const det=sub([1,.75,.2],1.35);
+ const dg2=new THREE.Group();dg2.position.set(1.05,1.75,-.3);det.add(dg2);
+ const dArm=cyl(dg2,.17,.22,.95,M.steel,-.35,.1,0,26);dArm.rotation.z=1.15;
+ tor(dg2,.2,.032,M.teal,-.62,.28,0).rotation.y=Math.PI/2;
+ cyl(dg2,.3,.36,.85,M.steelD,.28,.28,0,32);             /* scintillator housing */
+ tor(dg2,.33,.035,M.copper,.28,.62,0).rotation.x=Math.PI/2;
+ cyl(dg2,.2,.26,.45,M.dark,.28,.9,0,26);                /* photomultiplier */
+ dcyl(dg2,.06,.06,.3,M.copper,.28,1.25,0,0,0,0,12);
+ box(dg2,.72,.95,.72,M.shellD,.95,.35,0);               /* signal processor */
+ dslats(dg2,.95,.62,.37,.5,4,.08);ledRow(dg2,.72,.18,.37,5,.09,0);
+ dbox(dg2,.5,.36,.03,M.screen,.95,.42,.38);
+ for(let k=0;k<5;k++)dbox(dg2,.05,.2,.012,M.cyanGlow,.78+k*.09,.38,.4);
+ microPlate(dg2,'探测器','二次电子 · 缺陷成像',.55,.95,.42,.54,0);
+ cableBundle(dg2,[[.28,1.1,.2],[.6,1.0,.45],[.9,.85,.35]],4,.04);
+ dpipe(dg2,[[.95,-.1,-.2],[1.25,-.6,-.6],[1.25,-1.2,-1.0]],.04,M.black);
+ call(det,'二次电子探测器','闪烁体 + 光电倍增管',1.7,3.55,.15,
+  '电子束轰击晶圆激发的二次电子被侧方探测器收集，闪烁体转成光信号后由光电倍增管放大，逐点拼出缺陷的高倍率图像供分类判定。');
+ /* ===== vacuum system at rear ===== */
+ const vac=sub([.75,.35,-1],1.35);
+ pump(vac,2.55,.05,-1.85,1.05);                         /* dry pump */
+ pump(vac,1.15,.05,-2.0,.8);                            /* turbo backing */
+ const ion=new THREE.Group();ion.position.set(.35,.62,-1.55);vac.add(ion);
+ cyl(ion,.32,.38,1.35,M.steelD,0,.68,0,32);             /* ion pump */
+ for(let k=0;k<5;k++)dtor(ion,.36,.028,M.teal,0,.3+k*.24,0,Math.PI/2,0,0);
+ cyl(ion,.18,.24,.34,M.frame,0,1.52,0,24);
+ dbolts(ion,0,1.7,0,.2,10,'y',.022);
+ dgauge(ion,.34,1.15,.22,-.6);ledRow(ion,-.18,.35,.37,4,.09,0);
+ microPlate(ion,'离子泵','超高真空维持',0,.82,.4,.5,0);
+ pipe(vac,[[.35,2.3,-1.55],[-.1,2.55,-1.2],[-.55,2.4,-.85]],.085,M.steel);
+ pipe(vac,[[1.15,1.55,-2.0],[1.8,1.9,-1.9],[2.55,1.75,-1.85]],.07,M.steelD);
+ for(let k=0;k<4;k++)dtor(vac,.11,.02,M.copper,1.45+k*.3,1.83,-1.93,0,Math.PI/2,0);
+ box(vac,1.25,1.85,.85,M.shellD,3.55,1.2,-1.8);         /* vacuum controller */
+ dslats(vac,3.55,1.75,-1.36,.8,6,.09);
+ dbox(vac,.72,.5,.03,M.screen,3.55,1.05,-1.36);
+ for(let k=0;k<4;k++)dbox(vac,.6,.045,.012,M.cyanGlow,3.55,.9+k*.11,-1.34);
+ ledRow(vac,3.25,.55,-1.36,5,.1,0);dplate(vac,3.8,.32,-1.36,.36,0);
+ dhinge(vac,2.96,1.7,-1.35);dhinge(vac,2.96,.7,-1.35);
+ cableBundle(vac,[[3.1,1.9,-2.1],[2.2,2.15,-2.25],[1.2,1.9,-2.3]],4,.045);
+ call(vac,'真空系统','离子泵 + 涡轮泵 + 干泵',2.2,3.15,-1.85,
+  '电子束必须在高真空里飞行：干泵粗抽、涡轮泵精抽、离子泵维持超高真空，真空度不足时电子枪联锁禁止加高压。');
+ /* ===== operator console front-right ===== */
+ const cons=sub([1.1,.4,1],1.3);
+ const cgx=new THREE.Group();cgx.position.set(2.95,.32,1.35);cgx.rotation.y=-.28;cons.add(cgx);
+ box(cgx,1.7,.12,.85,M.frame,0,.78,0);                  /* desk top */
+ [[-.75,-.32],[.75,-.32],[-.75,.32],[.75,.32]].forEach(c=>
+  dbox(cgx,.09,.78,.09,M.steelD,c[0],.39,c[1]));
+ box(cgx,1.5,.62,.7,M.shellD,0,.38,-.02);               /* PC cabinet */
+ dslats(cgx,-.35,.52,.34,.7,4,.08);ledRow(cgx,.35,.6,.34,4,.09,0);
+ dplate(cgx,.42,.3,.34,.36,0);
+ [[-.42],[.42]].forEach((c,ci)=>{                       /* dual monitors */
+  dbox(cgx,.09,.5,.09,M.frame,c[0],1.1,-.28);
+  const mon=box(cgx,.78,.54,.05,M.dark,c[0],1.52,-.28);mon.rotation.x=-.08;
+  const face=dbox(cgx,.68,.44,.02,M.screen,c[0],1.52,-.25);face.rotation.x=-.08;
+  for(let k=0;k<4;k++)dbox(cgx,.55-k*.08,.04,.012,M.cyanGlow,
+   c[0]-.03,1.38+k*.1,-.235);
+  dcyl(cgx,.09,.09,.015,M.tealL,c[0]+.2,1.62,-.235,Math.PI/2,0,0,20);});
+ dbox(cgx,.95,.035,.34,M.dark,0,.86,.18);               /* keyboard */
+ for(let r=0;r<3;r++)for(let k=0;k<11;k++)
+  dbox(cgx,.065,.018,.07,M.steelD,-.4+k*.08,.885,.08+r*.09);
+ dbox(cgx,.14,.04,.2,M.dark,.68,.86,.18);               /* mouse */
+ dcyl(cgx,.045,.045,.03,M.red,-.68,.87,.18,0,0,0,16);   /* E-stop */
+ dtor(cgx,.07,.014,M.amber,-.68,.865,.18,Math.PI/2,0,0);
+ microPlate(cgx,'操作控制台','缺陷图复检 · 分类判定',0,1.02,.44,.6,0);
+ cableBundle(cgx,[[.5,.75,-.35],[.85,.45,-.6],[1.1,.15,-.95]],4,.04);
+ lightTower(cons,3.85,1.15,.75);
+ call(cons,'操作控制台','缺陷图像复检 · 人工分类',2.95,2.85,1.6,
+  '操作员在控制台调出光学检测机的缺陷坐标与坐标图，电子束逐点复检成像后人工或自动分类，判定缺陷类型并回馈制程。');
+ /* electron beam: gun -> lenses -> wafer, plus secondary path to detector */
+ beam(CTX.root,[[-.65,5.35,-.3],[-.65,3.6,-.3],[-.65,2.15,-.3],[-.65,1.72,-.3]],.03);
+ beam(CTX.root,[[-.65,1.72,-.3],[.05,1.95,-.3],[.43,2.03,-.3]],.016);
+ glassBox(CTX.root,8.1,5.7,4.5,0,3.05,-.2);
+ shellBox(CTX.root,8.4,5.95,4.8,0,3.18,-.2);
+ return{target:[0,2.35,-.15],dist:14.6};}
+
+/* ===== 12 FACILITY subfab (dense, open bay — no tool shell) =====
+   Gas cabinets row (rear-left) -> VMB valve manifold -> overhead pipe
+   rack layers; scrubber tower rear-right; dry-pump row front-left;
+   UPW tank + polisher front-right; chemical drum area with double
+   containment; CDU chemical supply; split exhaust ducts overhead. */
 function buildFacility(){
- baseFrame(CTX.root,12.4,6.4,0,0,.25);
+ baseFrame(CTX.root,12.6,6.6,0,0,.25);
+ box(CTX.root,12.4,.22,6.4,M.dark,0,.12,0);
+ const strip=(w,d,x,y,z)=>{const s=box(CTX.root,w,.035,d,M.amber,x,y,z,false);
+  s.castShadow=false;return s;};
+ strip(12.4,.06,0,.25,3.21);strip(12.4,.06,0,.25,-3.21);
+ strip(.06,6.4,-6.21,.25,0);strip(.06,6.4,6.21,.25,0);
+ /* painted walkway + floor drains + support columns */
+ dbox(CTX.root,11.6,.02,.85,M.teal,0,.24,.15);
+ for(let i=0;i<12;i++)dbox(CTX.root,.5,.025,.09,M.white,-5.5+i*1.0,.245,.15);
+ for(let i=0;i<6;i++){dcyl(CTX.root,.13,.15,.05,M.steelD,-5+i*2,.25,-1.35,0,0,0,20);
+  dtor(CTX.root,.13,.018,M.frame,-5+i*2,.28,-1.35,Math.PI/2,0,0);}
+ [[-6.0,-3.0],[6.0,-3.0],[-6.0,3.0],[6.0,3.0],[0,-3.0],[0,3.0]].forEach(c=>{
+  box(CTX.root,.3,5.4,.3,M.frame,c[0],2.95,c[1]);
+  dbox(CTX.root,.52,.14,.52,M.dark,c[0],.32,c[1]);
+  dbolts(CTX.root,c[0],.42,c[1],.2,4,'y',.03);
+  dbox(CTX.root,.34,.5,.34,M.amber,c[0],.75,c[1]);});
+ /* ===== specialty-gas cabinets, rear-left row ===== */
  const gasCab=sub([-1,.5,-.6],1.6);
- for(let i=0;i<3;i++){
-  const g=new THREE.Group();g.position.set(-4.6+i*1.85,.28,-2.3);gasCab.add(g);
-  box(g,1.65,2.7,.95,M.shellD,0,1.35,0);
-  box(g,1.4,2.2,.05,M.glass,0,1.45,.5,false);
-  for(let k=0;k<2;k++){
-   cyl(g,.27,.29,1.85,[M.teal,M.amber,M.red][i],-.36+k*.72,1.05,.12,22);
-   cyl(g,.09,.09,.24,M.brass,-.36+k*.72,2.1,.12,12);
-   tor(g,.11,.025,M.dark,-.36+k*.72,2.28,.12).rotation.x=Math.PI/2;}
-  box(g,1.2,.4,.3,M.frame,0,2.45,.25);
-  lightTower(g,.65,2.75,.3);}
- call(gasCab,'特气柜','双瓶自动切换 · 泄漏侦测',-2.75,3.75,-2.3);
+ const gasDefs=[['SiH₄ 硅烷柜',M.teal],['NF₃ / NH₃ 柜',M.amber],['Cl₂ / HCl 柜',M.red]];
+ gasDefs.forEach((gd,i)=>{
+  const g=new THREE.Group();g.position.set(-4.85+i*1.9,.28,-2.45);gasCab.add(g);
+  box(g,1.7,2.75,.98,M.shellD,0,1.38,0);
+  dbox(g,1.46,2.25,.04,M.glass,0,1.48,.5);
+  dbox(g,1.7,.16,1.02,M.frame,0,2.84,0);
+  for(let k=0;k<2;k++){const bx=-.38+k*.76;
+   cyl(g,.28,.3,1.9,gd[1],bx,1.08,.1,26);               /* gas cylinder */
+   tor(g,.29,.03,M.steelD,bx,.55,.1).rotation.x=Math.PI/2;
+   tor(g,.29,.03,M.steelD,bx,1.6,.1).rotation.x=Math.PI/2;
+   cyl(g,.1,.16,.26,M.brass,bx,2.14,.1,16);             /* cylinder valve */
+   dtor(g,.12,.026,M.dark,bx,2.34,.1,Math.PI/2,0,0);
+   dbox(g,.2,.05,.05,M.dark,bx,2.34,.1);
+   dcyl(g,.045,.045,.34,M.steel,bx+.22,2.05,.28,0,0,0,10);
+   dgauge(g,bx+.22,2.28,.34,0);
+   dvalve(g,bx-.24,2.02,.3,.8,k?M.teal:M.red);
+   dbox(g,.34,.42,.03,M.white,bx,1.25,.42);             /* cylinder label */
+   dbox(g,.26,.07,.035,k?M.amber:M.red,bx,1.38,.43);
+   for(let r=0;r<3;r++)dbox(g,.26,.03,.035,M.dark,bx,1.22-r*.09,.43);}
+  box(g,1.3,.42,.34,M.frame,0,2.52,.28);                /* auto-changeover panel */
+  ledRow(g,-.45,2.6,.46,6,.11,0);
+  dbox(g,.5,.16,.03,M.screen,.32,2.48,.46);
+  for(let k=0;k<3;k++)dbox(g,.4,.03,.012,M.cyanGlow,.32,2.44+k*.05,.48);
+  dslats(g,-.45,.32,.51,.7,3,.08);
+  dhinge(g,-.8,2.2,.52);dhinge(g,-.8,.75,.52);
+  dbox(g,.05,.36,.05,M.dark,.74,1.45,.53);
+  dcyl(g,.05,.05,.06,M.red,.6,.45,.52,Math.PI/2,0,0,14);/* leak detector head */
+  dtor(g,.075,.016,M.amber,.6,.45,.53,0,0,0);
+  microPlate(g,gd[0],'双瓶自动切换 · 泄漏侦测',0,2.98,.3,.66,0);
+  lightTower(g,.68,2.95,.32);
+  dpipe(g,[[0,2.92,-.2],[0,3.5,-.55],[.4,3.85,-.75]],.05,M.copper);
+  cableBundle(g,[[-.8,2.6,-.45],[-.9,1.6,-.5],[-.8,.5,-.45]],4,.04);});
+ call(gasCab,'特气柜','双瓶自动切换 · 泄漏侦测联锁',-2.95,4.15,-2.2,
+  '特气柜内双钢瓶一用一备自动切换，柜体负压抽气；泄漏侦测器报警时自动关瓶阀并切断供应，硅烷、氯气等特气在此集中管控。');
+ /* ===== VMB valve manifold box, rear centre ===== */
  const vmb=sub([0,1,-.8],1.5);
- box(vmb,3.6,1.5,.6,M.alu,1.6,1.6,-2.6);
- for(let i=0;i<8;i++){const x=.15+i*.42;
-  box(vmb,.24,.7,.16,M.steel,x,1.65,-2.22);
-  tor(vmb,.09,.02,i%3?M.teal:M.red,x,1.25,-2.18);
-  cyl(vmb,.035,.035,.5,M.copper,x,2.25,-2.35,10);}
- pipe(vmb,[[.1,2.55,-2.4],[1.6,2.75,-2.4],[3.1,2.55,-2.4]],.06,M.steel);
- call(vmb,'气体分配箱 VMB','阀门箱 · 送往各机台',1.6,3.35,-2.6);
+ const vg=new THREE.Group();vg.position.set(1.55,.28,-2.6);vmb.add(vg);
+ box(vg,3.7,1.6,.62,M.alu,0,1.55,0);
+ dbox(vg,3.5,1.4,.04,M.glass,0,1.55,.33);
+ dbox(vg,3.7,.14,.66,M.frame,0,2.42,0);
+ dbox(vg,3.7,.3,.66,M.frame,0,.68,0);
+ for(let i=0;i<8;i++){const x=-1.55+i*.44;
+  box(vg,.26,.78,.18,M.steel,x,1.62,.22);               /* valve stick */
+  dcyl(vg,.04,.04,.55,M.copper,x,2.28,.1,0,0,0,10);
+  dtor(vg,.1,.022,i%3?M.teal:M.red,x,1.18,.34,0,0,0);   /* handwheel */
+  dbox(vg,.18,.025,.025,i%3?M.teal:M.red,x,1.18,.34);
+  dgauge(vg,x,1.98,.36,0);
+  dcyl(vg,.028,.028,.05,i%2?M.green:M.amber,x+.09,1.42,.34,Math.PI/2,0,0,10);
+  dbox(vg,.2,.14,.02,M.white,x,.92,.35);
+  dbox(vg,.15,.035,.025,i%3?M.teal:M.red,x,.95,.36);}
+ pipe(vg,[[-1.7,2.62,-.05],[0,2.82,-.05],[1.7,2.62,-.05]],.06,M.steel);
+ for(let i=0;i<5;i++){const x=-1.32+i*.66;
+  dcyl(vg,.04,.04,.42,M.copper,x,2.72,-.05,0,0,0,10);
+  dvalve(vg,x,2.98,-.05,.8,i%2?M.teal:M.amber);}
+ [[-1.65],[1.65]].forEach(c=>box(vg,.18,1.5,.18,M.frame,c[0],.75,-.15));
+ dslats(vg,-1.2,.68,.34,.9,2,.08);ledRow(vg,.9,.68,.34,5,.1,0);
+ microPlate(vg,'VMB 气体分配箱','阀门箱 · 分送各机台',0,2.62,.36,.72,0);
+ cableBundle(vg,[[-1.8,2.3,-.35],[-1.9,1.4,-.4],[-1.8,.5,-.35]],4,.04);
+ call(vmb,'气体分配箱 VMB','阀门箱 · 一路进多路出',1.55,3.85,-2.35,
+  'VMB 把特气柜来的一路气体经阀门组、调压与过滤后分送到各台机台，每一路可独立关断吹扫，维修时隔离单台不影响整线。');
+ /* ===== scrubber tower, rear-right ===== */
  const scrub=sub([1.1,.6,-.5],1.6);
- const sc=new THREE.Group();sc.position.set(4.9,.28,-2.2);scrub.add(sc);
- cyl(sc,.85,.95,3.1,M.steel,0,1.55,0,40);
- for(let i=0;i<4;i++)tor(sc,.9,.05,M.teal,0,.7+i*.7,0).rotation.x=Math.PI/2;
- cyl(sc,.4,.6,.7,M.steelD,0,3.45,0,28);
- pipe(sc,[[0,3.8,0],[0,4.4,-.5],[.8,4.7,-.9]],.13,M.steelD);
- box(sc,.9,1.2,.7,M.frame,1.25,.6,0);vents(sc,.6,1.25,.95,.37,4);
- call(scrub,'尾气处理装置','燃烧/水洗 · 排入排气总管',4.9,4.55,-2.2);
+ const sc=new THREE.Group();sc.position.set(4.95,.28,-2.3);scrub.add(sc);
+ cyl(sc,.88,.98,3.15,M.steel,0,1.58,0,44);
+ for(let i=0;i<4;i++)tor(sc,.92,.05,M.teal,0,.7+i*.72,0).rotation.x=Math.PI/2;
+ dbolts(sc,0,.32,0,.92,20,'y',.03);
+ cyl(sc,.42,.64,.72,M.steelD,0,3.5,0,30);
+ tor(sc,.46,.04,M.copper,0,3.82,0).rotation.x=Math.PI/2;
+ pipe(sc,[[0,3.86,0],[0,4.5,-.5],[.85,4.8,-.9]],.14,M.steelD);
+ dcyl(sc,.2,.2,.5,M.frame,.85,4.55,-.9,0,0,0,20);       /* exhaust fan inlet */
+ for(let k=0;k<6;k++)dbox(sc,.34,.03,.08,M.alu,.85,4.82,-.9,0,k*Math.PI/3,0);
+ /* burner chamber + quench + packed-bed sight glasses */
+ cyl(sc,.6,.68,.8,M.frame,-1.05,.55,.35,32);
+ tor(sc,.63,.04,M.red,-1.05,.9,.35).rotation.x=Math.PI/2;
+ dcyl(sc,.09,.12,.4,M.copper,-1.05,1.15,.35,0,0,0,14);
+ dtor(sc,.14,.03,M.amber,-1.05,1.42,.35,Math.PI/2,0,0);
+ dpipe(sc,[[-.7,.85,.35],[-.35,1.2,.15],[-.2,1.7,0]],.09,M.steelD);
+ for(let i=0;i<3;i++){dbox(sc,.1,.62,.05,M.glass,.9,.95+i*.85,.3);
+  dbox(sc,.06,.4,.02,[M.tealL,M.amber,M.cyanGlow][i],.92,.85+i*.85,.32);}
+ box(sc,.95,1.35,.75,M.frame,1.3,.68,.25);              /* scrubber controller */
+ dslats(sc,1.3,1.05,.64,.65,5,.09);
+ dbox(sc,.62,.44,.03,M.screen,1.3,.55,.64);
+ for(let k=0;k<3;k++)dbox(sc,.5,.04,.012,M.cyanGlow,1.3,.44+k*.1,.66);
+ ledRow(sc,1.05,.22,.64,5,.1,0);dplate(sc,1.55,1.28,.64,.36,0);
+ dgauge(sc,-.55,2.6,.78,-.6);dvalve(sc,.62,1.5,.72,.95,M.teal);
+ dpipe(sc,[[.62,1.3,.72],[.95,.8,.95],[.95,.15,1.25]],.05,M.copper);
+ microPlate(sc,'尾气处理 Scrubber','燃烧 + 水洗 · 排入总管',0,2.35,.95,.72,0);
+ lightTower(sc,1.3,1.45,.55);
+ cableBundle(sc,[[1.3,1.35,-.1],[.7,2.2,-.6],[.2,3.1,-.5]],4,.045);
+ call(scrub,'尾气处理装置 Scrubber','燃烧 / 水洗 · 失效联锁停机',4.95,5.35,-2.05,
+  '机台尾气先经燃烧分解硅烷、氨等可燃有毒气体，再水洗去除酸性产物后排入厂务排气总管；Scrubber 失效会联锁停机防止尾气回灌。');
+ /* ===== dry-pump row, front-left ===== */
  const pumps=sub([-.7,-.2,.9],1.5);
- for(let i=0;i<4;i++)pump(pumps,-4.4+i*1.85,.28,1.35,1.05);
- pipe(pumps,[[-4.4,2.0,1.35],[-1.6,2.3,1.35],[1.2,2.0,1.35]],.09,M.steelD);
- call(pumps,'干式真空泵组','干式泵 · 集中排气',-1.6,3.0,1.35);
+ for(let i=0;i<4;i++){
+  const px=-4.55+i*1.9;
+  pump(pumps,px,.28,1.85,1.12);
+  const pg=new THREE.Group();pg.position.set(px,.28,1.85);pumps.add(pg);
+  dbox(pg,.72,.5,.06,M.frame,.1,.62,.62);
+  dslats(pg,-.05,.72,.66,.45,3,.08);
+  ledRow(pg,.28,.45,.66,4,.09,0);
+  microPlate(pg,'干泵 '+(i+1),'Edwards iXH 型',.1,1.02,.64,.5,0);
+  dcyl(pg,.07,.07,.5,M.copper,-.45,1.35,-.3,0,0,0,12);
+  dvalve(pg,-.45,1.66,-.3,.85,i%2?M.teal:M.amber);
+  dgauge(pg,.55,1.25,.45,-.5);
+  dpipe(pg,[[.35,.35,.5],[.7,.12,.85],[.7,-.1,1.2]],.045,M.steelD);
+  cableBundle(pg,[[-.55,.9,-.45],[-.75,.5,-.6],[-.6,.05,-.5]],3,.04);}
+ pipe(pumps,[[-4.55,2.35,1.55],[-1.7,2.65,1.55],[1.15,2.35,1.55]],.1,M.steelD);
+ for(let i=0;i<4;i++){const x=-4.55+i*1.9;
+  dpipe(pumps,[[x,1.95,1.85],[x,2.3,1.62]],.075,M.steel);
+  dtor(pumps,.11,.024,i%2?M.teal:M.red,x,2.18,1.72,Math.PI/2.4,0,0);}
+ microPlate(pumps,'干式真空泵组','集中排气 · 氮气吹扫',-1.7,2.95,1.72,.72,0);
+ call(pumps,'干式真空泵组','干式泵 · 无油真空 · 集中排气',-1.7,3.55,1.95,
+  'subfab 干泵为上层 CVD、蚀刻等机台提供无油真空，泵体氮气吹扫稀释可燃气体，排气汇入 Scrubber 处理后排放。');
+ /* ===== UPW tank + polisher, front-right ===== */
  const upw=sub([.9,.4,.9],1.5);
- const ug=new THREE.Group();ug.position.set(3.6,.28,1.5);upw.add(ug);
- cyl(ug,.95,1.0,2.5,M.shellD,0,1.25,0,40);
- tor(ug,.97,.05,M.teal,0,1.9,0).rotation.x=Math.PI/2;
- cyl(ug,.5,.7,.5,M.alu,0,2.75,0,28);
- for(let i=0;i<3;i++){cyl(ug,.3,.34,1.7,M.steel,1.45,0.85,-.7+i*.7,24);
-  tor(ug,.32,.04,M.copper,1.45,1.45,-.7+i*.7).rotation.x=Math.PI/2;}
- pipe(ug,[[.8,2.3,0],[1.45,2.0,-.7]],.06,M.steel);
- pipe(ug,[[.8,2.3,0],[1.45,2.0,.7]],.06,M.steel);
- call(upw,'超纯水系统','储罐 + 抛光混床',3.9,3.75,1.5);
+ const ug=new THREE.Group();ug.position.set(3.35,.28,1.75);upw.add(ug);
+ cyl(ug,.98,1.04,2.55,M.shellD,0,1.28,0,44);
+ tor(ug,1.0,.05,M.teal,0,1.95,0).rotation.x=Math.PI/2;
+ tor(ug,1.0,.05,M.steelD,0,.65,0).rotation.x=Math.PI/2;
+ dbolts(ug,0,.3,0,.98,20,'y',.03);
+ cyl(ug,.5,.72,.52,M.alu,0,2.82,0,30);
+ dcyl(ug,.09,.09,.42,M.steel,0,3.28,0,0,0,0,14);
+ dtor(ug,.14,.03,M.teal,0,3.52,0,Math.PI/2,0,0);
+ dbox(ug,.1,1.7,.05,M.glass,1.0,1.35,.28);               /* level sight glass */
+ dbox(ug,.06,1.15,.02,M.cyanGlow,1.02,1.12,.3);
+ dgauge(ug,-.72,2.25,.72,-.7);dvalve(ug,.68,.75,.78,.95,M.teal);
+ microPlate(ug,'UPW 储罐','18.2 MΩ·cm 超纯水',0,1.55,1.06,.66,0);
+ for(let i=0;i<3;i++){const pz=-.75+i*.75;               /* polisher / filter columns */
+  cyl(ug,.3,.34,1.75,M.steel,1.6,.88,pz,28);
+  tor(ug,.32,.04,M.copper,1.6,1.5,pz).rotation.x=Math.PI/2;
+  tor(ug,.32,.04,M.teal,1.6,.45,pz).rotation.x=Math.PI/2;
+  cyl(ug,.14,.18,.3,M.frame,1.6,1.9,pz,18);
+  dgauge(ug,1.6,1.28,pz+.33,0);
+  dvalve(ug,1.6,2.12,pz,.75,i%2?M.teal:M.amber);
+  microPlate(ug,['抛光混床','紫外杀菌','终端过滤'][i],'UPW 循环回路',1.6,.88,pz+.36,.46,0);}
+ pipe(ug,[[.85,2.35,0],[1.6,2.1,-.75]],.06,M.steel);
+ pipe(ug,[[.85,2.35,0],[1.6,2.1,.75]],.06,M.steel);
+ pipe(ug,[[1.6,.35,-.75],[1.6,.2,.75],[1.1,.05,1.25]],.055,M.steelD);
+ box(ug,.8,.95,.65,M.frame,-1.25,.48,.55);               /* UPW pump skid */
+ cyl(ug,.24,.24,.7,M.teal,-1.25,1.25,.55,24);
+ finStack(ug,-1.25,.55,.9,.55,.6,9,0);ledRow(ug,-1.45,.85,.9,4,.09,0);
+ dpipe(ug,[[-1.0,.9,.3],[-.6,1.2,.1],[-.35,1.7,0]],.06,M.steel);
+ cableBundle(ug,[[-1.6,1.1,.2],[-1.75,.6,-.3],[-1.55,.05,-.6]],4,.04);
+ call(upw,'超纯水系统 UPW','储罐 + 抛光混床 · 循环供水',3.9,4.15,2.0,
+  '超纯水电阻率达 18.2 MΩ·cm，经抛光混床、紫外杀菌与终端过滤后循环送往清洗机台，回水再处理；大漏水是 subfab 重点防范事故。');
+ /* ===== CDU chemical supply + drum area with containment ===== */
+ const chem=sub([-1.15,.3,.75],1.35);
+ const cdu=new THREE.Group();cdu.position.set(-5.35,.28,-.55);chem.add(cdu);
+ box(cdu,1.5,2.3,.95,M.shellD,0,1.15,0);
+ dbox(cdu,1.26,1.8,.04,M.glass,0,1.25,.49);
+ cyl(cdu,.42,.46,1.35,M.amber,-.3,.85,.08,30);
+ tor(cdu,.44,.032,M.steelD,-.3,1.2,.08).rotation.x=Math.PI/2;
+ cyl(cdu,.15,.15,.2,M.dark,-.3,1.63,.08,16);
+ box(cdu,.52,.72,.55,M.frame,.42,.5,.05);
+ cyl(cdu,.15,.15,.55,M.steel,.42,1.12,.05,18);
+ finStack(cdu,.42,.55,.34,.4,.5,7,0);ledRow(cdu,.26,.78,.34,4,.09,0);
+ dvalve(cdu,-.3,1.82,.28,.85,M.red);dgauge(cdu,.05,1.72,.5,0);
+ dhinge(cdu,-.7,1.85,.51);dhinge(cdu,-.7,.65,.51);
+ dbox(cdu,.05,.32,.05,M.dark,.64,1.2,.52);
+ microPlate(cdu,'CDU 化学品供应','自动补液 · 双层管路',0,2.12,.52,.62,0);
+ lightTower(cdu,.58,2.38,.3);
+ dpipe(cdu,[[0,2.3,-.2],[0,2.95,-.6],[.45,3.3,-.85]],.05,M.copper);
+ call(chem,'化学品供应 CDU','自动补液 · 液位联锁',-5.35,3.35,-.3,
+  'CDU 把化学品从桶区自动补送到机台日用罐，液位、泄漏与压力联锁控制补液阀，输送全程双层管路防外泄。');
+ /* drums on double-containment pallets, front-left corner */
+ const drumCols=[M.red,M.amber,M.teal,M.steelD];
+ for(let i=0;i<4;i++){
+  const g=new THREE.Group();
+  g.position.set(-5.55+(i%2)*1.25,.28,.85+Math.floor(i/2)*1.25);chem.add(g);
+  box(g,1.12,.2,1.12,M.dark,0,.1,0);                    /* containment pallet */
+  dbox(g,1.12,.24,.06,M.amber,0,.24,.55);dbox(g,1.12,.24,.06,M.amber,0,.24,-.55);
+  dbox(g,.06,.24,1.12,M.amber,.55,.24,0);dbox(g,.06,.24,1.12,M.amber,-.55,.24,0);
+  for(let k=0;k<5;k++)dbox(g,1.0,.04,.09,M.frame,0,.22,-.4+k*.2);
+  cyl(g,.41,.45,1.28,drumCols[i],0,.86,0,30);
+  tor(g,.43,.032,M.steelD,0,1.18,0).rotation.x=Math.PI/2;
+  tor(g,.43,.032,M.steelD,0,.55,0).rotation.x=Math.PI/2;
+  cyl(g,.14,.14,.18,M.dark,.16,1.58,.1,16);
+  dcyl(g,.05,.05,.3,M.brass,-.2,1.6,-.12,0,0,0,10);
+  dvalve(g,-.2,1.82,-.12,.8,i%2?M.red:M.teal);
+  dbox(g,.42,.5,.03,M.white,0,.92,.45);
+  dbox(g,.32,.09,.035,drumCols[i],0,1.08,.46);
+  for(let r=0;r<3;r++)dbox(g,.32,.035,.035,M.dark,0,.92-r*.11,.46);
+  dcyl(g,.045,.045,.06,M.red,.48,.34,.48,Math.PI/2,0,0,12);}
+ microPlate(chem,'化学品桶区','双层围堰 · 防漏托盘',-4.92,1.15,2.32,.66,0);
+ call(chem,'化学品桶区','双层围堰 · 分类存放 · 泄漏侦测',-4.92,2.6,1.6,
+  '化学品桶按酸、碱、溶剂分类存放在带围堰的防漏托盘上，围堰容积可容纳整桶泄漏，地面泄漏侦测报警后由 ERC 依化学品类别处置。');
+ /* ===== overhead pipe-rack layers + split exhaust ducts ===== */
  const pipes=sub([0,1.2,0],1.8);
- [[-1.2,M.copper,.07],[-.55,M.steel,.09],[.1,M.teal,.06],[.75,M.steelD,.11]].forEach(p=>{
-  pipe(pipes,[[-5.6,4.15,p[0]],[0,4.35,p[0]],[5.6,4.15,p[0]]],p[2],p[1]);});
- for(let i=0;i<6;i++){const x=-4.5+i*1.8;
-  box(pipes,.14,.9,2.6,M.frame,x,4.75,-.2);
-  tor(pipes,.14,.03,i%2?M.red:M.teal,x,3.95,.75);}
- pipe(pipes,[[-2.75,3.1,-2.3],[-2.75,4.2,-1.2]],.06,M.copper);
- pipe(pipes,[[4.9,4.5,-2.2],[4.9,4.35,.75]],.1,M.steelD);
- call(pipes,'架空管路层','特气/排气/超纯水分层敷设',0,5.55,-.2);
- const chem=sub([-1.2,.3,.9],1.3);
- for(let i=0;i<3;i++){
-  const g=new THREE.Group();g.position.set(-5.5,.28,-.4+i*1.15);chem.add(g);
-  cyl(g,.4,.44,1.25,[M.red,M.amber,M.teal][i],0,.63,0,26);
-  box(g,1.0,.18,1.0,M.dark,0,.09,0);
-  cyl(g,.13,.13,.2,M.dark,0,1.36,0,12);}
- call(chem,'化学品桶区','双层围堰 · 防漏托盘',-5.5,2.15,.75);
- return{target:[0,1.9,0],dist:16.5};}
-/* ===== 13 AMHS OHT ===== */
-function buildOHT(){
- const rail=sub([0,1,0],1.8);
- [[-1.15],[1.15]].forEach(c=>{
-  box(rail,13,.34,.3,M.frame,0,4.85,c[0]);
-  box(rail,13,.1,.5,M.steelD,0,5.08,c[0]);
-  box(rail,13,.06,.08,M.teal,0,4.66,c[0]+(c[0]>0?.19:-.19),false);});
- for(let i=0;i<7;i++){const x=-5.4+i*1.8;
-  box(rail,.14,1.1,2.9,M.frame,x,5.65,0);
-  cyl(rail,.05,.05,.9,M.steelD,x,6.15,-1.15,10);
-  cyl(rail,.05,.05,.9,M.steelD,x,6.15,1.15,10);}
- const curve=tor(rail,1.15,.16,M.frame,6.5,4.85,0,Math.PI);curve.rotation.x=Math.PI/2;curve.rotation.z=0;
- call(rail,'天车轨道','双轨环线 · 非接触供电',-3.6,5.85,-1.15);
- const veh=sub([0,.55,0],1.5);
- const vg=new THREE.Group();vg.position.set(-.6,4.05,0);veh.add(vg);
- box(vg,1.7,.62,1.9,M.shell,0,.35,0);
- box(vg,1.5,.3,1.7,M.shellD,0,.78,0);
- [[-.6,-1.15],[.6,-1.15],[-.6,1.15],[.6,1.15]].forEach(c=>{
-  const w=cyl(vg,.24,.24,.16,M.dark,c[0],.95,c[1],24);w.rotation.x=Math.PI/2;
-  cyl(vg,.09,.09,.2,M.steel,c[0],.95,c[1],14).rotation.x=Math.PI/2;});
- box(vg,.5,.22,.06,M.dark,.86,.4,0,false);
- cyl(vg,.06,.06,.05,M.green,.9,.55,.4,12).rotation.z=Math.PI/2;
- cyl(vg,.06,.06,.05,M.amber,.9,.55,-.4,12).rotation.z=Math.PI/2;
- vents(vg,.9,0,.35,.97,3);
- lightTower(vg,-.7,.85,.75);
- call(veh,'天车车辆','行走轮组 · 障碍物感测',-.6,5.65,.6);
- const hoist=sub([0,-.5,0],1.6);
- const hg=new THREE.Group();hg.position.set(-.6,3.95,0);hoist.add(hg);
- box(hg,.85,.4,.85,M.frame,0,-.1,0);
- cyl(hg,.3,.3,.34,M.teal,0,-.42,0,24);
- [[-.32,-.32],[.32,-.32],[-.32,.32],[.32,.32]].forEach(c=>
-  cyl(hg,.018,.018,1.35,M.dark,c[0],-1.15,c[1],8));
- box(hg,.9,.14,.9,M.steelD,0,-1.85,0);
- [[-.32,-.32],[.32,.32]].forEach(c=>box(hg,.16,.22,.16,M.dark,c[0],-2.0,c[1]));
- call(hoist,'升降机构','钢索升降 · 摆动抑制',-.6,3.15,.75);
- const load=sub([0,-1,0],1.7);
- foup(load,-.6,.62,0,0,false);
- call(load,'晶圆盒 FOUP','25 片 · 顶部抓取法兰',-.6,2.15,.75);
- const stocker=sub([-1.2,.2,0],1.4);
- const st=new THREE.Group();st.position.set(-4.9,0,1.9);stocker.add(st);
- box(st,2.2,3.6,1.7,M.shellD,0,1.8,0);
- box(st,1.9,3.1,.06,M.glass,0,1.85,.88,false);
- for(let r=0;r<4;r++)for(let c=0;c<2;c++)
-  foup(st,-.5+c*1.0,.35+r*.82,.45,0,false);
- box(st,.3,3.3,.3,M.frame,1.35,1.8,.5);
- robot(st,1.35,.2,1.15,.7,-.8);
- call(stocker,'暂存库','晶圆盒暂存 · 内部机器人',-4.9,4.05,1.9);
- const port=sub([1.2,-.2,0],1.3);
- box(port,2.6,1.9,1.9,M.shellD,4.3,.95,1.75);
- box(port,2.6,.14,1.5,M.frame,4.3,1.98,1.75);
- foup(port,4.3,2.05,1.75,0,true);
- box(port,1.1,.7,.05,M.dark,4.3,1.25,2.73,false);
- box(port,1.0,.6,.02,M.cyanGlow,4.3,1.25,2.77,false).castShadow=false;
- lightTower(port,5.45,1.95,1.15);
- call(port,'机台装载口','天车直达投放点',4.3,3.75,1.75);
- const floorG=sub([0,-.6,0],1.0);
- box(floorG,7.5,.1,2.6,M.dark,.4,.05,-2.2);
- for(let i=0;i<5;i++)box(floorG,1.15,1.5,1.9,M.shellD,-2.6+i*1.5,.85,-2.2);
- call(floorG,'下方机台列','洁净室设备区',.4,2.15,-2.2);
- return{target:[0,2.5,0],dist:15.5};}
+ [[-1.55,M.copper,.065,'特气'],[-.95,M.steel,.09,'大宗气'],[-.35,M.teal,.06,'UPW'],
+  [.3,M.steelD,.11,'排气'],[.95,M.amber,.055,'化学品']].forEach((p,pi)=>{
+  pipe(pipes,[[-5.9,4.35,p[0]],[0,4.55,p[0]],[5.9,4.35,p[0]]],p[2],p[1]);
+  pipe(pipes,[[-5.9,4.62,p[0]],[0,4.8,p[0]],[5.9,4.62,p[0]]],p[2]*.7,p[1]);
+  for(let i=0;i<6;i++){const x=-4.6+i*1.84;
+   dtor(pipes,p[2]+.045,.02,M.frame,x,4.45+((x+5.9)/11.8)*.1,p[0],0,Math.PI/2,0);
+   if((i+pi)%3===0)dbox(pipes,.3,.16,.03,M.white,x,4.18,p[0]+.09);}});
+ for(let i=0;i<7;i++){const x=-5.4+i*1.8;                /* rack cross beams + hangers */
+  box(pipes,.15,.16,3.3,M.frame,x,4.95,-.3);
+  dcyl(pipes,.04,.04,.85,M.steelD,x,5.45,-1.7,0,0,0,10);
+  dcyl(pipes,.04,.04,.85,M.steelD,x,5.45,1.1,0,0,0,10);
+  dbox(pipes,.1,.55,.1,M.frame,x,4.62,-1.55);
+  dbox(pipes,.1,.55,.1,M.frame,x,4.62,.95);
+  if(i%2===0){dtor(pipes,.13,.026,i%4?M.teal:M.red,x,4.05,.3,0,0,0);
+   dcyl(pipes,.04,.04,.34,M.brass,x,4.22,.3,0,0,0,10);}}
+ /* drops from rack to equipment */
+ dpipe(pipes,[[-2.95,4.4,-1.55],[-2.95,3.7,-2.1],[-2.95,3.25,-2.4]],.055,M.copper);
+ dpipe(pipes,[[1.55,4.45,-1.55],[1.55,3.8,-2.15],[1.55,3.35,-2.5]],.06,M.steel);
+ dpipe(pipes,[[4.95,4.5,.3],[4.95,4.85,-1.2],[4.95,4.75,-2.15]],.11,M.steelD);
+ dpipe(pipes,[[3.35,4.4,-.35],[3.35,3.9,.9],[3.35,3.6,1.65]],.06,M.teal);
+ dpipe(pipes,[[-1.7,4.45,.3],[-1.7,3.4,1.1],[-1.7,2.75,1.5]],.09,M.steelD);
+ dpipe(pipes,[[-5.35,4.4,.95],[-5.35,3.6,.2],[-5.35,2.85,-.45]],.055,M.amber);
+ for(let i=0;i<5;i++){const x=-4.4+i*2.2;
+  dvalve(pipes,x,4.08,-.95,.85,i%2?M.teal:M.red);
+  dgauge(pipes,x+.26,4.32,-.82,0);}
+ microPlate(pipes,'架空管路层','特气 / 排气 / UPW 分层敷设',0,5.25,-.25,.85,0);
+ call(pipes,'架空管路层','特气 · 大宗气 · UPW · 排气分层',0,5.95,-.3,
+  'subfab 架空管路分层敷设：特气双层管、大宗气、超纯水、化学品与排气各行其道并以色环标识，检修时按层隔离关断。');
+ /* split exhaust ducts along rear wall */
+ const exhaust=sub([.4,.9,-1],1.3);
+ [[4.95,M.red,'酸排'],[4.5,M.teal,'碱排'],[4.05,M.amber,'溶剂 VOC 排']].forEach((d,i)=>{
+  box(exhaust,9.6,.34,.42,M.steelD,.4,d[0],-2.95);
+  dbox(exhaust,9.6,.07,.46,d[1],.4,d[0]+.2,-2.95);
+  for(let k=0;k<12;k++)dbox(exhaust,.05,.38,.46,M.frame,-4.0+k*.8,d[0],-2.95);
+  microPlate(exhaust,d[2],'排气分流',-3.6+i*3.4,d[0],-2.72,.52,0);});
+ for(let i=0;i<4;i++){const x=-3.6+i*2.4;
+  dpipe(exhaust,[[x,4.0,-2.9],[x,3.45,-2.75],[x+.25,3.1,-2.6]],.08,M.steelD);
+  dtor(exhaust,.1,.024,i%2?M.red:M.teal,x,3.68,-2.82,Math.PI/2.5,0,0);}
+ ledRow(exhaust,-.4,3.78,-2.72,7,.12,0);
+ call(exhaust,'排气分流系统','酸 / 碱 / 溶剂 VOC / 热排分开',.4,5.65,-2.9,
+  '厂务排气按酸、碱、溶剂 VOC 与热排分流，避免酸碱混合结晶或溶剂与氧化剂反应；排气风机停机是 ERC 疏散判定的重要信号。');
+ /* faint bay outline only — open subfab, no tool enclosure */
+ glassBox(CTX.root,12.5,5.6,6.5,0,3.05,0);
+ return{target:[0,2.0,0],dist:16.8};}
 
 /* ===== module meta ===== */
 const MODULES=[
@@ -1571,7 +3679,7 @@ function applyCam(){
  const sp=Math.sin(cam.pol),x=cam.target.x+cam.dist*sp*Math.sin(cam.az),
  y=cam.target.y+cam.dist*Math.cos(cam.pol),z=cam.target.z+cam.dist*sp*Math.cos(cam.az);
  camera.position.set(x,Math.max(y,.6),z);camera.lookAt(cam.target);}
-const VIEWS=[['01 全景',.58,1.18,1],['02 双台俯视',.58,.3,1.05],['03 曝光近景',.4,1.14,.52],['04 剖面',0,1.3,1.0]];
+const VIEWS=[['01 全景',.58,1.18,1],['02 俯视',.58,.3,1.05],['03 近景',.4,1.14,.52],['04 剖面',0,1.3,1.0]];
 let baseDist=15;
 const isMobile=()=>innerWidth<=760;
 function fitDist(mult){return baseDist*(mult||1)*(isMobile()?1.19:1)*(1+explodeT*.35);}
@@ -1643,7 +3751,9 @@ function applyHighlight(i){clearHighlight();if(i<0||!CTX.calls[i])return;
    o.userData.origMat=o.material;o.material=sel?hlMat(o.material):dimMat(o.material);}});});}
 function cacheOccluders(){occluders=[];
  CTX.subs.forEach(s=>s.g.traverse(o=>{
-  if(o.isMesh&&!o.userData.shell&&o.material!==M.glass){o.userData.grp=s.g;occluders.push(o);}}));}
+  if(o.isMesh&&!o.userData.shell&&o.material!==M.glass){
+   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+   if(o.geometry.boundingSphere.radius>.38){o.userData.grp=s.g;occluders.push(o);}}}));}
 function buildCalloutEls(){
  callEls.forEach(e=>{e.el.remove();if(e.lab)e.lab.remove();});callEls=[];
  if(!CTX)return;
@@ -1686,7 +3796,7 @@ function updateCallouts(){
  const items=[];
  callEls.forEach((e,i)=>{
   e.c.a.getWorldPosition(_v);const dist=camera.position.distanceTo(_v);
-  if(frameNo%8===0&&occluders.length){
+  if(frameNo%20===0&&occluders.length){
    _dir.copy(_v).sub(camera.position).normalize();
    raycaster.set(camera.position,_dir);raycaster.far=dist-.9;
    const hits=raycaster.intersectObjects(occluders,false);
@@ -1768,7 +3878,7 @@ $('explode').addEventListener('input',e=>{explodeTarget=e.target.value/100;});
 $('btnLabels').onclick=()=>{labelsOn=!labelsOn;$('btnLabels').classList.toggle('on',labelsOn);if(!labelsOn){clearHighlight();$('labelCard').classList.remove('open');}else if(selCall>=0)selectCall(selCall);};
 $('btnPanel').onclick=()=>$('panel').classList.toggle('open');
 document.querySelectorAll('#panel .tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();});
-$('mods').innerHTML=MODULES.slice(0,1).map((m,i)=>'<button data-i="'+i+'"><b>'+m.no+'</b>'+m.mod+'（先看这台）</button>').join('');
+$('mods').innerHTML=MODULES.map((m,i)=>'<button data-i="'+i+'"><b>'+m.no+'</b>'+m.mod+'</button>').join('');
 document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{
  explodeT=0;explodeTarget=0;$('explode').value=0;loadModule(+b.dataset.i);});
 let wasMobile=isMobile();
