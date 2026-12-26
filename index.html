@@ -1,148 +1,92 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><script>(function(){var H="f157c83137729867c7f3d4aa78a2acc37099860e00a4eefd0a598b7695a93496";if(sessionStorage.getItem("site_auth")==H)return;document.documentElement.style.visibility="hidden";window.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.style.cssText="position:fixed;inset:0;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:999999;font-family:sans-serif;visibility:visible";d.innerHTML="<div style='font-size:20px'>请输入密码</div><input id=gate-pw type=password style='padding:10px 14px;font-size:16px;border-radius:8px;border:none'><button id=gate-go style='padding:10px 28px;font-size:16px;border-radius:8px;border:none;background:#3a7ca5;color:#fff'>进入</button><div id=gate-err style='color:#f66'></div>";document.body.appendChild(d);document.documentElement.style.visibility="visible";async function check(){var v=document.getElementById("gate-pw").value;var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));var x=[...new Uint8Array(b)].map(e=>e.toString(16).padStart(2,"0")).join("");if(x==H){sessionStorage.setItem("site_auth",H);d.remove();}else{document.getElementById("gate-err").textContent="密码错误";}}document.getElementById("gate-go").onclick=check;document.getElementById("gate-pw").onkeydown=function(e){if(e.key=="Enter")check();};});})();</script><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>晶圆厂设备结构图鉴</title><script>window.addEventListener('error',function(e){var d=document.getElementById('err');
-if(d){d.style.display='block';d.textContent='页面加载出错：'+(e.message||'未知错误')+'。请刷新，或换 Safari/Chrome 打开。';}});</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晶圆厂设备图鉴 · 3D 深化版</title>
+<script>window.addEventListener('error',function(e){const el=document.getElementById('err');if(el){el.hidden=false;el.textContent='三维画面启动失败。请使用支持 WebGL 的浏览器打开。 '+e.message;}});</script>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#050608;color:#e8eef2;
-font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}
-#gl{position:fixed;inset:0;touch-action:none}
-#leaders{position:fixed;inset:0;pointer-events:none;z-index:3}
-.hud{position:fixed;left:0;right:0;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;
-background:linear-gradient(180deg,rgba(5,6,8,.94),rgba(5,6,8,0));pointer-events:none}
-.hud .row{display:flex;align-items:center;gap:10px;pointer-events:auto}
-.bar{width:3px;height:30px;background:#e8eef2}
-#modNo{font-size:11px;letter-spacing:.22em;color:#7d8b96}
-#eqName{font-size:19px;font-weight:700;letter-spacing:.04em;line-height:1.15}
-.badge{border:1px solid #7c5cd6;color:#c4b5fd;border-radius:4px;padding:2px 8px;font-size:11px;letter-spacing:.12em;white-space:nowrap}
-#eqSub{font-size:12px;color:#93a5b1;margin-top:2px}
-.spacer{flex:1}
-.seg{display:flex;background:rgba(10,12,15,.92);border:1px solid #2b313a;border-radius:2px;overflow:hidden}
-.seg button{background:none;border:0;color:#93a5b1;padding:8px 12px;font-size:12px;letter-spacing:.1em;cursor:pointer}
-.seg button.on{background:#3b1230;color:#f0abfc;font-weight:700}
-.iconbtn{background:rgba(10,12,15,.92);border:1px solid #2b313a;color:#c9d6de;border-radius:2px;
-padding:8px 11px;font-size:12px;cursor:pointer;letter-spacing:.08em}
-.iconbtn.on{color:#f0abfc;border-color:#a21caf}
-#explodeWrap{display:flex;align-items:center;gap:8px;background:rgba(10,12,15,.92);
-border:1px solid #2b313a;border-radius:2px;padding:6px 12px}
-#explodeWrap label{font-size:11px;letter-spacing:.14em;color:#93a5b1}
-#explode{width:130px;accent-color:#e879f9}
-#explodeVal{font-size:12px;color:#f0abfc;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
-#mods{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:6px;overflow-x:auto;
-padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(5,6,8,.95),rgba(5,6,8,0));
-scrollbar-width:none}
-#mods::-webkit-scrollbar{display:none}
-#mods button{flex:0 0 auto;background:rgba(10,12,15,.92);border:1px solid #2b313a;color:#aebfca;
-border-radius:2px;padding:7px 11px;font-size:12px;cursor:pointer;text-align:left;line-height:1.25}
-#mods button b{display:block;font-size:10px;color:#7d8b96;letter-spacing:.18em;font-weight:600}
-#mods button.on{border-color:#a21caf;color:#fff}
-#mods button.on b{color:#2dd4bf}
-#views{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(52px + env(safe-area-inset-bottom));
-z-index:10;display:flex;gap:0;background:rgba(10,12,15,.94);border:1px solid #2b313a}
-#views button{background:none;border:0;border-right:1px solid #2b313a;color:#9aa7b4;
-padding:9px 14px;font-size:11px;letter-spacing:.14em;cursor:pointer;white-space:nowrap}
-#views button:last-child{border-right:0}
-#views button.on{color:#fff;box-shadow:inset 0 2px #e879f9}
-.dot{position:fixed;z-index:6;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;
-background:rgba(5,6,8,.9);border:1.5px solid #e8eef2;color:#fff;font-size:11px;font-weight:700;
-display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;
-touch-action:manipulation;padding:0;box-shadow:0 0 8px rgba(0,0,0,.7)}
-.dot::after{content:'';position:absolute;inset:-11px;border-radius:50%}
-.dot.sel{z-index:8;background:#e879f9;border-color:#fff;color:#2a0a2e;box-shadow:0 0 0 5px rgba(232,121,249,.35)}
-.dot.occ{opacity:.32}
-.mlabel{position:fixed;z-index:7;max-width:196px;pointer-events:auto;cursor:pointer;
-background:rgba(5,6,8,.82);border:1px solid #3b4652;border-left:2px solid #67e8f9;border-radius:2px;backdrop-filter:blur(6px);box-shadow:0 4px 16px rgba(0,0,0,.45);
-padding:5px 9px;color:#fff;transform:translateY(-50%)}
-.mlabel b{display:block;font-size:11.5px;letter-spacing:.06em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlabel span{display:block;font-size:10.5px;color:#9aa7b4;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlabel.sel{border-color:#e879f9;border-left-color:#e879f9;background:rgba(42,10,46,.95)}
-.mlabel.occ{opacity:.45}
-#labelCard{position:fixed;z-index:12;left:50%;transform:translateX(-50%);width:min(600px,calc(100% - 20px));
-bottom:calc(68px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:flex-start;
-background:rgba(10,17,24,.97);border:1px solid #a21caf;border-radius:3px;padding:13px 15px;
-box-shadow:0 10px 34px rgba(0,0,0,.6)}
-#labelCard.open{display:flex}
-#labelCard .n{flex:0 0 32px;height:32px;border-radius:50%;background:#e879f9;color:#2a0a2e;font-weight:800;
-display:flex;align-items:center;justify-content:center;font-size:15px}
-#labelCard b{display:block;font-size:17px;line-height:1.3;color:#fff}
-#labelCard span{display:block;font-size:13px;color:#f0abfc;line-height:1.45;margin-top:2px}
-#labelCard p{margin:6px 0 0;font-size:14px;color:#d7e3ea;line-height:1.6}
-#labelCard button{margin-left:auto;background:none;border:0;color:#c9d6de;font-size:22px;
-padding:2px 8px;cursor:pointer;min-width:44px;min-height:44px}
-#panelBody .pi{cursor:pointer;border-radius:2px;padding-left:6px;padding-right:6px}
-#panelBody .pi.sel{background:rgba(88,28,135,.4);outline:1px solid #a21caf}
-#err{position:fixed;z-index:99;left:12px;right:12px;top:40%;display:none;background:#3b1220;color:#fecdd3;
-border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:14px;line-height:1.6}
-#panel{position:fixed;z-index:11;right:12px;top:118px;width:300px;max-height:calc(100% - 220px);
-background:rgba(13,20,27,.94);border:1px solid #2b313a;border-radius:2px;display:none;flex-direction:column;overflow:hidden}
-#panel.open{display:flex}
-#panel .tabs{display:flex;border-bottom:1px solid #2b313a}
-#panel .tabs button{flex:1;background:none;border:0;color:#93a5b1;padding:10px;font-size:13px;cursor:pointer}
-#panel .tabs button.on{color:#f0abfc;font-weight:700;box-shadow:inset 0 -2px #e879f9}
-#panelBody{overflow-y:auto;padding:12px 14px;font-size:13px;line-height:1.55}
-#panelBody h4{margin:10px 0 4px;font-size:12px;letter-spacing:.14em;color:#e8eef2}
-#panelBody h4:first-child{margin-top:0}
-#panelBody .pi{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(42,58,69,.5)}
-#panelBody .pi i{flex:0 0 20px;height:20px;border-radius:50%;background:#262b33;color:#e8eef2;
-font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
-#panelBody .pi b{font-size:13px}#panelBody .pi span{display:block;color:#93a5b1;font-size:12px}
-.haz{display:inline-block;background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.5);
-color:#ddd6fe;border-radius:20px;padding:2px 9px;margin:2px 3px 2px 0;font-size:12px}
-#hint{position:fixed;left:12px;bottom:86px;z-index:9;font-size:11px;color:#667885;letter-spacing:.06em}
-@media(max-width:760px){
- #eqName{font-size:15px;white-space:nowrap}#eqSub{display:none}
- .badge{font-size:10px;padding:2px 6px;letter-spacing:.04em}
- .iconbtn{white-space:nowrap;font-size:11px;padding:7px 8px}
- .seg button{padding:7px 8px;font-size:11px}
- #explode{width:74px}
- #panel{left:10px;right:10px;width:auto;top:auto;bottom:150px;max-height:46%}
- #views{bottom:calc(104px + env(safe-area-inset-bottom));max-width:calc(100% - 16px);overflow-x:auto}
- #views button{padding:8px 10px}
- .mlabel{width:94px;max-width:94px;padding:2px 5px}
- .mlabel b{font-size:10px;white-space:normal;line-height:1.22;letter-spacing:.02em}
- .dot{width:20px;height:20px;font-size:10px}
- .mlabel span{display:none}
- #hint{display:none}
- #labelCard{bottom:calc(150px + env(safe-area-inset-bottom))}
-}
-
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#152437;--muted:#53677a;--line:#dce5ed;--teal:#087b73;--paper:#f3f7fa}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e4a63a;outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,h4,p{margin:0}
+.mast{height:78px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#103f48;color:#a2f3df;font-size:28px}
+.brand h1{font-size:20px;letter-spacing:.045em}.brand p,.edition{font-size:12px;color:var(--muted)}.brand p{margin-top:3px}
+#navToggle{display:none}
+.workspace{display:grid;grid-template-columns:184px minmax(0,1fr) 338px;min-height:calc(100dvh - 78px)}
+#catalog{background:#fff;border-right:1px solid var(--line);padding:22px 12px}
+#catalog h2{font-size:13px;margin:0 8px 14px;color:var(--muted);display:flex;justify-content:space-between}
+#mods{display:grid;gap:4px}
+#mods button{border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);padding:9px 8px;text-align:left;display:flex;align-items:flex-start;gap:8px}
+#mods button:hover{background:#f0f6f7}
+#mods button[aria-current=true]{background:#def3ed;border-color:#acceca;color:#085a56}
+.modIndex{font:12px ui-monospace,monospace;color:var(--teal);padding-top:3px}
+#mods strong{display:block;font-size:13px}#mods small{display:block;font-size:10px;line-height:1.4;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.center{padding:20px;min-width:0}
+.equipment{margin:0 0 14px}#modNo{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.1em}#eqName{font-size:clamp(23px,3vw,36px);line-height:1.25;margin:4px 0}#eqSub{color:var(--muted);line-height:1.5}
+#stage{position:relative;isolation:isolate;overflow:hidden;background:#142331;border-radius:12px;height:clamp(420px,59vh,740px);color:#eaf5ff}
+#gl,#pins{position:absolute;inset:0;width:100%;height:100%}#gl{touch-action:none;cursor:grab}#gl:active{cursor:grabbing}#pins{pointer-events:none}
+.stageTop,.stageBottom,.slice,#viewTools{position:absolute;display:flex;gap:7px;z-index:2}.stageTop{top:12px;left:12px;right:12px}.stageBottom{bottom:12px;left:12px;right:12px;justify-content:space-between;flex-wrap:wrap}.slice{top:54px;left:12px;align-items:center;background:#122332;padding:8px;border-radius:6px;font-size:12px}.slice input{width:82px}.slice select{color:#ecfbff;background:#1e3b49;border:1px solid #66818d}
+#viewTools{right:12px;top:43%;flex-direction:column}
+.segment,.explode{display:flex;align-items:center;background:#10202e;border:1px solid #4d6576;border-radius:7px;overflow:hidden}
+.stageTop button,.stageBottom button,#viewTools button{color:#e0eff7;background:#10202e;border:0;padding:7px 10px;font-size:12px;min-height:32px}
+.segment button+button{border-left:1px solid #415c69}
+.stageTop .darkButton,#viewTools button{border:1px solid #4d6576;border-radius:7px}
+#stage button[aria-pressed=true]{background:#a9efe0;color:#10433f;font-weight:700}
+#viewTools button{min-width:42px;padding-inline:5px}.explode{gap:6px;padding:4px 7px;font-size:12px}.explode input{width:clamp(64px,8vw,122px)}
+input[type=range]{accent-color:#5bdfc5}output{font-variant-numeric:tabular-nums;min-width:33px}
+.dot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:grid;place-items:center;min-width:29px;height:29px;padding:0 5px;border-radius:999px;border:1px solid #a2d4d0;background:#112c39;color:#fff;font-weight:700;box-shadow:0 2px 6px #0018;font-size:12px}.dot.selected{z-index:1;box-shadow:0 0 0 4px #86ecd76b}
+#err{position:absolute;inset:auto 16px 110px;padding:15px;background:#632b36;color:white;border-radius:8px;z-index:4}
+.stageMeta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);padding:9px 0 0}
+.flow{margin-top:16px;border:1px solid var(--line);background:white;border-radius:10px;padding:13px}.flowHead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.flowHead h3{font-size:15px}.flowHead span{font-size:11px;color:var(--muted)}#steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.plain,#steps button{border:1px solid #bdd2da;background:#f4fafb;border-radius:6px;color:#164e55;padding:7px 10px}#steps button{font-size:12px}#steps button[aria-pressed=true],.plain[aria-pressed=true]{background:#c6f0e5;border-color:#5ca79e;color:#10433f}
+#stepNote{font-size:13px;line-height:1.65;color:#40576b}
+.inspector{background:white;border-left:1px solid var(--line);min-width:0}.tabs{display:flex;padding:16px 16px 0;border-bottom:1px solid var(--line);gap:5px}.tabs button{flex:1;padding:9px;border:0;background:white;color:var(--muted);border-bottom:3px solid transparent}.tabs button[aria-pressed=true]{border-color:#15897e;color:#086258;font-weight:700}
+#panelBody{padding:16px;max-height:calc(100dvh - 132px);overflow:auto}.detail{background:#edf8f6;border:1px solid #d2e9e4;border-radius:8px;padding:12px;margin-bottom:15px}.detail h3{font-size:17px;line-height:1.45}.detail small{display:block;color:#16665e;margin:5px 0;font-size:12px}.detail p,.copy p,.copy dd{font-size:14px;line-height:1.75;overflow-wrap:anywhere}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px}
+.searchLabel{display:block;font-weight:700;margin-bottom:6px}.search{width:100%;border:1px solid #bacdd8;border-radius:6px;padding:9px 10px;color:var(--ink)}.count{font-size:12px;color:var(--muted);margin:7px 0}.part{width:100%;display:flex;align-items:flex-start;gap:9px;border:0;border-bottom:1px solid var(--line);background:white;color:var(--ink);text-align:left;padding:10px 5px}.part:hover,.part[aria-pressed=true]{background:#eaf7f4}.part .number,.detail .number{font:12px ui-monospace,monospace;color:var(--teal);padding:3px 5px;background:#d9eee9;border-radius:4px}.part b,.part small{display:block}.part small{color:var(--muted);font-size:12px;margin-top:3px}.copy h3{font-size:17px;margin:0 0 8px}.copy h4{margin:14px 0 5px}.copy dl{margin:8px 0}.copy dt{font-weight:700;margin-top:12px;color:#086258}.copy dd{margin:3px 0}.copy .note{background:#eef3f8;padding:10px;border-radius:6px;margin-top:14px;color:#344c61}.haz{display:inline-block;border:1px solid #efd6af;background:#fff7e9;border-radius:5px;padding:4px 6px;margin:3px 3px 0 0;font-size:12px;color:#633f1a}
+@media(max-width:1180px){.workspace{grid-template-columns:152px minmax(0,1fr) 300px}.center{padding:14px}}
+@media(max-width:980px){.workspace{grid-template-columns:minmax(0,1fr) 286px}.mast{height:66px;padding:0 14px}#navToggle{display:block}.edition{display:none}#catalog{display:none;grid-column:1/-1;border-bottom:1px solid var(--line)}#catalog.open{display:block}#mods{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#panelBody{max-height:calc(100dvh - 120px)}}
+@media(max-width:680px){.workspace{display:block}.center{padding:12px}.equipment{margin-bottom:10px}#stage{height:clamp(365px,57vh,570px)}.stageMeta{font-size:10px}.stageMeta span:first-child{max-width:70%}.inspector{border-left:0;border-top:1px solid var(--line)}#panelBody{max-height:none}.brand h1{font-size:17px}.brand p{font-size:11px}.mark{width:34px;height:34px}.stageTop,.stageBottom{left:8px;right:8px;gap:5px}.stageTop button,.stageBottom button{padding-inline:7px}.flow{margin-top:12px}}
+.statusLink{font-size:inherit;background:none;border:0;color:#09665e;padding:0;text-align:right;text-decoration:underline}.statusLink:disabled{color:var(--muted);text-decoration:none;cursor:default}
 </style></head><body>
-<canvas id="gl"></canvas>
-<svg id="leaders"></svg>
-<div class="hud">
- <div class="row">
-  <div class="bar"></div>
-  <div><div id="modNo">01 / 黄光</div><div id="eqName">ASML NXE:3800E</div></div>
-  <div class="badge" id="eqBadge">0.33 NA EUV 极紫外</div>
-  <div class="spacer"></div>
-  <button class="iconbtn" id="btnPanel">部件 / 危害</button>
- </div>
- <div class="row" style="margin-top:8px;flex-wrap:wrap">
-  <div class="seg" id="modeSeg">
-   <button data-mode="shell">外壳</button>
-   <button data-mode="xray" class="on">透视</button>
-   <button data-mode="open">打开</button>
+<header class="mast">
+ <div class="brand"><span class="mark" aria-hidden="true">◇</span><div><h1>晶圆厂设备图鉴</h1><p>设备结构与工艺原理</p></div></div>
+ <button id="navToggle" class="plain" aria-expanded="false" aria-controls="catalog">选择设备</button>
+ <span class="edition">交互式工程示意</span>
+</header>
+<main class="workspace">
+ <nav id="catalog" aria-label="设备目录"><h2>设备目录 <span>12</span></h2><div id="mods"></div></nav>
+ <section class="center" aria-label="三维模型与工艺导览">
+  <div class="equipment"><div id="modNo"></div><h2 id="eqName"></h2><p id="eqSub"></p></div>
+  <div id="stage">
+   <canvas id="gl" aria-label="设备三维模型"></canvas>
+   <div id="pins"></div>
+   <div class="stageTop">
+    <div id="modeSeg" class="segment" aria-label="外壳显示">
+     <button data-mode="shell">外壳</button><button data-mode="xray">透视</button><button data-mode="open">去外壳</button>
+    </div>
+    <button id="btnLabels" class="darkButton" aria-pressed="true">编号</button>
+    <button id="btnSlice" class="darkButton" aria-pressed="false">剖切</button>
+   </div>
+   <div id="sliceControls" class="slice" hidden>
+    <label for="sliceAxis">剖切轴</label><select id="sliceAxis"><option value="z">前后 Z</option><option value="x">左右 X</option><option value="y">上下 Y</option></select>
+    <label for="sliceDepth">深度</label><input id="sliceDepth" type="range" min="0" max="100" value="50"><output id="sliceVal">50%</output>
+   </div>
+   <div id="viewTools"><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="缩小">−</button><button id="resetView" aria-label="复位视角">复位</button></div>
+   <div class="stageBottom">
+    <div id="views" class="segment"><button data-view="hero">斜视</button><button data-view="front">正视</button><button data-view="top">俯视</button><button data-view="side">侧视</button></div>
+    <div class="explode"><label for="explode">爆炸</label><input id="explode" type="range" min="0" max="100" value="0"><output id="explodeVal">0%</output></div>
+   </div>
+   <div id="err" role="alert" hidden></div>
   </div>
-  <div id="explodeWrap">
-   <label>爆炸图</label>
-   <input type="range" id="explode" min="0" max="100" value="0">
-   <span id="explodeVal">0%</span>
-  </div>
-  <button class="iconbtn on" id="btnLabels">标注</button>
-  <div class="spacer"></div>
-  <div id="eqSub"></div>
- </div>
-</div>
-<div id="panel">
- <div class="tabs"><button data-tab="parts" class="on">部件清单</button><button data-tab="erc">危害（ERC）</button></div>
- <div id="panelBody"></div>
-</div>
-<div id="views"></div>
-<div id="hint">拖拽旋转 · 点编号看部件说明 · 拉爆炸图滑杆拆解子系统</div>
-<div id="labelCard"><div class="n" id="lcN">1</div><div><b id="lcName"></b><span id="lcSpec"></span><p id="lcFn"></p></div><button id="lcClose" aria-label="关闭标注">×</button></div>
-<div id="err"></div>
-<div id="mods"></div>
+  <div class="stageMeta"><span>拖动旋转 · Shift / 右键拖动平移 · 滚轮 / 双指缩放</span><button id="viewStatus" class="statusLink" disabled>整机视图</button></div>
+  <section class="flow"><div class="flowHead"><h3 id="flowTitle"></h3><span>点步骤定位部件</span></div><div id="steps"></div><p id="stepNote"></p></section>
+ </section>
+ <aside class="inspector" aria-label="部件说明">
+  <div class="tabs" aria-label="说明类型"><button data-tab="parts">部件</button><button data-tab="principle">原理</button><button data-tab="erc">危害</button></div>
+  <div id="panelBody"></div>
+ </aside>
+</main>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -159,15 +103,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const canvas=document.getElementById('gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.5:1.8));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 if('useLegacyLights' in renderer)renderer.useLegacyLights=false;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x050608);
-scene.fog=new THREE.Fog(0x050608,24,58);
-const camera=new THREE.PerspectiveCamera(40,1,.1,220);
-scene.add(new THREE.HemisphereLight(0xd7e6f2,0x14181d,1.12));
+scene.background=new THREE.Color(0x182a39);
+scene.fog=new THREE.Fog(0x182a39,42,105);
+const camera=new THREE.PerspectiveCamera(40,1,.025,220);
+scene.add(new THREE.HemisphereLight(0xe0f2ff,0x8194a1,1.45));
 /* tiny procedural studio environment for metal/glass reflections */
 try{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();
  es.background=new THREE.Color(0x111820);
@@ -183,11 +127,11 @@ sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;
 sun.shadow.bias=-0.0004;scene.add(sun);
 const rim=new THREE.DirectionalLight(0x9fc4d8,.42);rim.position.set(-11,6,-9);scene.add(rim);
-const fill=new THREE.DirectionalLight(0xa9cbe4,.5);fill.position.set(-6,4,11);scene.add(fill);
+const fill=new THREE.DirectionalLight(0xc6e8ff,1.02);fill.position.set(-6,4,11);scene.add(fill);
 const beamLight=new THREE.PointLight(0xe879f9,1.5,15);beamLight.position.set(1.2,3.2,0);scene.add(beamLight);
 /* light blue-grey reflective cleanroom floor, fading into black */
 const floor=new THREE.Mesh(new THREE.CircleGeometry(60,72),
- new THREE.MeshStandardMaterial({color:0x333a42,roughness:.5,metalness:.28,envMapIntensity:.55}));
+ new THREE.MeshStandardMaterial({color:0x3c5261,roughness:.5,metalness:.28,envMapIntensity:.55}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(72,72,0x6d7c8a,0x4e5a66);
 grid.position.y=.005;grid.material.transparent=true;grid.material.opacity=.11;scene.add(grid);
@@ -3974,7 +3918,7 @@ const MODULES=[
   erc:{gas:['H₂ 吹扫','CO₂ 激光气'],chem:['光刻胶（涂胶显影侧）'],energy:['EUV 极紫外辐射','高压真空','激光 CO₂ 高功率'],note:'光源区 H₂ 泄漏与 EUV 辐射为主要危害；维护涉及锡靶材与集光镜污染。'}},
  {id:'track',no:'02',mod:'涂胶显影',name:'TEL CLEAN TRACK',badge:'涂胶 / 显影',sub:'涂胶显影一体机 · 与曝光机联机',build:buildTrack,
   erc:{gas:['N₂ 吹扫'],chem:['PGMEA 溶剂','TMAH 显影液','HMDS 增粘剂','光刻胶'],energy:['旋转机械','热板高温'],note:'TMAH 强碱、PGMEA 溶剂可燃；热板与旋涂单元为烫伤/机械危害。'}},
- {id:'etch',no:'03',mod:'蚀刻',name:'Lam 2300 Kiyo',badge:'CCP 等离子蚀刻',sub:'电容耦合等离子蚀刻 · 四腔集群',build:buildEtch,
+ {id:'etch',no:'03',mod:'蚀刻',name:'多腔等离子刻蚀机',badge:'干法刻蚀',sub:'四腔集群 · 真空传片与图形转移',build:buildEtch,
   erc:{gas:['Cl₂','HBr','CF₄','NF₃','SF₆'],chem:['—'],energy:['射频','等离子体紫外'],note:'特气大户：Cl₂/HBr 剧毒腐蚀，NF₃ 强氧化；腔体开启前须确认吹扫与尾气处理。'}},
  {id:'diffusion',no:'04',mod:'扩散',name:'TEL Alpha-303i 立式炉',badge:'立式炉管',sub:'立式扩散/氧化炉 · 石英舟批量',build:buildDiffusion,
   erc:{gas:['H₂','NH₃','O₂'],chem:['POCl₃','BBr₃'],energy:['炉管高温 >1000℃'],note:'H₂ 燃爆与高温为首要危害；POCl₃/BBr₃ 遇水生成强酸。'}},
@@ -3988,263 +3932,341 @@ const MODULES=[
   erc:{gas:['AsH₃','PH₃','BF₃'],chem:['—'],energy:['高压加速','X 射线辐射'],note:'AsH₃/PH₃ 剧毒气体 + 高压/X 射线双重危害；气瓶柜与束线屏蔽为重点。'}},
  {id:'cmp',no:'09',mod:'CMP 抛光',name:'AMAT Reflexion LK',badge:'CMP 化学机械抛光',sub:'化学机械抛光 · 三台面',build:buildCMP,
   erc:{gas:['—'],chem:['抛光液','H₂O₂ 双氧水'],energy:['旋转机械'],note:'机械伤害与抛光液泄漏为主；含铜废液须分类回收。'}},
- {id:'wet',no:'10',mod:'湿法清洗',name:'SCREEN SU-3300',badge:'批次湿法槽',sub:'批次湿法清洗 · 花篮浸没',build:buildWet,
+ {id:'wet',no:'10',mod:'湿法清洗',name:'批式湿法清洗机',badge:'批次湿法槽',sub:'花篮浸没 · 槽列处理与干燥',build:buildWet,
   erc:{gas:['酸雾'],chem:['HF 氢氟酸','SPM 硫酸双氧水','SC1 氨水双氧水','异丙醇 IPA'],energy:['加热槽高温'],note:'HF 与 SPM 为湿法最高风险：HF 深部组织损伤，SPM 强氧化放热。'}},
  {id:'metrology',no:'11',mod:'量测检测',name:'KLA eDR7280',badge:'电子束检测',sub:'电子束缺陷检测 · 缺陷复检',build:buildMetrology,
   erc:{gas:['—'],chem:['—'],energy:['电子枪高压','微量 X 射线'],note:'危害低：电子光学柱高压与真空系统为主要注意点。'}},
  {id:'facility',no:'12',mod:'厂务',name:'厂务层（SUBFAB）',badge:'特气 / 超纯水 / 排气',sub:'特气柜 · 气体分配箱 · 尾气处理 · 干泵 · 超纯水',build:buildFacility,
   erc:{gas:['全部特气汇集','排气总管'],chem:['化学品桶区'],energy:['泵组噪声/高温'],note:'全厂危害汇集层：特气泄漏侦测、尾气处理装置失效与排气倒灌为 ERC 重点。'}},
 ];
-/* ===== state + UI ===== */
+const GUIDES={
+ litho:['EUV 光刻：光路与晶圆在曝光台汇合','把光罩图形投影到涂有光刻胶的晶圆，所需图案在后续显影步骤中形成。','EUV 易被空气和常见光学材料吸收，模型中的照明与投影依靠真空环境中的反射镜。光罩台与晶圆台同步扫描，双晶圆台把下一片的对准与当前片曝光并行。','从右侧光源追到上方照明，再经光罩与投影箱下行至晶圆台。前端机器人是另一条进片支路。','光源输出、光学传输、扫描定位与焦面控制都会影响最终图形。',[
+ [7,'产生 EUV','锡等离子体发光，集光镜把有效波段送往照明端。'],[5,'照明整形','照明镜组控制光罩上的照明范围及角分布。'],[4,'扫描光罩','反射式光罩携带图案，狭缝限定当前曝光区域。'],[3,'缩小投影','反射式投影镜组把图案传到晶圆平面。'],[2,'晶圆曝光','曝光台扫描时，另一台可进行下一片的量测与对准。']]],
+ track:['涂胶显影：曝光前后的两段流程','在曝光前准备均匀胶膜，曝光后通过烘烤与显影形成胶图案。','旋涂利用离心铺展形成薄膜。烘烤改变溶剂含量或推进曝光后反应，随后的冷却有助于提高进站温度一致性。正胶和负胶的溶解行为随体系而异。','旋涂杯、热板塔和显影杯在轨道两侧，曝光接口位于端部。观察同一烘烤塔如何承担流程中的不同环节。','胶厚、烘烤历史、等待时间与显影均匀性共同影响关键尺寸。',[
+ [0,'上片','FOUP 对接后，晶圆经入口进入搬运系统。'],[1,'旋涂成膜','杯体收集甩出的多余液体，旋转晶圆上形成胶膜。'],[2,'烘烤与冷却','曝光前进行软烘；曝光回片后的热处理取决于胶体系。'],[6,'联机曝光','轨道端部与曝光机交接，曝光后晶圆返回。'],[3,'显影','曝光后按胶体系进行热处理，再用显影液形成胶图形。']]],
+ etch:['干法刻蚀：等离子体与图形转移','把光刻胶或硬掩膜定义的图案转移到目标薄膜。','等离子体产生的活性物种参与表面反应，离子轰击可增强方向性。不同源型的等离子体生成方式与偏压耦合不同。','沿前端、进出腔、真空传送腔找到各工艺腔；再定位背部供气与排气。','线宽、侧壁形貌、选择比及面内均匀性需要共同评估。',[
+ [0,'进片','大气前端从晶圆盒取片。'],[1,'隔离大气','进出腔在大气与真空之间交接。'],[2,'真空分片','中央机械手把晶圆分配到工艺腔。'],[3,'图形转移','工艺腔内的活性物种与离子共同完成材料去除。'],[9,'尾气处理','泵组维持真空，反应副产物经适用尾气装置处理。']]],
+ diffusion:['立式炉：批次装片与温区控制','对石英舟承载的一批晶圆进行氧化、热扩散或其他热处理。','工艺管提供受控气氛，多段加热器沿高度补偿温差。晶圆插槽间距、端部效应和气体输运都会造成批内差异。','先看石英舟与升降平台，再对照炉内空间和外部加热分区。','同舟上下位置的温度和流场差异，会反映在膜厚或掺杂分布上。',[
+ [1,'装入石英舟','装载站把单片转为批次载具。'],[2,'升舟入炉','升降平台把整舟送入工艺管。'],[4,'建立工艺气氛','工艺气流经过晶圆批次并流向排气端。'],[5,'控制温区','多区加热器用于改善轴向温度一致性。']]],
+ cvd:['PECVD：供气、激发与薄膜生长','在晶圆表面通过气相前驱体反应形成沉积膜。','射频激发气体产生反应性物种，可降低部分反应对基片温度的要求。喷淋头、加热基座与排气结构影响反应物在晶圆表面的分布。','沿真空传送腔查看双片基座与上方喷淋头，再对照射频柜和远程清洗源。','膜厚、应力、折射率与颗粒是不同的质量指标，需结合膜种和应用解读。',[
+ [2,'真空分片','机械手把进出腔送入的晶圆转给沉积腔。'],[6,'输送工艺气','供气歧管将气体分配到工艺腔。'],[3,'形成薄膜','在喷淋头和基座之间产生反应性物种，薄膜在晶圆表面生长。'],[5,'腔体清洗','独立清洗阶段移除腔壁寄生沉积物，和晶圆成膜属于不同工步。']]],
+ pvd:['PVD：从固体靶材到薄膜','将固体靶材的原子输送到晶圆表面，形成金属或相关薄膜。','气体离子轰击靶材，溅出的粒子到达晶圆。磁场限制电子运动以维持靶附近的放电。靶材位于腔体上方，晶圆在下方基座。','看同一传送腔如何连接预清洗、除气和不同靶材的腔。各腔访问顺序取决于薄膜堆栈。','残余气体影响膜纯度，入射分布影响台阶覆盖，靶材消耗影响过程稳定性。',[
+ [6,'除气','加热辅助降低晶圆携带的水汽等挥发物。'],[5,'清理表面','预清洗处理待沉积界面。'],[3,'磁控溅射','离子轰击固体靶，溅出粒子沉积到晶圆。'],[7,'真空支持','泵组降低背景气体压力，为薄膜纯度提供基础。']]],
+ ald:['ALD：交替暴露与自限制反应','利用重复的表面反应循环控制薄膜厚度，并覆盖复杂表面。','在合适工艺窗口内，前驱体在可用表面位点上反应至接近饱和。两次半反应之间清除多余反应物和副产物，减少气相混合。增长量取决于材料体系，单循环未必形成完整单层。','脉冲阀歧管与反应腔共用一个模型子系统；源瓶、吹扫气和排气分列周围。','深结构覆盖依赖足够的反应物输运和清除，自限制特征可通过饱和趋势判断。',[
+ [5,'供应前驱体','源瓶和输送线为脉冲供给提供稳定来源。'],[4,'第一种反应物','脉冲阀将反应物送入反应腔，表面位点逐渐饱和。'],[7,'中间吹扫','清除残余，减少两路反应物在气相相遇。'],[3,'第二半反应','第二种反应物或活性物种参与表面反应，随后再次吹扫再进入下一循环。']]],
+ implant:['离子注入：沿束线控制能量与剂量','把选定的掺杂离子引入晶圆，形成所需掺杂分布。','分析磁铁按质荷比筛选离子，加速段控制离子能量，透镜与扫描机构控制束斑和覆盖。剂量反映每单位面积收到的离子总数。','从左侧离子源沿束线追到右端晶圆台；分析磁铁的弯道是筛选段。','离子种类、能量、剂量与入射角改变掺杂深度、均匀性和晶格沟道效应。',[
+ [1,'产生离子','源区把供入的材料转为离子，引出电极形成束流。'],[3,'筛选离子','偏转磁场使不同质荷比的离子沿不同轨迹运行。'],[4,'控制能量','加速段改变束流能量，影响注入深度分布。'],[6,'展开扫描','扫描机构配合晶圆台运动覆盖有效面积。'],[7,'晶圆注入','终端站控制晶圆姿态，接收已选择的离子束。']]],
+ cmp:['CMP：接触区域的化学机械去除','同时利用表面化学和机械作用去除表层，降低局部高差。','抛光液改变表面反应条件，抛光垫与晶圆相对运动完成去除。修整器更新垫表面的纹理；晶圆离台后需要及时清洁。','观察晶圆面朝下的载头、水平旋转的抛光垫以及从侧面扫过的修整臂。','去除率、片内均匀性、凹陷、侵蚀和残留颗粒是不同的观测维度。',[
+ [1,'湿片交接','装卸杯承担载头与搬运端之间的晶圆交接。'],[5,'加载晶圆','载头把晶圆压向抛光垫，压力分区影响面内分布。'],[2,'抛光去除','垫面相对运动与浆料共同作用，多个台面可以承担不同工步。'],[6,'维持垫面','修整器用于恢复纹理和浆料输运条件。'],[7,'清洁与干燥','去除残余浆料和颗粒，再完成干燥。']]],
+ wet:['批式湿法：花篮、槽列与排气','用槽式浸没设备说明批次晶圆的表面清洁、冲洗与干燥。','不同湿处理针对不同污染或表面状态。药液工步之间的冲洗减少携带及交叉污染，后段干燥去除残余水膜。','追踪花篮如何被龙门机构带过槽列。背面供液、上方排气和前部搬运承担不同功能。','表面状态、水痕、颗粒和跨槽携带需要分别观察。',[
+ [1,'装入花篮','单片晶圆在上料台转入批次载具。'],['龙门搬运','跨槽搬运','吊具在槽列间移动，进行浸没和提升。'],[2,'槽内表面处理','不同槽位承担不同处理功能，图示排列用于理解结构。'],['异丙醇干燥','干燥出片','充分冲洗后的晶圆进入干燥段，降低残留液膜。']]],
+ metrology:['电子束复检：坐标、电子束与信号','回到已知缺陷坐标采集高分辨率图像，以观察缺陷形貌。','电子枪提供束流，电子光学柱负责聚焦和扫描。束流与样品相互作用产生可检测信号，图像把扫描位置与信号强度对应起来。','从上方电子枪沿立柱向下找到晶圆工作台，旁侧探测器接收信号。','坐标准确性、束斑、样品充电及信噪比会影响复检结果。',[
+ [1,'进入真空','进出腔完成大气侧和电子束工作环境之间的交接。'],[2,'复现坐标','精密载台移动到缺陷坐标附近。'],[4,'产生束流','电子枪把电子送入光学柱。'],[3,'扫描表面','透镜与扫描线圈控制束斑和扫描区域。'],[5,'形成图像','探测器采集电子信号，电子学按扫描位置成像。']]],
+ facility:['厂务层：从介质供应到尾气处理','在工艺设备之外提供供气、供液、超纯水、真空和分类排气服务。','供应侧按介质进行分配与隔离，排放侧按工艺特性收集并处理。泵和尾气装置属于排放链路；超纯水则有独立的供回水循环。','沿架空层识别特气、超纯水和排气的不同走向。各步骤是不同介质或支路的导览。','确认介质标识、监测点与设备边界通常比仅看机柜外观更重要。',[
+ [0,'特气来源','特气柜提供气源及监测。'],[1,'气体分配','阀门箱把供应分配到各用气设备。'],[6,'超纯水支路','储存、抛光和循环供水维持用水质量。'],[3,'工艺抽气','干泵在真空侧抽出工艺气体。'],[2,'就地尾气处理','适用的尾气装置处理特定污染物，再接入相应排气支路。']]]};
+const MODEL_NOTES={
+ etch:'本图沿用通用多腔刻蚀结构。Kiyo 采用导体刻蚀常见的感应耦合等离子体技术，目录已改为通用多腔名称，保留图中不同源型的工艺腔示意。',
+ wet:'本图展示花篮浸没式批处理。原稿引用的 SCREEN SU-3300 属于单片清洗设备，因此目录改用批式湿法通用名称。',
+};
+const RISK_MAP={
+ litho:'重点看光源、真空框架和运动台。分别对应辐射及激光屏蔽、气体与真空边界、扫描机构的运动隔离。',
+ track:'区分化学品柜、旋涂杯和热板塔。化学暴露、旋转机构与高温表面分别位于不同子系统。',
+ etch:'从特气柜追到工艺腔和尾气装置。供给端、射频电源、真空边界与排放端各有独立的危险源。',
+ diffusion:'在炉管与升舟位置识别热表面和运动区域，在供气与排气侧识别气氛边界。',
+ cvd:'供气柜对应前驱气体，腔顶对应射频，基座对应残余热。清洗源与尾气处理还涉及独立的气路。',
+ pvd:'从电源柜追到靶材阴极，再查看磁控组件和冷凝泵。电能、磁场、低温及换靶接触部位各有不同边界。',
+ ald:'源瓶、蒸气输送、脉冲阀与排气形成连续边界。反应性前驱体、臭氧及加热部位应分别识别。',
+ implant:'源柜涉及掺杂气体，束线与终端站涉及高压及辐射屏蔽。气体检测和束线联锁属于不同保护链路。',
+ cmp:'查看载头、抛光盘及修整臂的运动重叠区域；同时辨认抛光液、清洗液与废液接口。',
+ wet:'分别查看供液柜、槽口、龙门吊具与干燥器，识别化学接触、蒸气、吊具运动和易燃介质所在位置。',
+ metrology:'电子枪及高压电源位于电子学与电子光学区域，真空进出腔附近另有运动和真空边界。',
+ facility:'梳理气柜、分配箱、泵、尾气装置及排风管之间的责任边界。一个支路的异常可能影响多个用气或排气点。'
+};
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search);
-let cur=0,mode='xray',explodeT=0,explodeTarget=0,labelsOn=true,tab='parts',selCall=-1,cardOpen=false;
-let cam={az:.58,pol:1.18,dist:15,target:new THREE.Vector3(0,2.4,0)};
-let camGoal=null,camTargetGoal=null,baseTarget=new THREE.Vector3(0,2,0);
-function setCam(az,pol,dist){camGoal={az,pol,dist};}
-function applyCam(){
- const sp=Math.sin(cam.pol),x=cam.target.x+cam.dist*sp*Math.sin(cam.az),
- y=cam.target.y+cam.dist*Math.cos(cam.pol),z=cam.target.z+cam.dist*sp*Math.cos(cam.az);
- camera.position.set(x,Math.max(y,.6),z);camera.lookAt(cam.target);}
-const VIEWS=[['01 全景',.58,1.18,1],['02 俯视',.58,.3,1.05],['03 近景',.4,1.14,.52],['04 剖面',0,1.3,1.0]];
-let baseDist=15;
-const isMobile=()=>innerWidth<=760;
-function fitDist(mult){return baseDist*(mult||1)*(isMobile()?1.42:1)*(1+explodeT*.35);}
-function buildViews(){
- $('views').innerHTML=VIEWS.map((v,i)=>'<button data-v="'+i+'"'+(i===0?' class="on"':'')+'>'+v[0]+'</button>').join('');
- document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#views button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  const v=VIEWS[+b.dataset.v];setCam(v[1],v[2],fitDist(v[3]));camTargetGoal=baseTarget.clone();});}
-function loadModule(i){
- cur=i;const m=MODULES[i];
- if(CTX)scene.remove(CTX.root);
- CTX=newCtx();scene.add(CTX.root);
- const r=m.build();
- baseDist=r.dist;cam.target.set(...r.target);
- cam.az=isMobile()?.68:.58;cam.pol=isMobile()?1.22:1.18;cam.dist=fitDist(1);camGoal=null;camTargetGoal=null;baseTarget=new THREE.Vector3(...r.target);selCall=-1;cardOpen=false;
- $('modNo').textContent=m.no+' / '+m.mod;
- $('eqName').textContent=m.name;$('eqBadge').textContent=m.badge;$('eqSub').textContent=m.sub;
- document.querySelectorAll('#mods button').forEach((b,k)=>b.classList.toggle('on',k===i));
- document.querySelectorAll('#views button').forEach((b,k)=>b.classList.toggle('on',k===0));
- applyMode();applyExplode(true);renderPanel();buildCalloutEls();cacheOccluders();$('labelCard').classList.remove('open');}
-function applyMode(){
+const viewAngles={hero:[.58,1.18],front:[0,1.43],top:[.01,.10],side:[Math.PI/2,1.43]};
+const plane=new THREE.Plane();
+const bounds=new THREE.Box3(), temp=new THREE.Vector3();
+const cam={target:new THREE.Vector3(),az:.58,pol:1.18,dist:15};
+let goal=null, current=0, modelInfo, pins=[], selected=-1, activeStep=-1, mode='xray', tab='parts';
+let isolated=false, showPins=q.get('labels')!=='0', sliced=false, explode=0, explodeTarget=0;
+let width=1,height=1, dirty=true, view='hero';
+const stage=$('stage'), panel=$('panelBody');
+const fmt=n=>String(n).padStart(2,'0');
+const guide=()=>GUIDES[MODULES[current].id];
+const group=()=>CTX.calls[selected]?.grp;
+const buttonState=(b,on)=>b.setAttribute('aria-pressed',String(on));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function markDirty(){dirty=true;}
+function resize(){
+ width=stage.clientWidth;height=stage.clientHeight;
+ renderer.setSize(width,height,false);
+ camera.aspect=width/Math.max(height,1);camera.fov=width<550?48:42;camera.updateProjectionMatrix();
+ markDirty();
+}
+function fitDistance(radius){
+ const vertical=THREE.MathUtils.degToRad(camera.fov)/2;
+ const angle=Math.min(vertical,Math.atan(Math.tan(vertical)*camera.aspect));
+ return radius/Math.sin(angle)*1.04;
+}
+function frame(which='hero',instant=false){
+ view=which;
+ const [az,pol]=viewAngles[which];
+ const radius=modelInfo.dist*.325;
+ goal={az:cam.az+Math.atan2(Math.sin(az-cam.az),Math.cos(az-cam.az)),pol,
+  dist:fitDistance(radius)*(1+explodeTarget*.32),target:new THREE.Vector3(...modelInfo.target)};
+ if(instant){Object.assign(cam,goal);goal=null;}
+ sync();markDirty();
+}
+function zoom(factor){
+ goal=null;cam.dist=clamp(cam.dist*factor,.16,Math.max(85,fitDistance(modelInfo.dist*.42)));markDirty();
+}
+function focusPart(){
+ const c=CTX.calls[selected];
+ if(!c)return;
+ view='';
+ CTX.root.updateMatrixWorld(true);
+ const anchor=c.a.getWorldPosition(new THREE.Vector3());
+ const partBounds=new THREE.Box3().setFromObject(c.grp);
+ const size=partBounds.getSize(new THREE.Vector3());
+ const center=partBounds.getCenter(new THREE.Vector3());
+ const target=isolated?center:anchor.clone().lerp(center,.35);
+ const radius=Math.max(.55,isolated?size.length()*.5:Math.min(size.length()*.36,modelInfo.dist*.16));
+ goal={az:cam.az,pol:cam.pol,dist:fitDistance(radius),target};
+ markDirty();
+}
+function applyVisibility(){
+ CTX.root.children.forEach(o=>o.visible=!isolated||o===group());
  CTX.shells.forEach(s=>{
-  if(mode==='shell'){s.visible=true;s.material.transparent=false;s.material.opacity=1;
-   s.position.copy(s.userData.basePos);}
-  else if(mode==='xray'){s.visible=true;s.material.transparent=true;s.material.opacity=.035;
-   s.material.depthWrite=false;s.position.copy(s.userData.basePos);}
-  else{s.visible=false;
-   s.position.copy(s.userData.basePos).addScaledVector(s.userData.openDir,1.5);}});
- CTX.beams.forEach(b=>b.visible=(mode!=='shell'&&explodeT<.18));
- CTX.glass.forEach(g=>g.visible=(mode!=='shell'));
- beamLight.visible=(mode!=='shell');}
-function applyExplode(snap){
- CTX.subs.forEach(s=>{
-  s.g.position.copy(s.base).addScaledVector(s.dir,explodeT*s.dist*1.9);});
- $('explodeVal').textContent=Math.round(explodeT*100)+'%';
- if(CTX)CTX.beams.forEach(b=>b.visible=(mode!=='shell'&&explodeT<.18));
- if(!snap&&explodeT>0.02&&cam.dist<fitDist(1)*.92)cam.dist=fitDist(1);}
+  s.visible=mode!=='open';s.material.transparent=mode==='xray';
+  s.material.opacity=mode==='xray'?.09:1;s.material.depthWrite=mode==='shell';s.material.needsUpdate=true;
+ });
+ CTX.glass.forEach(g=>g.visible=mode!=='shell');
+ CTX.beams.forEach(b=>b.visible=!isolated&&mode!=='shell'&&explode<.18);
+ beamLight.visible=!isolated&&mode!=='shell';
+ markDirty();
+}
+function setSlice(){
+ const axis=$('sliceAxis').value;
+ plane.normal.set(0,0,0);plane.normal[axis]=-1;
+ const value=+$('sliceDepth').value;
+ CTX.root.updateMatrixWorld(true);
+ bounds.setFromObject(isolated&&group()?group():CTX.root);
+ plane.constant=THREE.MathUtils.lerp(bounds.max[axis]+.02,bounds.min[axis]-.02,value/100);
+ renderer.clippingPlanes=sliced?[plane]:[];
+ $('sliceVal').textContent=value+'%';markDirty();
+}
+function applyExplode(){
+ CTX.subs.forEach(s=>s.g.position.copy(s.base).addScaledVector(s.dir,explode*s.dist*1.9));
+ $('explodeVal').textContent=Math.round(explode*100)+'%';
+ CTX.beams.forEach(b=>b.visible=!isolated&&mode!=='shell'&&explode<.18);
+ if(sliced)setSlice();
+ markDirty();
+}
+function clearFocus(){
+ selected=-1;activeStep=-1;isolated=false;applyVisibility();setSlice();
+}
+function selectPart(index,step=-1,scroll=false){
+ if(!CTX.calls[index])return;
+ selected=index;activeStep=step;
+ if(mode==='shell'){mode='open';}
+ if(sliced){sliced=false;setSlice();}
+ tab='parts';applyVisibility();focusPart();renderPanel();renderSteps();sync();
+ if(scroll&&matchMedia('(max-width:680px)').matches)$('stage').scrollIntoView({block:'start'});
+}
+function sync(){
+ document.querySelectorAll('#modeSeg button').forEach(b=>buttonState(b,b.dataset.mode===mode));
+ document.querySelectorAll('#views button').forEach(b=>buttonState(b,b.dataset.view===view));
+ document.querySelectorAll('.tabs button').forEach(b=>buttonState(b,b.dataset.tab===tab));
+ buttonState($('btnLabels'),showPins);buttonState($('btnSlice'),sliced);
+ $('sliceControls').hidden=!sliced;
+ $('viewStatus').disabled=selected<0;
+ $('viewStatus').textContent=isolated?'隔离 · '+CTX.calls[selected].name:selected>=0?'定位 · '+CTX.calls[selected].name:'整机视图';
+ markDirty();
+}
+function buildPins(){
+ pins=CTX.calls.map((c,i)=>{
+  const el=document.createElement('button');el.className='dot';el.textContent=fmt(i+1);
+  el.title=c.name;el.setAttribute('aria-label',fmt(i+1)+' '+c.name);
+  el.onclick=()=>selectPart(i);
+  return {el,c,i};
+ });
+ $('pins').replaceChildren(...pins.map(p=>p.el));
+}
+function updatePins(){
+ const occupied=[];
+ const order=pins.slice().sort((a,b)=>Number(b.i===selected)-Number(a.i===selected));
+ order.forEach(({el,c,i})=>{
+  c.a.getWorldPosition(temp);
+  const cut=sliced&&plane.distanceToPoint(temp)<0;
+  temp.project(camera);
+  const x=(temp.x*.5+.5)*width,y=(.5-temp.y*.5)*height;
+  const show=showPins&&(!isolated||c.grp===group())&&!cut&&temp.z>-1&&temp.z<1&&
+   x>17&&x<width-17&&y>(sliced?96:50)&&y<height-61&&
+   (i===selected||!occupied.some(p=>Math.hypot(x-p[0],y-p[1])<34));
+  el.hidden=!show;buttonState(el,i===selected);el.classList.toggle('selected',i===selected);
+  if(show){el.style.left=x+'px';el.style.top=y+'px';occupied.push([x,y]);}
+ });
+}
+function renderSteps(){
+ const data=guide();
+ $('flowTitle').textContent=data[0];
+ $('steps').innerHTML=data[5].map((s,i)=>'<button aria-pressed="'+(i===activeStep)+'" data-step="'+i+'">'+fmt(i+1)+' '+s[1]+'</button>').join('');
+ $('stepNote').textContent=data[5][activeStep]?.[2]||data[3];
+}
 function renderPanel(){
- const m=MODULES[cur];let h='';
- if(tab==='parts'){
-  h='<h4>子系统部件（'+CTX.calls.length+'）· 点选高亮</h4>'+CTX.calls.map((c,i)=>
-   '<div class="pi'+(i===selCall?' sel':'')+'" data-i="'+i+'"><i>'+(i+1)+'</i><div><b>'+c.name+'</b><span>'+c.spec+'</span></div></div>').join('')
-   +'<p style="color:#667885;font-size:12px">程序化示意建模，结构关系真实，非原厂尺寸精度。拉「爆炸图」滑杆可拆解各子系统。</p>';
- }else{
+ const m=MODULES[current],data=guide(),c=CTX.calls[selected],safe=escapeHTML;
+ if(tab==='principle'){
+  panel.innerHTML='<div class="copy"><h3>'+data[0]+'</h3><p>'+data[1]+'</p><dl>'+
+   '<dt>工作原理</dt><dd>'+data[2]+'</dd><dt>结构怎么读</dt><dd>'+data[3]+'</dd><dt>观察指标</dt><dd>'+data[4]+'</dd></dl>'+
+   '<p class="note">结构按工艺原理示意。尺寸、部件数量与流程配置以现场设备资料为准。'+(MODEL_NOTES[m.id]||'')+'</p></div>';
+ }else if(tab==='erc'){
   const e=m.erc;
-  h='<h4>特气</h4>'+e.gas.map(x=>'<span class="haz">'+x+'</span>').join('')
-   +'<h4>化学品</h4>'+e.chem.map(x=>'<span class="haz">'+x+'</span>').join('')
-   +'<h4>能量源</h4>'+e.energy.map(x=>'<span class="haz">'+x+'</span>').join('')
-   +'<h4>应急重点（ERC）</h4><p>'+e.note+'</p>'
-   +'<p style="color:#667885;font-size:12px">危害归纳自设备信息册；处置以厂内标准作业程序（SOP）为准。</p>';}
- $('panelBody').innerHTML=h;
- document.querySelectorAll('#panelBody .pi').forEach(p=>p.onclick=()=>selectCall(+p.dataset.i,true));
- document.querySelectorAll('#panel .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));}
-/* callouts: numbered dots on parts; desktop margin labels; tap = highlight + detail card */
-let callEls=[],occluders=[],frameNo=0;
-const raycaster=new THREE.Raycaster();
-const hlCache=new Map(),dimCache=new Map();
-function hlMat(m){if(!hlCache.has(m)){const c=m.clone();
- if(c.emissive){c.emissive=new THREE.Color(0x3d1230);c.emissiveIntensity=.62;}
- hlCache.set(m,c);}return hlCache.get(m);}
-function dimMat(m){if(!dimCache.has(m)){const c=m.clone();
- c.transparent=true;c.opacity=.55;c.depthWrite=false;dimCache.set(m,c);}return dimCache.get(m);}
-function clearHighlight(){if(!CTX)return;
- CTX.root.traverse(o=>{if(o.isMesh&&o.userData.origMat){o.material=o.userData.origMat;delete o.userData.origMat;}});}
-function applyHighlight(i){clearHighlight();if(i<0||!CTX.calls[i])return;
- const grp=CTX.calls[i].grp;
- CTX.subs.forEach(s=>{const sel=s.g===grp;
-  s.g.traverse(o=>{if(o.isMesh&&!o.userData.shell){
-   o.userData.origMat=o.material;o.material=sel?hlMat(o.material):dimMat(o.material);}});});}
-function cacheOccluders(){occluders=[];
- CTX.subs.forEach(s=>s.g.traverse(o=>{
-  if(o.isMesh&&!o.userData.shell&&o.material!==M.glass){
-   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
-   if(o.geometry.boundingSphere.radius>.38){o.userData.grp=s.g;occluders.push(o);}}}));}
-function buildCalloutEls(){
- callEls.forEach(e=>{e.el.remove();if(e.lab)e.lab.remove();});callEls=[];
- if(!CTX)return;
- CTX.calls.forEach((c,i)=>{
-  const el=document.createElement('button');el.className='dot';el.textContent=i+1;
-  el.title=c.name;el.setAttribute('aria-label',c.name);
-  el.addEventListener('pointerdown',ev=>ev.stopPropagation());
-  el.addEventListener('click',ev=>{ev.stopPropagation();selectCall(i);});
-  document.body.appendChild(el);
-  const lab=document.createElement('div');lab.className='mlabel';
-  lab.innerHTML='<b>'+c.name+'</b><span>'+c.spec+'</span>';
-  lab.addEventListener('pointerdown',ev=>ev.stopPropagation());
-  lab.addEventListener('click',ev=>{ev.stopPropagation();selectCall(i);});
-  document.body.appendChild(lab);
-  callEls.push({el,lab,c,occ:false});});
- if(selCall>=0)selectCall(selCall);}
-function selectCall(i,focus){
- if(!CTX||i<0||!CTX.calls[i]){selCall=-1;cardOpen=false;clearHighlight();
-  $('labelCard').classList.remove('open');
-  callEls.forEach(e=>{e.el.classList.remove('sel');if(e.lab)e.lab.classList.remove('sel');});
-  document.querySelectorAll('#panelBody .pi').forEach(p=>p.classList.remove('sel'));return;}
- selCall=i;cardOpen=true;const c=CTX.calls[i];
- callEls.forEach((e,k)=>{e.el.classList.toggle('sel',k===i);
-  if(e.lab)e.lab.classList.toggle('sel',k===i);});
- document.querySelectorAll('#panelBody .pi').forEach((p,k)=>p.classList.toggle('sel',k===i));
- $('lcN').textContent=i+1;$('lcName').textContent=c.name;
- $('lcSpec').textContent=c.spec;$('lcFn').textContent=c.fn||'';
- $('labelCard').classList.toggle('open',labelsOn);
- applyHighlight(i);
- if(focus){const v=new THREE.Vector3();c.a.getWorldPosition(v);
-  v.y=Math.max(.8,Math.min(4.2,v.y));camTargetGoal=v;}}
-$('lcClose').onclick=()=>selectCall(-1);
-const _v=new THREE.Vector3(),_dir=new THREE.Vector3();
-function updateCallouts(){
- const svg=$('leaders');const W=innerWidth,H=innerHeight,mobile=W<=760;
- svg.setAttribute('viewBox','0 0 '+W+' '+H);
- if(!labelsOn){svg.innerHTML='';callEls.forEach(e=>{e.el.style.display='none';
-   if(e.lab)e.lab.style.display='none';});$('labelCard').classList.remove('open');return;}
- frameNo++;
- const items=[];
- callEls.forEach((e,i)=>{
-  e.c.a.getWorldPosition(_v);const dist=camera.position.distanceTo(_v);
-  if(frameNo%20===0&&occluders.length){
-   _dir.copy(_v).sub(camera.position).normalize();
-   raycaster.set(camera.position,_dir);raycaster.far=dist-.9;
-   const hits=raycaster.intersectObjects(occluders,false);
-   e.occ=hits.some(h=>h.object.userData.grp!==e.c.grp);}
-  _v.project(camera);
-  const behind=_v.z>1||_v.z<-1;
-  const x=(_v.x*.5+.5)*W,y=(-_v.y*.5+.5)*H;
-  items.push({e,i,x,y,behind,dist});});
- let lines='';
- const vis=items.filter(it=>!it.behind);
- vis.forEach(it=>{it.x=Math.max(16,Math.min(W-16,it.x));
-  it.y=Math.max(mobile?150:124,Math.min(H-(mobile?196:92),it.y));});
- items.forEach(it=>{if(!vis.includes(it)){it.e.el.style.display='none';
-   if(it.e.lab)it.e.lab.style.display='none';}});
- vis.forEach(it=>{
-  it.e.el.style.display='flex';
-  it.e.el.style.left=it.x+'px';it.e.el.style.top=it.y+'px';
-  it.e.el.classList.toggle('occ',it.e.occ&&it.i!==selCall);});
- /* floating chips next to each dot, reference-style; collision-resolved per side */
- const sides={l:[],r:[]};
- vis.forEach(it=>{it.side=it.x<W*(mobile?.44:.52)?'l':'r';sides[it.side].push(it);});
- ['l','r'].forEach(side=>{
-  const arr=sides[side].sort((a,b)=>a.y-b.y);
-  const top=mobile?146:132,bottom=H-(mobile?178:118);
-  let gap=mobile?38:62;
-  if(arr.length>1)gap=Math.min(gap,(bottom-top)/(arr.length-1));
-  arr.forEach((it,k)=>{it.ly=Math.max(top,Math.min(bottom,it.y));
-   if(k>0)it.ly=Math.max(it.ly,arr[k-1].ly+gap);});
-  for(let k=arr.length-1;k>=0;k--){arr[k].ly=Math.min(arr[k].ly,bottom-(arr.length-1-k)*gap);
-   if(k>0)arr[k-1].ly=Math.min(arr[k-1].ly,arr[k].ly-gap);}
-  arr.forEach(it=>{
-   const lab=it.e.lab;if(!lab)return;
-   lab.style.display='block';
-   it.lw=lab.offsetWidth||180;it.lh=lab.offsetHeight||(mobile?34:46);
-   it.lx=side==='l'?it.x+(mobile?14:18):it.x-(mobile?14:18)-it.lw;
-   it.lx=Math.max(6,Math.min(W-it.lw-6,it.lx));});});
- /* global label collision resolve (across both sides) */
- const placed=vis.filter(it=>it.e.lab).sort((a,b)=>a.ly-b.ly);
- for(let pass=0;pass<3;pass++)placed.forEach((it,k)=>{
-  for(let j=0;j<k;j++){const o=placed[j];
-   const overlapX=it.lx<o.lx+o.lw+4&&o.lx<it.lx+it.lw+4;
-   const minDy=(it.lh+o.lh)/2+4;
-   if(overlapX&&Math.abs(it.ly-o.ly)<minDy)it.ly=o.ly+minDy;}});
- const maxLy=H-(mobile?178:118);
- for(let k=placed.length-1;k>=0;k--){placed[k].ly=Math.min(placed[k].ly,maxLy);
-  for(let j=k-1;j>=0;j--){const o=placed[j],it=placed[k];
-   const overlapX=it.lx<o.lx+o.lw+4&&o.lx<it.lx+it.lw+4;
-   const minDy=(it.lh+o.lh)/2+4;
-   if(overlapX&&it.ly-o.ly<minDy)o.ly=it.ly-minDy;}}
- placed.forEach(it=>{const lab=it.e.lab;
-  lab.style.left=it.lx+'px';lab.style.top=it.ly+'px';
-  lab.classList.toggle('occ',it.e.occ&&it.i!==selCall);
-  const edge=it.side==='l'?it.lx:it.lx+it.lw;
-  const op=it.e.occ&&it.i!==selCall?.16:.55;
-  lines+='<polyline points="'+it.x+','+it.y+' '+edge+','+it.ly
-   +'" fill="none" stroke="#e8eef2" stroke-opacity="'+op+'" stroke-width="1"/>';});
- svg.innerHTML=lines;}
-/* controls */
-let drag=null,pinchD=0;
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointermove',e=>{
- if(!drag)return;
- cam.az-=(e.clientX-drag.x)*.006;cam.pol-=(e.clientY-drag.y)*.005;
- cam.pol=Math.max(.12,Math.min(1.5,cam.pol));drag={x:e.clientX,y:e.clientY};camGoal=null;});
-canvas.addEventListener('pointerup',()=>drag=null);
-canvas.addEventListener('wheel',e=>{e.preventDefault();
- cam.dist=Math.max(5,Math.min(30,cam.dist*(1+Math.sign(e.deltaY)*.09)));camGoal=null;},{passive:false});
-canvas.addEventListener('touchmove',e=>{
- if(e.touches.length===2){e.preventDefault();
-  const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-  if(pinchD)cam.dist=Math.max(5,Math.min(30,cam.dist*pinchD/d));
-  pinchD=d;drag=null;}},{passive:false});
-canvas.addEventListener('touchend',()=>pinchD=0);
-document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
- mode=b.dataset.mode;
- document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x===b));
- applyMode();});
-$('explode').addEventListener('input',e=>{explodeTarget=e.target.value/100;});
-$('btnLabels').onclick=()=>{labelsOn=!labelsOn;$('btnLabels').classList.toggle('on',labelsOn);if(!labelsOn){clearHighlight();$('labelCard').classList.remove('open');}else if(selCall>=0)selectCall(selCall);};
-$('btnPanel').onclick=()=>$('panel').classList.toggle('open');
-document.querySelectorAll('#panel .tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();});
-$('mods').innerHTML=MODULES.map((m,i)=>'<button data-i="'+i+'"><b>'+m.no+'</b>'+m.mod+'</button>').join('');
-document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>{
- explodeT=0;explodeTarget=0;$('explode').value=0;loadModule(+b.dataset.i);});
-let wasMobile=isMobile();
-function resize(){renderer.setSize(innerWidth,innerHeight);
- const asp=innerWidth/innerHeight;camera.aspect=asp;
- camera.fov=asp<.75?57:(asp<1?48:42);camera.updateProjectionMatrix();
- if(isMobile()!==wasMobile){wasMobile=isMobile();buildCalloutEls();}}
-addEventListener('resize',resize);
-addEventListener('orientationchange',()=>setTimeout(resize,120));
-/* init from query */
-buildViews();
-const qi=MODULES.findIndex(m=>m.id===q.get('m'));
-if(q.get('mode')){mode=q.get('mode');
- document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.mode===mode));}
-if(q.get('explode')){explodeT=explodeTarget=Math.min(1,+q.get('explode')/100);
- $('explode').value=explodeT*100;}
-if(q.get('tab')){tab=q.get('tab');$('panel').classList.add('open');}
-if(q.get('labels')==='0'){labelsOn=false;$('btnLabels').classList.remove('on');}
-resize();loadModule(qi>=0?qi:0);
-if(q.get('sel')){selectCall(Math.max(0,+q.get('sel')-1),true);}
-if(q.get('view')){const v=VIEWS[['hero','top','close','section'].indexOf(q.get('view'))];
- if(v){cam.az=v[1];cam.pol=v[2];cam.dist=fitDist(v[3]);}}
-if(explodeT>0)cam.dist=fitDist(1);
-function loop(){
+  const chips=a=>a.filter(s=>s!=='—').map(s=>'<span class="haz">'+safe(s)+'</span>').join('')||'<p>本示意未列出。</p>';
+  panel.innerHTML='<div class="copy"><h3>危险源识别</h3><h4>气体与排气</h4>'+chips(e.gas)+
+   '<h4>化学品</h4>'+chips(e.chem)+'<h4>能量与设备危险</h4>'+chips(e.energy)+
+   '<h4>在模型中找什么</h4><p>'+RISK_MAP[m.id]+'</p><p class="note">实际介质、剂量与联锁随配置和工艺变化。现场危险源识别及应急处置以本厂资料、安全数据表和批准的程序为准。</p></div>';
+ }else{
+  const detail=c?'<section class="detail"><h3><span class="number">'+fmt(selected+1)+'</span> '+safe(c.name)+'</h3><small>'+safe(c.spec)+'</small><p>'+safe(c.fn)+'</p>'+
+   '<div class="actions"><button class="plain" id="isolate" aria-pressed="'+isolated+'">'+(isolated?'显示整机':'隔离子系统')+'</button><button class="plain" id="refocus">重新定位</button></div></section>':
+   '<section class="detail"><h3>从整机到部件</h3><p>点击编号或部件名称，镜头会拉近。隔离可隐藏周围结构，剖切可查看壳体后的层次。</p></section>';
+  const oldFilter=$('partSearch')?.value||'';
+  panel.innerHTML=detail+'<label class="searchLabel" for="partSearch">搜索部件</label><input id="partSearch" class="search" type="search" placeholder="名称、规格、功能或编号"><div id="count" class="count"></div><div id="partList"></div>';
+  $('partSearch').value=oldFilter;
+  $('partSearch').oninput=renderPartList;
+  renderPartList();
+  if(c){
+   $('isolate').onclick=()=>{isolated=!isolated;applyVisibility();setSlice();focusPart();renderPanel();sync();$('isolate').focus();};
+   $('refocus').onclick=()=>{focusPart();sync();};
+  }
+ }
+ sync();
+}
+function renderPartList(){
+ const query=$('partSearch').value.trim().toLowerCase();
+ const filtered=CTX.calls.map((c,i)=>({c,i})).filter(({c,i})=>[fmt(i+1),c.name,c.spec,c.fn].join(' ').toLowerCase().includes(query));
+ $('count').textContent=filtered.length+' / '+CTX.calls.length+' 个部件';
+ $('partList').innerHTML=filtered.map(({c,i})=>'<button class="part" data-part="'+i+'" aria-pressed="'+(i===selected)+'"><span class="number">'+fmt(i+1)+'</span><span><b>'+escapeHTML(c.name)+'</b><small>'+escapeHTML(c.spec)+'</small></span></button>').join('')||'<p>没有匹配部件。</p>';
+}
+const initialResources=new Set();
+function addResources(o,resources){
+ if(o.geometry)resources.add(o.geometry);
+ if(o.material){
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  mats.forEach(m=>{resources.add(m);if(m.map)resources.add(m.map);});
+ }
+}
+Object.values(M).forEach(m=>{if(m?.isMaterial)addResources({material:m},initialResources);});
+scene.traverse(o=>addResources(o,initialResources));
+function loadModule(i,initial=false){
+ if(CTX){
+  scene.remove(CTX.root);
+  const unused=new Set();
+  CTX.root.traverse(o=>addResources(o,unused));
+  Object.values(_dg).forEach(g=>unused.delete(g));
+  unused.forEach(r=>{if(!initialResources.has(r))r.dispose();});
+ }
+ current=i;const m=MODULES[i];
+ CTX=newCtx();scene.add(CTX.root);modelInfo=m.build();
+ sliced=false;explode=explodeTarget=initial?clamp(Number(q.get('explode'))||0,0,100)/100:0;
+ $('explode').value=explodeTarget*100;
+ $('modNo').textContent=m.no+' / '+m.mod;$('eqName').textContent=m.name;$('eqSub').textContent=m.sub;
+ document.querySelectorAll('#mods button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.module===i)));
+ panel.replaceChildren();panel.scrollTop=0;
+ clearFocus();applyExplode();buildPins();
+ frame('hero',true);renderSteps();renderPanel();
+}
+$('mods').innerHTML=MODULES.map((m,i)=>'<button data-module="'+i+'"><span class="modIndex">'+m.no+'</span><span><strong>'+m.mod+'</strong><small>'+m.name+'</small></span></button>').join('');
+$('mods').onclick=e=>{
+ const b=e.target.closest('[data-module]');if(!b)return;
+ loadModule(+b.dataset.module);
+ $('catalog').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false');
+};
+$('navToggle').onclick=()=>$('navToggle').setAttribute('aria-expanded',String($('catalog').classList.toggle('open')));
+$('steps').onclick=e=>{
+ const b=e.target.closest('[data-step]');if(!b)return;
+ const i=+b.dataset.step,id=guide()[5][i][0];
+ const index=typeof id==='number'?id:CTX.calls.findIndex(c=>c.name.includes(id));
+ selectPart(index,i);
+ $('steps').querySelector('[data-step="'+i+'"]').focus({preventScroll:true});
+};
+panel.onclick=e=>{const b=e.target.closest('[data-part]');if(b)selectPart(+b.dataset.part,-1,true);};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;panel.scrollTop=0;renderPanel();});
+document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;applyVisibility();sync();});
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{clearFocus();frame(b.dataset.view);renderSteps();renderPanel();});
+$('viewStatus').onclick=()=>{tab='parts';renderPanel();panel.scrollTop=0;document.querySelector('.inspector').scrollIntoView({block:'nearest'});};
+$('resetView').onclick=()=>{clearFocus();sliced=false;setSlice();frame();renderSteps();renderPanel();};
+$('btnLabels').onclick=()=>{showPins=!showPins;sync();};
+$('btnSlice').onclick=()=>{sliced=!sliced;setSlice();sync();};
+$('sliceDepth').oninput=$('sliceAxis').onchange=setSlice;
+$('explode').oninput=e=>{
+ explodeTarget=+e.target.value/100;
+ if(selected<0&&view)frame(view);
+};
+$('zoomIn').onclick=()=>zoom(.78);
+$('zoomOut').onclick=()=>zoom(1/.78);
+const pointers=new Map();
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{
+ if(e.button!==0&&e.button!==2)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===2});
+ canvas.setPointerCapture(e.pointerId);goal=null;
+};
+canvas.onpointermove=e=>{
+ const prev=pointers.get(e.pointerId);
+ if(!prev)return;
+ const next={x:e.clientX,y:e.clientY,pan:prev.pan};
+ pointers.set(e.pointerId,next);
+ const dx=next.x-prev.x,dy=next.y-prev.y;
+ if(pointers.size===2){
+  const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];
+  const before=Math.hypot(prev.x-other.x,prev.y-other.y),after=Math.hypot(next.x-other.x,next.y-other.y);
+  if(before>8&&after>8)zoom(before/after);
+ }else if(pointers.size===1){
+  if(prev.pan||e.shiftKey){
+   const rotation=camera.quaternion, scale=2*cam.dist*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/height;
+   cam.target.add(new THREE.Vector3(-dx*scale,dy*scale,0).applyQuaternion(rotation));
+  }else{
+   cam.az-=dx*.006;cam.pol=clamp(cam.pol-dy*.005,.08,Math.PI-.08);
+  }
+ }
+ view='';sync();
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.9:1/.9);},{passive:false});
+new ResizeObserver(resize).observe(stage);
+resize();
+if(['shell','xray','open'].includes(q.get('mode')))mode=q.get('mode');
+if(['parts','principle','erc'].includes(q.get('tab')))tab=q.get('tab');
+loadModule(Math.max(0,MODULES.findIndex(m=>m.id===q.get('m'))),true);
+const startView={hero:'hero',top:'top',section:'front',side:'side'}[q.get('view')];
+if(startView)frame(startView,true);
+if(q.get('sel'))selectPart(Number(q.get('sel'))-1);
+let lastFrame=0;
+function loop(now=performance.now()){
  requestAnimationFrame(loop);
- if(Math.abs(explodeTarget-explodeT)>.001){
-  explodeT+=(explodeTarget-explodeT)*.09;applyExplode();}
- if(camGoal){cam.az+=(camGoal.az-cam.az)*.08;cam.pol+=(camGoal.pol-cam.pol)*.08;
-  cam.dist+=(camGoal.dist-cam.dist)*.08;
-  if(Math.abs(camGoal.az-cam.az)<.002)camGoal=null;}
- if(camTargetGoal){cam.target.lerp(camTargetGoal,.09);if(cam.target.distanceTo(camTargetGoal)<.02)camTargetGoal=null;}
- applyCam();renderer.render(scene,camera);updateCallouts();}
-window.__viewerStats=()=>{let meshes=0,tris=0;
- scene.traverse(o=>{if(o.isMesh){meshes++;const g=o.geometry;
-  tris+=(g.index?g.index.count:g.attributes.position.count)/3;}});
- return{meshes,triangles:Math.round(tris),calls:CTX?CTX.calls.length:0,
-  labels:[...document.querySelectorAll('.mlabel')].filter(e=>e.style.display!=='none').length,
-  labelTexts:[...document.querySelectorAll('.mlabel b')].map(e=>e.textContent)};};
+ const blend=lastFrame?1-Math.exp(-Math.max(0,now-lastFrame)/105):1;
+ lastFrame=now;
+ if(explode!==explodeTarget){
+  const diff=explodeTarget-explode;explode+=Math.abs(diff)<.002?diff:diff*blend;
+  applyExplode();
+ }
+ if(goal){
+  const diff=Math.max(Math.abs(goal.az-cam.az),Math.abs(goal.pol-cam.pol),Math.abs(goal.dist-cam.dist),cam.target.distanceTo(goal.target));
+  if(diff<.005){Object.assign(cam,goal);goal=null;}
+  else{
+   cam.az+=(goal.az-cam.az)*blend;cam.pol+=(goal.pol-cam.pol)*blend;
+   cam.dist+=(goal.dist-cam.dist)*blend;cam.target.lerp(goal.target,blend);
+  }
+  markDirty();
+ }
+ if(!dirty)return;
+ dirty=false;
+ camera.position.setFromSphericalCoords(cam.dist,cam.pol,cam.az).add(cam.target);
+ camera.lookAt(cam.target);
+ renderer.render(scene,camera);updatePins();
+}
 loop();
-
 </script>
 </body></html>
